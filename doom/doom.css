@@ -1,4 +1,4 @@
-/* Doom easter egg page - lives in an iframe on top of Main.html (800x480 touch kiosk).
+/* Doom easter egg page - lives in an iframe on top of Main.html (touch kiosk, 1024x600 or 800x480).
    All sizes scale with the window height: --u is "one pixel at 480 px height". */
 
 @font-face {

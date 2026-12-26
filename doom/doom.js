@@ -1,4 +1,4 @@
-// Doom easter egg for the Hector9000 kiosk (800x480 touch screen).
+// Doom easter egg for the Hector9000 kiosk (touch screen, 1024x600 or 800x480).
 //
 // Runs inside an <iframe> opened by Main.html when the cocktail "Doom" is picked.
 // Engine: doom-wasm (Chocolate Doom compiled to WebAssembly, GPL-2.0), game data: Freedoom.
@@ -409,7 +409,7 @@
         } catch (err) {
             // synthetic or already gone pointer - still works without capture
         }
-        // on the ring: works like a cross of arrow buttons. Beside it: the ring comes to the thumb
+        // on the ring: its middle stays the zero point. Beside it: the ring comes to the thumb
         var box = stickEl.getBoundingClientRect(), ring = baseEl.getBoundingClientRect(), r = ring.width / 2;
         stickCenter = {x: ring.left + r, y: ring.top + r};
         if (Math.hypot(e.clientX - stickCenter.x, e.clientY - stickCenter.y) > r) {
