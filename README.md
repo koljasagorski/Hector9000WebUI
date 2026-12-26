@@ -63,7 +63,9 @@ ingredients as a checklist, the overall progress and a big red button until the 
   a drink that was ordered somewhere else.
 - Without a connection to the broker "Order" only says so; nothing is ordered.
 
-#### Settings: bottles and bell
+#### Settings: bottles, bell and stop
+
+The red "Stopp" / "Stop" ends cleaning and drying at once (`Hector9000/abort`) and closes all valves.
 
 "Flaschen" / "Bottles" lists which ingredient belongs on position 1 to 12, in large letters for swapping bottles. The UI
 asks the backend with `Hector9000/get_positions`, again every 5 s until there is an answer. "Glocke" / "Bell" rings the bell

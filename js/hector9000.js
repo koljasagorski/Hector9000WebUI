@@ -918,7 +918,9 @@ function bottlesArrived(payload) {
 
 // Cleaning and drying have no window of their own: this stops them (and everything else that flows).
 function stopMachine() {
-    showToast(t(testing || publish(TopicAbort, "1", false, 1) ? "stopSent" : "offline"), 3000);
+    let sent = testing || publish(TopicAbort, "1", false, 1);
+    if (sent && !testing) publish(TopicCloseAllValves, "true");   // "open all valves" is no pour, the abort leaves it alone
+    showToast(t(sent ? "stopSent" : "offline"), 3000);
 }
 
 function ringBell() {

@@ -1,4 +1,4 @@
-// Doom easter egg for the Hector9000 kiosk (800x480 touch screen).
+// Doom easter egg for the Hector9000 kiosk (touch screen, 1024x600 or 800x480).
 //
 // Runs inside an <iframe> opened by Main.html when the cocktail "Doom" is picked.
 // Engine: doom-wasm (Chocolate Doom compiled to WebAssembly, GPL-2.0), game data: Freedoom.
@@ -36,6 +36,40 @@
     var fillEl = document.getElementById("loading-fill");
     var hintEl = document.getElementById("loading-hint");
     var padEl = document.getElementById("pad");
+
+    // ?lang=en from the UI, German otherwise
+    var TEXT = {
+        de: {
+            back: "Zurück zu den Drinks", menu: "Menü", stick: "Laufen und drehen", fire: "Feuer",
+            use: "Öffnen / Bestätigen", open: "Öffnen", weapon: "Waffe",
+            prevWeapon: "Vorherige Waffe", nextWeapon: "Nächste Waffe",
+            loading: "Lade Dämonen … ", engine: "Starte Engine …", starting: "Spiel startet …",
+            crashed: "Doom ist abgestürzt.", backSoon: "Zurück zu den Drinks …",
+            noPicture: "Doom startet nicht.", tooSlow: "Zu wenig Speicher oder zu langsam.",
+            noEngine: "Doom-Engine fehlt.", noEngineHint: "doom/websockets-doom.js konnte nicht geladen werden.",
+            noFiles: "Doom konnte nicht geladen werden.",
+            fileHint: " fehlt, oder Chromium läuft ohne --allow-file-access-from-files (nur nötig, wenn die Seite per file:// geöffnet wird)."
+        },
+        en: {
+            back: "Back to the drinks", menu: "Menu", stick: "Walk and turn", fire: "Fire",
+            use: "Open / confirm", open: "Open", weapon: "Weapon",
+            prevWeapon: "Previous weapon", nextWeapon: "Next weapon",
+            loading: "Loading demons … ", engine: "Starting engine …", starting: "Starting the game …",
+            crashed: "Doom has crashed.", backSoon: "Back to the drinks …",
+            noPicture: "Doom does not start.", tooSlow: "Not enough memory, or too slow.",
+            noEngine: "The Doom engine is missing.", noEngineHint: "doom/websockets-doom.js could not be loaded.",
+            noFiles: "Doom could not be loaded.",
+            fileHint: " is missing, or Chromium runs without --allow-file-access-from-files (only needed if the page is opened by file://)."
+        }
+    };
+    var lang = params.get("lang") === "en" ? "en" : "de";
+    var T = TEXT[lang];
+
+    function applyLanguage() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-text]").forEach(function (e) { e.textContent = T[e.dataset.text]; });
+        document.querySelectorAll("[data-label]").forEach(function (e) { e.setAttribute("aria-label", T[e.dataset.label]); });
+    }
 
     var finished = false;
     var failed = false;
@@ -152,7 +186,7 @@
                 sum += total[k];
                 done += loaded[k];
             }
-            setStatus("Lade Dämonen … " + Math.round(100 * done / sum) + " %", 100 * done / sum);
+            setStatus(T.loading + Math.round(100 * done / sum) + " %", 100 * done / sum);
         }
 
         return Promise.all([download("wasm", progress), download("wad", progress), download("cfg", progress)]);
@@ -161,7 +195,7 @@
     // ---------------------------------------------------------------- engine
 
     function startEngine(wasm, wad, cfg) {
-        setStatus("Starte Engine …", 100);
+        setStatus(T.engine, 100);
 
         // no -warp: in this port it starts a broken network game (frags, "player left")
         var args = ["-iwad", FILES.wad, "-config", FILES.cfg, "-window", "-geometry", "640x480",
@@ -190,19 +224,19 @@
             },
             onAbort: function (what) {
                 console.error("[doom] abort: " + what);
-                fail("Doom ist abgestürzt.", "Zurück zu den Drinks …");
+                fail(T.crashed, T.backSoon);
             }
         };
 
         // if the picture never comes, do not leave the bar staring at a loading bar
         timers.push(setTimeout(function () {
-            if (!playingSince) fail("Doom startet nicht.", "Zu wenig Speicher oder zu langsam.");
+            if (!playingSince) fail(T.noPicture, T.tooSlow);
         }, LOAD_TIMEOUT_MS));
 
         var script = document.createElement("script");
         script.src = "websockets-doom.js";
         script.onerror = function () {
-            fail("Doom-Engine fehlt.", "doom/websockets-doom.js konnte nicht geladen werden.");
+            fail(T.noEngine, T.noEngineHint);
         };
         document.body.appendChild(script);
     }
@@ -216,7 +250,7 @@
 
     function autoStart() {
         if (finished) return;
-        setStatus("Spiel startet …", 100);
+        setStatus(T.starting, 100);
         var i = 0;
         (function next() {
             if (finished) return;
@@ -297,6 +331,112 @@
             delete down[code];
             dispatchKey("keyup", code);
         });
+        dropStick();
+    }
+
+    // ---------------------------------------------------------------- stick (walk and turn)
+
+    // The deflection goes to the engine as numbers (G_SetStick, see build/doom-wasm-hector.patch), so
+    // turning and walking have no steps and do not depend on the frame rate. Measured speeds: README.md.
+    var stickEl = document.getElementById("stick");
+    var baseEl = document.getElementById("stick-base");
+    var knobEl = document.getElementById("stick-knob");
+    var TURN_MAX = 1300;        // per tic, 65536 = full circle: 250 degrees per second, Doom's fast turning
+    var WALK_MAX = 50;          // Doom's running; its walking is 25
+    var STICK_POLL_MS = 100;    // a menu may open or close under a resting thumb
+
+    var stickPointer = null;
+    var stickCenter = null;
+    var stickX = 0, stickY = 0;
+    var stickTimer = null;
+    var stickKeys = [];
+
+    // deflection in radii of the ring -> 0..1; the edge of the ring is everything, more changes nothing
+    function curve(v, dead, power) {
+        var a = Math.min(1, Math.abs(v));
+        return a <= dead ? 0 : Math.sign(v) * Math.pow((a - dead) / (1 - dead), power);
+    }
+
+    // x, y: deflection, right and down are positive. The more one direction is meant,
+    // the more the other one may be off by: no thumb moves exactly straight
+    function steer(x, y) {
+        var ax = Math.min(1, Math.abs(x)), ay = Math.min(1, Math.abs(y));
+        return {
+            turn: Math.round(TURN_MAX * curve(x, 0.15 + 0.1 * ay, 2.2)),
+            walk: Math.round(-WALK_MAX * curve(y, 0.2 + 0.15 * ax, 1.5))
+        };
+    }
+
+    // in menus the stick is a cross of arrow keys
+    function menuKeys(x, y) {
+        if (Math.max(Math.abs(x), Math.abs(y)) < 0.4) return [];
+        if (Math.abs(x) > Math.abs(y)) return [x < 0 ? "ArrowLeft" : "ArrowRight"];
+        return [y < 0 ? "ArrowUp" : "ArrowDown"];
+    }
+
+    function holdKeys(keys) {
+        var old = stickKeys;
+        stickKeys = keys;
+        old.forEach(function (code) { if (keys.indexOf(code) < 0) release(code); });
+        keys.forEach(function (code) { if (old.indexOf(code) < 0) press(code); });
+    }
+
+    function applyStick() {
+        var s = steer(stickX, stickY);
+        // only while the engine runs: before and after that the call would throw
+        var inMenu = playingSince && !finished ? window.Module._G_SetStick(s.turn, s.walk) : 0;
+        holdKeys(inMenu ? menuKeys(stickX, stickY) : []);
+    }
+
+    function moveStick(e) {
+        if (e.pointerId !== stickPointer) return;
+        var radius = baseEl.offsetWidth / 2;
+        var x = (e.clientX - stickCenter.x) / radius, y = (e.clientY - stickCenter.y) / radius;
+        var shown = Math.min(1, 1 / Math.max(0.001, Math.sqrt(x * x + y * y)));
+        knobEl.style.transform = "translate(" + x * shown * radius * 0.7 + "px," + y * shown * radius * 0.7 + "px)";
+        stickX = x;
+        stickY = y;
+        applyStick();
+        touched();
+    }
+
+    function startStick(e) {
+        e.preventDefault();
+        if (stickPointer !== null) return;
+        stickPointer = e.pointerId;
+        try {
+            stickEl.setPointerCapture(e.pointerId);
+        } catch (err) {
+            // synthetic or already gone pointer - still works without capture
+        }
+        // on the ring: its middle stays the zero point. Beside it: the ring comes to the thumb
+        var box = stickEl.getBoundingClientRect(), ring = baseEl.getBoundingClientRect(), r = ring.width / 2;
+        stickCenter = {x: ring.left + r, y: ring.top + r};
+        if (Math.hypot(e.clientX - stickCenter.x, e.clientY - stickCenter.y) > r) {
+            stickCenter.x = Math.max(box.left + r, Math.min(box.right - r, e.clientX));
+            stickCenter.y = Math.max(box.top + r, Math.min(box.bottom - r, e.clientY));
+        }
+        baseEl.style.left = stickCenter.x - box.left + "px";
+        baseEl.style.top = stickCenter.y - box.top + "px";
+        stickEl.classList.add("down");
+        clearInterval(stickTimer);
+        stickTimer = setInterval(applyStick, STICK_POLL_MS);
+        moveStick(e);
+    }
+
+    function dropStick() {
+        stickPointer = null;
+        clearInterval(stickTimer);
+        stickX = stickY = 0;
+        applyStick();
+        stickEl.classList.remove("down");
+        baseEl.style.left = baseEl.style.top = knobEl.style.transform = "";
+    }
+
+    function endStick(e) {
+        if (e.pointerId !== stickPointer) return;
+        dropStick();
+        touched();
     }
 
     // ---------------------------------------------------------------- buttons
@@ -345,6 +485,11 @@
             buttons[i].addEventListener("pointercancel", pointerUp);
             buttons[i].addEventListener("lostpointercapture", pointerUp);
         }
+        stickEl.addEventListener("pointerdown", startStick);
+        stickEl.addEventListener("pointermove", moveStick);
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (type) {
+            stickEl.addEventListener(type, endStick);
+        });
         document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         // a real keyboard (development) counts as activity too
         document.addEventListener("keydown", function (e) { if (e.isTrusted) touched(); }, true);
@@ -356,6 +501,7 @@
     // ---------------------------------------------------------------- start
 
     function main() {
+        applyLanguage();
         wireButtons();
         post("hb");
         timers.push(setInterval(function () { post("hb"); }, HEARTBEAT_MS));
@@ -367,7 +513,7 @@
             console.error("[doom] error: " + e.message);
         });
 
-        setStatus("Lade Dämonen … 0 %", 0);
+        setStatus(T.loading + "0 %", 0);
         downloadAll().then(function (r) {
             if (finished) return;
             startEngine(r[0], r[1], r[2]);
@@ -375,9 +521,9 @@
             // a missing file and a Chromium without file access look the same from here
             var hint = String(err.message || "").split(":")[0];
             if (window.location.protocol === "file:") {
-                hint += " fehlt, oder Chromium läuft ohne --allow-file-access-from-files (nur nötig, wenn die Seite per file:// geöffnet wird).";
+                hint += T.fileHint;
             }
-            fail("Doom konnte nicht geladen werden.", hint);
+            fail(T.noFiles, hint);
             console.error("[doom] " + err.message);
         });
     }
