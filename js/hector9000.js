@@ -64,8 +64,8 @@ var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
     
 var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
 
-var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "Ginger Beer",
-    "Lime", "Tonic Water", "Mate", "Ginger Ale", "Pineapple Juice", "Orange Juice"].map(function (name, i) {
+var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
+    "Lemon Juice", "Tonic Water", "Mate", "Ginger Ale", "", "Orange Juice"].map(function (name, i) {
     return JSON.stringify({position: i + 1, code: "", name: name, alcohol: i > 0 && i < 5});
 }).join(",") + "]}";
 
@@ -133,6 +133,7 @@ const TEXT = {
 const INGREDIENTS = [
     {de: "Orangensaft", en: "Orange Juice"}, {de: "Ananassaft", en: "Pineapple Juice"},
     {de: "Mangosaft", en: "Mango Juice"}, {de: "Limettensaft", en: "Lime Juice"},
+    {de: "Zitronensaft", en: "Lemon Juice"},
     {de: "Limette", en: "Lime"}, {de: "Himbeere", en: "Raspberry"}, {de: "Kokos", en: "Cocos"}
 ];
 const LANG_KEY = "hector9000.lang";
