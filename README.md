@@ -20,6 +20,21 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
   non-alcoholic drinks are outlined boxes.
 
+#### With or without alcohol
+
+Before every drink the page asks "with or without alcohol", and for alcohol "are you 18 or older"
+(`js/guest.js`). Guests who say no see only drinks without alcohol. The question comes back after
+every drink, after 60 s without a touch and with the glass button in the header. Drinks the
+backend does not clearly mark as alcohol-free count as alcoholic. It is a question, not an age
+check: nobody verifies the answer, the people at the bar still have to look.
+
+#### Screen saver
+
+Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
+60 s, then the page is back for three minutes, and so on (`js/saver.js`). A touch ends them and
+does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
+Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
+
 #### LED strip
 
 "LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off).

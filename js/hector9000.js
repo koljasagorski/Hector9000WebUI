@@ -242,6 +242,19 @@ function sendActivity() {
 
 document.addEventListener("pointerdown", sendActivity, true);
 
+// js/guest.js and js/saver.js need these; the live status of a drink and the statistics of the
+// display are still being built and replace the last two
+var lastTouch = Date.now();
+var live = null;
+
+function secondsSince(time) {
+    return (Date.now() - time) / 1000;
+}
+
+function uiEvent() {}
+
+document.addEventListener("pointerdown", function () { lastTouch = Date.now(); }, true);
+
 // publish the current state again after (re)connecting
 function publishLedState() {
     publish(TopicLED + "theme", THEMES[themeIndex].id, true);
@@ -399,6 +412,7 @@ function onDoomMessage(e) {
         doomLastBeat = Date.now();
     } else if (msg.type === "activity") {
         doomLastBeat = Date.now();
+        lastTouch = Date.now();
         sendActivity();
     } else if (msg.type === "exit") {
         stopDoom(msg.reason, msg.seconds);
@@ -469,6 +483,7 @@ function generateButtons(drinksjson) {
 started = true;
     var json = JSON.parse(drinksjson);
     addDoomDrink(json);
+    guestDrinks(json);
     jl = json.drinks.length;
     cont = document.getElementById("content");
     count = 0;
@@ -602,7 +617,7 @@ function closeDrinkModal() {
 }
 
 function openDrinkModal(drinkinfo) {
-    if (MM_status === MM_State.CLOSED) {
+    if (MM_status === MM_State.CLOSED && !guestBlocks()) {
         if (isDoomDrink(drinkinfo.getAttribute("d_name"))) {
             startDoom();   // the cocktail "Doom" is not poured - it starts the game
             return;
@@ -848,6 +863,7 @@ function doseEnded() {
         dosingFinished = true;
         DM_status = DM_State.RUNNING;
         MM_status = MM_State.RUNNING;
+        askGuest();   // the next guest
         closeDrinkModal();
         setTimeout(function () {
             document.getElementById("DM_zubereiten").className = "DM_button";
@@ -876,7 +892,7 @@ function keydown(e) {
 function right() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED) {
+    } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
     } else if (displaystate < displays.length - 1) {
         displaystate++;
         for (i = 0; i < displays.length; i++) {
@@ -895,7 +911,7 @@ function right() {
 function left() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED) {
+    } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
     } else if (displaystate > 0) {
         displaystate--;
         for (i = 0; i < displays.length; i++) {

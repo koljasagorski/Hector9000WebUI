@@ -13,6 +13,8 @@
     </script>
     <script src="js/mqtt.js"></script>
     <script src="js/hector9000.js"></script>
+    <script src="js/guest.js"></script>
+    <script src="js/saver.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
 </head>
@@ -55,6 +57,10 @@
             <svg id="logo" viewBox="0 0 67.7 88.4" aria-hidden="true"><use href="#logo-40c3"/></svg>
             <span id="h9">Hector 9000</span>
         </div>
+        <!-- Ask again: with or without alcohol (js/guest.js) -->
+        <div class="icon-but" id="guest-but" onclick="guestButton()" data-title="guestTitle">
+            <i class="fas fa-cocktail"></i>
+        </div>
         <div id="header-buttons">
             <!-- German / English: shows the current language -->
             <div class="icon-but" id="lang-but" onclick="nextLanguage()" data-title="langTitle">DE</div>
@@ -81,6 +87,14 @@
     <div class="side" id="left-side">
         <div class="side-but" id="left-but" onclick="left()">
             <i class="fas fa-caret-left fas-s"></i>
+        </div>
+    </div>
+    <!-- Before every drink: with or without alcohol, 18 or not (js/guest.js) -->
+    <div id="guest">
+        <div id="guest-text"></div>
+        <div id="guest-buttons">
+            <div onclick="guestAnswer(true)"><span id="guest-loud"></span></div>
+            <div onclick="guestAnswer(false)"><span id="guest-quiet"></span></div>
         </div>
     </div>
     <!-- Drink-info modal -->
