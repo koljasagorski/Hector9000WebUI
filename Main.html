@@ -130,11 +130,18 @@
         </div>
         <!-- Live status while a drink is made, filled by renderLive(). The red button works on touch, not on release. -->
         <div class="inv" id="mod-live" onpointerdown="touchLive(event)" onclick="tapLive()">
-            <div id="live-head"><div id="live-name"></div><div id="live-percent"></div><div id="live-dismiss" onclick="tapLive(this)"><div data-text="close">Schließen</div></div></div>
+            <div id="live-head"><div id="live-name"></div><div id="live-cost"></div><div id="live-percent"></div><div id="live-dismiss" onclick="tapLive(this)"><div data-text="close">Schließen</div></div></div>
             <div id="live-status"><i id="live-icon"></i><div id="live-text"></div><div id="live-ml"></div></div>
             <div id="live-bar"><div id="live-fill"></div></div>
-            <div id="live-hint"></div>
-            <div id="live-list"></div>
+            <div id="live-body">
+                <div id="live-left"><div id="live-hint"></div><div id="live-list"></div></div>
+                <div id="live-donate">
+                    <div data-text="donate">Spende willkommen</div>
+                    <img src="media/girocode.svg" alt="GiroCode">
+                    <div class="small">c3RE e.V.</div>
+                    <div class="small">DE66 4286 1387 0260 2961 00</div>
+                </div>
+            </div>
             <div id="live-buttons">
                 <div id="live-abort" onpointerdown="abortDrink()"><i class="fas fa-hand-paper"></i><span id="live-abort-text"></span></div>
                 <div class="CM_button" id="live-close"><div data-text="close">Schließen</div></div>

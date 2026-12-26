@@ -100,6 +100,7 @@ const TEXT = {
         notConfirmed: "Die Maschine bestätigt den Abbruch nicht!", unplug: "Im Notfall sofort den Netzstecker ziehen!",
         noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
         silent: "Die Maschine meldet sich nicht mehr",
+        cost: "Einkauf ca.", costMin: "Einkauf mind.", donate: "Spende willkommen",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade."
@@ -127,6 +128,7 @@ const TEXT = {
         notConfirmed: "The machine does not confirm the stop!", unplug: "In an emergency unplug the machine now!",
         noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
         silent: "The machine went silent",
+        cost: "Groceries approx.", costMin: "Groceries at least", donate: "Donations welcome",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy."
@@ -138,6 +140,31 @@ const INGREDIENTS = [
     {de: "Mangosaft", en: "Mango Juice"}, {de: "Limettensaft", en: "Lime Juice"},
     {de: "Zitronensaft", en: "Lemon Juice"},
     {de: "Limette", en: "Lime"}, {de: "Himbeere", en: "Raspberry"}, {de: "Kokos", en: "Cocos"}
+];
+// Rough shop prices in cents per litre (Germany, December 2026, without deposit): cheap ordinary
+// goods, rounded down (ginger beer and mango are guesses). Only a hint for a donation. names: code and names in the backend, lower case.
+const PRICES = [
+    {cents: 900, names: ["gin"]},
+    {cents: 900, names: ["rum"]},
+    {cents: 850, names: ["vodka", "wodka"]},
+    {cents: 1200, names: ["tequila"]},
+    {cents: 2000, names: ["coin", "cointreau"]},
+    {cents: 1600, names: ["cachaca", "cachaça"]},
+    {cents: 900, names: ["mmix", "margarita mix"]},
+    {cents: 35, names: ["tonic", "tonic water"]},
+    {cents: 35, names: ["gga", "ginger ale"]},
+    {cents: 150, names: ["gibe", "ginger beer"]},
+    {cents: 35, names: ["coke", "cola"]},
+    {cents: 140, names: ["mate", "club-mate"]},
+    {cents: 130, names: ["oj", "orange juice", "orangensaft", "o-saft"]},
+    {cents: 150, names: ["pine", "pineapple juice", "ananassaft"]},
+    {cents: 150, names: ["mango", "mango juice", "mangosaft"]},
+    {cents: 130, names: ["lemon", "lemon juice", "zitronensaft"]},
+    {cents: 550, names: ["lms", "lime", "lime juice", "limettensaft", "limette"]},
+    {cents: 650, names: ["gren", "grenadine"]},
+    {cents: 340, names: ["raspberry", "himbeere"]},
+    {cents: 1200, names: ["cocos", "kokos"]},
+    {cents: 0, names: ["wasser", "water"]}
 ];
 const LANG_KEY = "hector9000.lang";
 var lang = readSetting(LANG_KEY) === "en" ? "en" : "de";
@@ -1068,7 +1095,8 @@ const LIVE_MS = {           // an object, so that tests can shorten the times
     abortRepeat: 500, abortMax: 10000, abortHonest: 5000,
     doubleTap: 300,         // the red button is where "order" was: the second tap of a double tap is no abort
     settle: 700,            // no closing sooner after a result or the last tap: people hammer on the red button
-    done: 5000, partial: 30000, failed: 30000, aborted: 8000, silentClose: 60000   // window closes itself
+    done: 15000,            // long enough to scan the donation code
+    partial: 30000, failed: 30000, aborted: 8000, silentClose: 60000   // window closes itself
 };
 const LIVE_KEY = "hector9000.running";   // survives a reload in the middle of a drink
 const LIVE_KEEP_MS = 5 * 60 * 1000;
@@ -1080,7 +1108,7 @@ var dismissed = false;     // the window was closed before that "end"
 
 function liveItems(list) {
     return list.slice(0, 12).map(function (i) {
-        return {name: i.name, ml: i.ml, state: "wait", got: null};
+        return {code: i.code, name: i.name, ml: i.ml, state: "wait", got: null};
     });
 }
 
@@ -1283,7 +1311,7 @@ function stepArrived(payload) {
     if (e.phase === "pour" && item) {
         live.step = e.step;
         live.valve = e.valve;
-        Object.assign(item, {name: e.name, ml: e.ml, state: "run", got: 0});
+        Object.assign(item, {code: e.code, name: e.name, ml: e.ml, state: "run", got: 0});
     } else if (e.phase === "poured" && item) {
         live.step = e.step;
         item.name = e.name;
@@ -1404,6 +1432,39 @@ function liveView() {
     return ["fa-tint", ingredientName(item.name) + ": ", (item.got || 0) + " " + t("of") + " " + item.ml + " ml", hint];
 }
 
+// cents per litre, undefined if nobody knows
+function priceOf(item) {
+    let known = PRICES.find(function (p) {
+        return [item.code, item.name].some(function (n) { return p.names.includes(String(n || "").trim().toLowerCase()); });
+    });
+    return known && known.cents;
+}
+
+// ml of this ingredient in the glass, null if we cannot know (its steps were missed)
+function pouredMl(item, i) {
+    if (item.got !== null) return item.got;
+    if (item.state === "done") return item.ml || 0;
+    if (item.state !== "unknown") return 0;
+    return i < live.step - 1 || live.state === "done" ? item.ml || null : live.step ? 0 : null;
+}
+
+// what the ingredients in the glass cost in the shop, "" if we cannot tell
+function costText() {
+    let sum = 0, all = true;
+    let priced = live.items.filter(function (item, i) {
+        let cents = priceOf(item), ml = pouredMl(item, i);
+        if (cents === undefined || ml === null) {
+            all = false;
+            return false;
+        }
+        sum += cents * ml;
+        return true;
+    });
+    if (!priced.length) return "";
+    let euro = (Math.floor(sum / 1000) / 100).toFixed(2);
+    return t(all ? "cost" : "costMin") + " " + (lang === "de" ? euro.replace(".", ",") + " €" : "€" + euro);
+}
+
 const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};
 
 function liveRow(item, i) {
@@ -1421,6 +1482,7 @@ function renderLive() {
     let set = function (id, text) { document.getElementById(id).innerText = text; };
     document.getElementById("mod-live").dataset.state = live.state;
     set("live-name", live.name);
+    set("live-cost", costText());
     set("live-percent", Math.round(live.percent) + " %");
     document.getElementById("live-fill").style.transform = "scaleX(" + live.percent / 100 + ")";
     let icon = "fas " + view[0], i = document.getElementById("live-icon");
@@ -1431,6 +1493,8 @@ function renderLive() {
     let list = document.getElementById("live-list");
     list.className = live.items.length > 6 ? "many" : live.items.length < 5 ? "few" : "";
     list.innerHTML = live.items.map(liveRow).join("");
+    // no begging while something is wrong
+    document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) ? "" : "inv";
     document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
     set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
     document.getElementById("live-close").className = over ? "CM_button" : "inv";
