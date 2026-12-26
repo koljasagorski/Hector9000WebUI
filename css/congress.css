@@ -154,6 +154,7 @@ body {
     height: 100%;
     margin: 0;
     padding: 0;
+    display: flow-root;   /* keeps the margin of the header inside: it moved the turned page (rot180) off the screen */
     overflow: hidden;
     font-family: var(--font-body);
     -webkit-user-select: none;
@@ -784,6 +785,10 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
 /* ---------- display mounted upside down (?rotate=180): turn the whole page ----------
    Hit testing follows the transform, so touches land on what is shown. The secret tap zone stays
    in the visual top left corner (= bottom right of the unrotated page). */
+html.rot180 {
+    overflow: hidden;   /* the body clips itself: fixed elements count as its content once it is turned */
+}
+
 html.rot180 body {
     /* the body needs the size of the window: it is the box that gets turned around its centre */
     width: 100vw;
