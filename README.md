@@ -50,17 +50,21 @@ After a tap on "Bestellen" / "Order" the window shows what the machine does righ
 ingredients as a checklist, the overall progress and a big red button until the drink has ended.
 
 - The red button works as soon as it is touched, without a question. It publishes `Hector9000/abort` (QoS 1) and repeats
-  it every 500 ms until the machine confirms, at most 10 s. Without a confirmation after 5 s (at once if there is no
-  connection) the UI says so and tells people to unplug the machine in an emergency. Only the first 300 ms after the order
-  are ignored: that would be the second tap of a double tap on "Order", which was in the same place.
+  it every 500 ms until the machine confirms, at most 10 s from the first one that got out. Without a confirmation after
+  5 s (at once if there is no connection) the UI says so and tells people to unplug the machine in an emergency. When the
+  connection comes back the abort is sent again. Only the first 300 ms after the order are ignored: that would be the
+  second tap of a double tap on "Order", which was in the same place.
+- The red button never changes its place or size until the drink is over. If the window can be closed before that, the
+  button for it is at the top, so that nobody who hammers on the red one closes the window.
 - The steps come from `Hector9000/event/step`, the live ml from `Hector9000/Hardware/valve_dose/progress`, the real amounts
   for the cup size from `Hector9000/event/dose`. A backend that knows only `doseDrink/return` and `doseDrink/progress`
   still works: the UI then shows the progress without details, and an abort is never confirmed.
 - The window closes itself after a result; a tap closes it earlier. If an ingredient is missing, it is named. If nothing is
-  heard for 20 s after the order or for 120 s in the middle of a drink, the UI shows an error that can be closed. The times
-  are in `LIVE_MS`.
-- After a reload in the middle of a drink the window comes back with the next message of the machine. The same happens for
-  a drink that was ordered somewhere else.
+  heard for 20 s after the order or for 120 s in the middle of a drink (20 s if the connection was lost meanwhile, because the
+  end may have been missed), the UI shows an error that can be closed. The times are in `LIVE_MS`.
+- After a reload in the middle of a drink the window comes back with the next message of the machine, also with the live ml
+  alone: then it says only "Wird gemischt …" until the next step. The same happens for a drink that was ordered somewhere
+  else. It ends a running Doom game.
 - Without a connection to the broker "Order" only says so; nothing is ordered.
 
 #### Settings: bottles, bell and stop

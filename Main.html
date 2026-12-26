@@ -129,15 +129,15 @@
             </div>
         </div>
         <!-- Live status while a drink is made, filled by renderLive(). The red button works on touch, not on release. -->
-        <div class="inv" id="mod-live" onpointerdown="touchLive()" onclick="tapLive()">
-            <div id="live-head"><div id="live-name"></div><div id="live-percent"></div></div>
+        <div class="inv" id="mod-live" onpointerdown="touchLive(event)" onclick="tapLive()">
+            <div id="live-head"><div id="live-name"></div><div id="live-percent"></div><div id="live-dismiss" onclick="tapLive(this)"><div data-text="close">Schließen</div></div></div>
             <div id="live-status"><i id="live-icon"></i><div id="live-text"></div><div id="live-ml"></div></div>
             <div id="live-bar"><div id="live-fill"></div></div>
             <div id="live-hint"></div>
             <div id="live-list"></div>
             <div id="live-buttons">
                 <div id="live-abort" onpointerdown="abortDrink()"><i class="fas fa-hand-paper"></i><span id="live-abort-text"></span></div>
-                <div class="CM_button" id="live-close" onclick="tapLive(true)"><div data-text="close">Schließen</div></div>
+                <div class="CM_button" id="live-close"><div data-text="close">Schließen</div></div>
             </div>
         </div>
         <!-- Password for the settings (only if the device sets one, see kiosk.sh); keys: buildLockKeys() -->

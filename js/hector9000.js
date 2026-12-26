@@ -303,6 +303,11 @@ function secondsSince(time) {
     return (Date.now() - time) / 1000;
 }
 
+// ms for everything that is only compared: the Pi has no battery clock, so Date.now() can jump
+function clock() {
+    return performance.now();
+}
+
 document.addEventListener("pointerdown", function () {
     let pause = secondsSince(lastTouch);
     lastTouch = Date.now();
@@ -739,7 +744,7 @@ function doseDrink(drinkinfo) {
     trackDrink(drinkinfo.id, drinkName, liveItems(drinkinfo.ingredients.map(function (i) {
         return {name: i.name, ml: i.ammount};
     })));
-    live.ordered = Date.now();
+    live.ordered = clock();
     live.queued = machineBusy;
     showLive();
 }
@@ -869,7 +874,7 @@ function checkLock() {
 const BOTTLES_RETRY_MS = 5000;
 const BELL_PAUSE_MS = 1500;     // the bell is a servo: no hammering
 var bottlesTimer = null;
-var bellRung = 0;
+var bellRung = -BELL_PAUSE_MS;
 
 function openBottles() {
     document.getElementById("mod-config").className = "inv";
@@ -1021,12 +1026,12 @@ function stopMachine() {
 }
 
 function ringBell() {
-    if (Date.now() - bellRung < BELL_PAUSE_MS) return;
+    if (clock() - bellRung < BELL_PAUSE_MS) return;
     if (!testing && !publish(TopicRing, "manual")) {
         showToast(t("offline"), 3000);
         return;
     }
-    bellRung = Date.now();
+    bellRung = clock();
     uiEvent("bell");
     let but = document.getElementById("bell-but");
     but.classList.add("armed");
@@ -1051,13 +1056,13 @@ function closeModalBack() {
 // live.state   wait         ordered, no sign of the machine yet
 //              run          the machine works
 //              aborting     red button pressed, abort is repeated until the machine confirms
-//              unconfirmed  still no confirmation: say so, the button can be pressed again
+//              unconfirmed  still no confirmation, or no connection: say so, the button can be pressed again
 //              silent       nothing heard for a long time
 //              done, partial, failed, aborted   it is over (LIVE_OVER)
 
 const LIVE_OVER = ["done", "partial", "failed", "aborted"];
 const LIVE_MS = {           // an object, so that tests can shorten the times
-    answer: 20000,          // no sign of the machine after the order
+    answer: 20000,          // no sign of the machine after the order, or while it is unsure whether it still works
     silent: 120000,         // nothing heard in the middle of a drink; the backend itself gives up
                             // 30 s after the last drop, an old one says nothing while it pours
     abortRepeat: 500, abortMax: 10000, abortHonest: 5000,
@@ -1087,7 +1092,8 @@ function liveOver() {
 function trackDrink(id, name, items) {
     if (!live || liveOver()) {
         if (live) stopLiveTimers();
-        live = {state: "wait", ordered: 0, queued: false, accepted: false};
+        // ordered: null = not in this window. unsure: we may have missed the "end" of this drink
+        live = {state: "wait", ordered: null, queued: false, accepted: false, unsure: false, abortWanted: false, tapped: -Infinity, tapOn: null};
         liveHeard();
     }
     Object.assign(live, {id: String(id), name: name, items: items, phase: "", step: 0, valve: 0, percent: 0, steps: false});
@@ -1103,11 +1109,12 @@ function stopLiveTimers() {
 function liveHeard() {
     clearTimeout(live.silenceTimer);
     live.silenceTimer = setTimeout(function () {
+        clearTimeout(live.closeTimer);
         clearInterval(live.abortTimer);
         live.state = "silent";
         live.closeTimer = setTimeout(closeLive, LIVE_MS.silentClose);
         renderLive();
-    }, live.accepted ? LIVE_MS.silent : LIVE_MS.answer);
+    }, live.accepted && !live.unsure ? LIVE_MS.silent : LIVE_MS.answer);
 }
 
 function liveRuns() {
@@ -1128,6 +1135,10 @@ function showLive() {
         setTimeout(showLive, 100);
         return;
     }
+    stopDoom("drink");   // the game would cover the red button
+    if (live.ordered === null && (DM_status === DM_State.LOADING || DM_status === DM_State.RUNNING)) {
+        uiEvent("back", drinkName, secondsSince(drinkOpened));   // somebody was looking at another drink
+    }
     hidePanels();
     document.getElementById("mod-live").className = "";
     document.getElementById("loading").className = "inv";   // after a reload the drink list comes late
@@ -1141,7 +1152,7 @@ function showLive() {
 function finishLive(state) {
     stopLiveTimers();
     live.state = state;
-    live.overSince = Date.now();
+    live.overSince = clock();
     if (state === "done" || state === "partial") live.percent = 100;
     live.closeTimer = setTimeout(closeLive, LIVE_MS[state]);
     renderLive();
@@ -1169,41 +1180,48 @@ function closeLive() {
     }, 1000);
 }
 
-function touchLive() {
+function touchLive(e) {
     if (!live) return;
-    live.calmTap = Date.now() - (live.lastTap || 0) >= LIVE_MS.settle;
-    live.lastTap = Date.now();
+    live.calmTap = clock() - live.tapped >= LIVE_MS.settle;
+    live.tapped = clock();
+    live.tapOn = e.target;
 }
 
-// a tap anywhere closes a result; without a result only the button does
+// A tap anywhere closes a result, without a result only the button does. What counts is where and
+// when the finger went down: the window may have changed under it since then.
 function tapLive(button) {
     if (!live || !live.calmTap) return;
-    if (liveOver() ? Date.now() - live.overSince >= LIVE_MS.settle : button) closeLive();
+    if (button ? !liveOver() && button.contains(live.tapOn) : liveOver() && live.tapped - live.overSince >= LIVE_MS.settle) closeLive();
 }
 
 //--------- Abort ---------------
 
 function abortDrink() {
-    if (!live || liveOver() || live.state === "aborting" || Date.now() - live.ordered < LIVE_MS.doubleTap) return;
-    if (!live.abortAt) uiEvent("abort", live.name, live.ordered ? secondsSince(live.ordered) : undefined);
+    if (!live || liveOver() || live.state === "aborting") return;
+    if (live.ordered !== null && clock() - live.ordered < LIVE_MS.doubleTap) return;
+    if (!live.abortWanted) uiEvent("abort", live.name, live.ordered === null ? undefined : (clock() - live.ordered) / 1000);
+    live.abortWanted = true;
+    liveHeard();
+    repeatAbort();
+}
+
+// Sends the abort until the machine confirms it. The time runs from the first one that got out.
+function repeatAbort() {
+    let since = null;
+    let send = function () {
+        let age = since === null ? 0 : clock() - since;
+        if (age >= LIVE_MS.abortMax) clearInterval(live.abortTimer);
+        let sent = age < LIVE_MS.abortMax && sendAbort();
+        if (sent && since === null) since = clock();
+        let state = sent && age < LIVE_MS.abortHonest ? "aborting" : "unconfirmed";
+        if (live.state === state) return;
+        live.state = state;
+        renderLive();
+    };
     clearTimeout(live.closeTimer);
     clearInterval(live.abortTimer);
-    live.abortAt = Date.now();
-    live.state = sendAbort() ? "aborting" : "unconfirmed";
-    live.abortTimer = setInterval(function () {
-        let age = Date.now() - live.abortAt;
-        if (age >= LIVE_MS.abortMax) {
-            clearInterval(live.abortTimer);
-            return;
-        }
-        sendAbort();
-        if (age >= LIVE_MS.abortHonest && live.state === "aborting") {
-            live.state = "unconfirmed";
-            renderLive();
-        }
-    }, LIVE_MS.abortRepeat);
-    liveHeard();
-    renderLive();
+    live.abortTimer = setInterval(send, LIVE_MS.abortRepeat);
+    send();
 }
 
 function sendAbort() {
@@ -1256,6 +1274,7 @@ function stepArrived(payload) {
         if (MM_status !== MM_State.RUNNING || document.getElementById("mod-live").className === "inv") showLive();
     }
     dismissed = false;
+    live.unsure = false;
     live.steps = true;
     live.phase = e.phase;
     liveRuns();
@@ -1294,22 +1313,44 @@ function plannedItems(e) {
     return items;
 }
 
-// ml so far of the ingredient that is just being poured
+// ml so far of the ingredient that is just being poured. Only a drink sends this, so whatever we
+// know about it: something flows, and there must be a red button.
 function pourArrived(payload) {
     let e = parseObject(payload);
     if (!e || typeof e.ml !== "number") return;
-    if (!live) {   // page reloaded while something is poured: do not wait for the next step
-        let saved = parseObject(readSetting(LIVE_KEY));
-        if (!saved || !saved.step || saved.step.valve !== e.valve || Date.now() - saved.at > LIVE_KEEP_MS) return;
-        dosePlan = dosePlan || saved.plan;
-        stepArrived(JSON.stringify(saved.step));
+    if (live && live.queued) {   // still the drink before ours
+        liveHeard();
+        return;
     }
-    let item = live && live.items[live.step - 1];
-    if (!item || item.state !== "run" || live.valve !== e.valve) return;
-    item.got = Math.max(0, Math.round(e.ml));
-    livePercent(4 + 92 * (live.step - 1 + Math.min(1, item.got / (item.ml || 1))) / live.items.length);
+    if (live && liveOver() && clock() - live.overSince < LIVE_MS.settle) return;   // the last drops
+    if (!live || liveOver()) missedStep(e.valve);
     liveRuns();
+    let item = live.items[live.step - 1];
+    if (item && item.state === "run" && live.valve === e.valve) {
+        item.got = Math.max(0, Math.round(e.ml));
+        livePercent(4 + 92 * (live.step - 1 + Math.min(1, item.got / (item.ml || 1))) / live.items.length);
+    }
     renderLive();
+}
+
+// Something is poured, but there is no window for it (page reloaded): show what is known of the drink.
+function missedStep(valve) {
+    let saved = parseObject(readSetting(LIVE_KEY)), step = {};
+    if (saved && saved.step && Date.now() - saved.at < LIVE_KEEP_MS) {
+        step = saved.step;
+        dosePlan = dosePlan || saved.plan;
+    }
+    if (step.phase === "pour" && step.valve === valve) {
+        stepArrived(JSON.stringify(step));
+    } else {   // the steps since then are lost: no claims about single ingredients
+        trackDrink(step.drink_id, String(step.drink || ""), plannedItems(step));
+        live.items.forEach(function (i) { i.state = "unknown"; });
+        live.steps = true;
+        machineBusy = true;
+        dismissed = false;
+        showLive();
+    }
+    live.unsure = true;
 }
 
 // doseDrink/return: the controller starts with our order
@@ -1352,7 +1393,7 @@ function liveView() {
         case "unconfirmed": return ["fa-exclamation-triangle", t(connected() ? "notConfirmed" : "offline"), "", t("unplug")];
         case "silent": return ["fa-exclamation-triangle", t(live.accepted ? "silent" : "noAnswer"), "", t(live.accepted ? "unplug" : "startsLate")];
         case "aborted": return ["fa-hand-paper", t("aborted"), "", t("takeGlass")];
-        case "done": return ["fa-check", t("done"), "", t(live.abortAt ? "abortLate" : "cheers")];
+        case "done": return ["fa-check", t("done"), "", t(live.abortWanted ? "abortLate" : "cheers")];
         case "partial": return ["fa-exclamation-triangle", t("partial"), "", missingText];
         case "failed": return ["fa-exclamation-triangle", t("failed"), "", missingText];
     }
@@ -1392,7 +1433,9 @@ function renderLive() {
     list.innerHTML = live.items.map(liveRow).join("");
     document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
     set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
-    document.getElementById("live-close").className = over || again ? "CM_button" : "inv";
+    document.getElementById("live-close").className = over ? "CM_button" : "inv";
+    document.getElementById("live-dismiss").className = again ? "CM_button" : "inv";   // never where the red button is
+    document.getElementById("live-percent").className = again ? "inv" : "";
 }
 
 //--------- Simulated drink for ?testing ---------------
@@ -1613,6 +1656,11 @@ function onConnect() {
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away
+    if (live && !liveOver()) {
+        live.unsure = live.steps;              // an old backend says nothing while it pours
+        if (live.abortWanted) repeatAbort();   // nobody knows whether it got through
+        if (live.state !== "silent") liveHeard();
+    }
     renderLive();
     if (!startSent) {
         startSent = true;
