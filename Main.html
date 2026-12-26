@@ -97,6 +97,11 @@
             <div onclick="guestAnswer(false)"><span id="guest-quiet"></span></div>
         </div>
     </div>
+    <!-- Switched off in the settings: covers the drinks, not the header (applyOutOfService()) -->
+    <div id="closed">
+        <div id="closed-title" data-text="closedTitle">Gerade geschlossen</div>
+        <div id="closed-text" data-text="closedText">Bitte später wiederkommen!</div>
+    </div>
     <!-- Drink-info modal -->
     <div class="modal" id="mainModal">
         <div class="inv" id="mod-drink">
@@ -189,6 +194,9 @@
                     </div>
                     <div class="CM_button" id="reboot-but" onclick="rebootTap()">
                         <div id="reboot-label" data-text="reboot">Neustart</div>
+                    </div>
+                    <div class="CM_button" id="service-but" onclick="toggleOutOfService()">
+                        <div id="service-label"></div>
                     </div>
                     <div class="CM_button loud" id="CM_close" onclick="closeConfigModal()">
                         <div data-text="close">Schließen</div>

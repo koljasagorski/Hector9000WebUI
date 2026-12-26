@@ -103,7 +103,10 @@ const TEXT = {
         cost: "Einkauf ca.", costMin: "Einkauf mind.", donate: "Spende willkommen",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
-        askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade."
+        askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
+        closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
+        lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
+        deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei"
     },
     en: {
         langName: "English", langTitle: "Change language",
@@ -131,7 +134,10 @@ const TEXT = {
         cost: "Groceries approx.", costMin: "Groceries at least", donate: "Donations welcome",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
-        askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy."
+        askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
+        closedTitle: "Closed right now", closedText: "Please come back later!",
+        lockDevice: "Lock device", unlockDevice: "Unlock device",
+        deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked"
     }
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
@@ -203,6 +209,7 @@ function applyLanguage(id) {
     document.getElementById("lang-but").innerText = lang.toUpperCase();
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
+    applyOutOfService(outOfService);
     renderLive();
 }
 
@@ -297,6 +304,27 @@ function toggleCalm() {
     applyCalm(!calm);
     uiEvent("calm", calm ? "on" : "off");
     showToast(t(calm ? "calmOn" : "calmOff"));
+}
+
+//--------- Out of service ---------------
+// Locked in the settings: guests see "please come back later" instead of the drinks and cannot
+// order, until somebody unlocks it in the settings. Stays that way after a reload or a reboot.
+
+const OUT_OF_SERVICE_KEY = "hector9000.outofservice";
+var outOfService = readSetting(OUT_OF_SERVICE_KEY) === "1";
+
+function applyOutOfService(on) {
+    outOfService = on;
+    document.body.classList.toggle("closed", on);
+    document.getElementById("service-but").classList.toggle("armed", on);
+    document.getElementById("service-label").innerText = t(on ? "unlockDevice" : "lockDevice");
+}
+
+function toggleOutOfService() {
+    applyOutOfService(!outOfService);
+    saveSetting(OUT_OF_SERVICE_KEY, outOfService ? "1" : "0");
+    askGuest();   // whoever comes after this is a new guest
+    showToast(t(outOfService ? "deviceLocked" : "deviceUnlocked"), 3000);
 }
 
 // tell the LED server someone is using Hector (ends the idle animation)
@@ -709,7 +737,7 @@ var drinkName = "";
 var drinkOpened = 0;
 
 function openDrinkModal(drinkinfo) {
-    if (MM_status === MM_State.CLOSED && !guestBlocks()) {
+    if (MM_status === MM_State.CLOSED && !outOfService && !guestBlocks()) {
         if (isDoomDrink(drinkinfo.getAttribute("d_name"))) {
             startDoom();   // the cocktail "Doom" is not poured - it starts the game
             return;

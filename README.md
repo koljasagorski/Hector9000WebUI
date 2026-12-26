@@ -81,6 +81,13 @@ The red "Stopp" / "Stop" ends cleaning and drying at once (`Hector9000/abort`) a
 asks the backend with `Hector9000/get_positions`, again every 5 s until there is an answer. "Glocke" / "Bell" rings the bell
 (`Hector9000/ring`, payload `manual`), at most once in 1.5 s.
 
+#### Settings: lock the device
+
+"Gerät sperren" / "Lock device" replaces the drinks with "Bitte später wiederkommen!" / "Please come back later!": nobody can
+order on the touch screen. Only the same button in the settings unlocks it. It is stored in the browser (`localStorage`) and
+survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
+to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
+
 #### LED strip
 
 "LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off). The lightning button in the header
