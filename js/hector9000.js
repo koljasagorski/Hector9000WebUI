@@ -1124,7 +1124,7 @@ function planArrived(payload) {
 function stepArrived(payload) {
     let e = parseObject(payload);
     if (!e || !["arm_out", "pour", "poured", "arm_in", "aborted", "end"].includes(e.phase)) return;
-    let starts = e.phase === "arm_out", id = String(e.drink_id);
+    let starts = e.phase === "arm_out", id = e.drink_id === undefined && live ? live.id : String(e.drink_id);
     machineBusy = e.phase !== "end";
     dismissed = dismissed && machineBusy;
     if (e.phase === "end") {
@@ -1348,19 +1348,23 @@ function keydown(e) {
     }
 }
 
+function turnedPage() {
+    if (displays.length > 1) uiEvent("page");
+}
+
 function right() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
     } else if (MM_status !== MM_State.CLOSED) {
     } else if (displaystate < displays.length - 1) {
-        uiEvent("page");
+        turnedPage();
         displaystate++;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
             document.getElementById(displays[i]).style.right = rg;
         }
     } else if (displaystate === displays.length - 1) {
-        uiEvent("page");
+        turnedPage();
         displaystate = 0;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
@@ -1374,14 +1378,14 @@ function left() {
         closeEitherModal();
     } else if (MM_status !== MM_State.CLOSED) {
     } else if (displaystate > 0) {
-        uiEvent("page");
+        turnedPage();
         displaystate--;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
             document.getElementById(displays[i]).style.right = rg;
         }
     } else if (displaystate === 0) {
-        uiEvent("page");
+        turnedPage();
         displaystate = displays.length - 1;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
