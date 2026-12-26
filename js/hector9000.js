@@ -44,6 +44,7 @@ const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
 const TopicFacts = "Hector9000/event/facts";
+const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
 const TopicRing = "Hector9000/ring";
 const TopicUiEvent = "Hector9000/event/ui";
@@ -106,6 +107,8 @@ const TEXT = {
         cost: "Einkauf aufgerundet", donate: "Spende bar oder digital",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
+        bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
+        goOn: "Gewechselt, weiter", goWithout: "Ohne weiter", goingOn: "Geht weiter …",
         refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", surprise: "Überrasch mich", allEmpty: "Gerade ist nichts verfügbar",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
@@ -138,6 +141,8 @@ const TEXT = {
         cost: "Groceries rounded up", donate: "Donate: cash or digital",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
+        bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
+        goOn: "Changed, go on", goWithout: "Go on without", goingOn: "Going on …",
         refilled: "Refilled", isEmpty: "Not available. Empty:", surprise: "Surprise me", allEmpty: "Nothing is available right now",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
@@ -1333,6 +1338,19 @@ function tapLive(button) {
     if (button ? !liveOver() && button.contains(live.tapOn) : liveOver() && live.tapped - live.overSince >= LIVE_MS.settle) closeLive();
 }
 
+// A bottle ran empty and the machine waits: "go" = changed, "skip" = without the rest of it.
+function resumeDrink(answer) {
+    if (!live || live.state !== "run" || live.phase !== "refill" || live.answered) return;
+    if (testing) {
+        simulateResume(answer);
+    } else if (!publish(TopicResume, answer, false, 1)) {
+        showToast(t("offline"), 3000);
+        return;
+    }
+    live.answered = true;
+    renderLive();
+}
+
 //--------- Abort ---------------
 
 function abortDrink() {
@@ -1387,7 +1405,7 @@ function planArrived(payload) {
 
 function stepArrived(payload) {
     let e = parseObject(payload);
-    if (!e || !["arm_out", "pour", "poured", "arm_in", "aborted", "end"].includes(e.phase)) return;
+    if (!e || !["arm_out", "pour", "poured", "refill", "arm_in", "aborted", "end"].includes(e.phase)) return;
     let starts = e.phase === "arm_out", id = e.drink_id === undefined && live ? live.id : String(e.drink_id);
     machineBusy = e.phase !== "end";
     dismissed = dismissed && machineBusy;
@@ -1413,6 +1431,7 @@ function stepArrived(payload) {
         if (MM_status !== MM_State.RUNNING || document.getElementById("mod-live").className === "inv") showLive();
     }
     dismissed = false;
+    if (e.phase !== "refill" || live.phase !== "refill") live.answered = false;   // it is repeated while the machine waits
     live.unsure = false;
     live.steps = true;
     live.phase = e.phase;
@@ -1422,13 +1441,18 @@ function stepArrived(payload) {
     if (e.phase === "pour" && item) {
         live.step = e.step;
         live.valve = e.valve;
-        Object.assign(item, {code: e.code, name: e.name, ml: e.ml, state: "run", got: 0});
+        item.had = e.had || 0;   // from the bottle that ran empty
+        Object.assign(item, {code: e.code, name: e.name, ml: item.had + e.ml, state: "run", got: item.had});
+    } else if (e.phase === "refill" && item) {
+        live.step = e.step;
+        live.valve = e.valve;
+        Object.assign(item, {code: e.code, name: e.name, ml: e.ml, state: "run", got: e.had || 0});
     } else if (e.phase === "poured" && item) {
         live.step = e.step;
         item.name = e.name;
         item.state = e.result === "ok" ? "done" : e.result === "aborted" ? "stopped" : "failed";
-        item.got = typeof e.poured_ml === "number" ? Math.max(0, Math.round(e.poured_ml)) : null;
-        livePercent(4 + 92 * e.step / count);
+        item.got = typeof e.poured_ml === "number" ? (e.had || 0) + Math.max(0, Math.round(e.poured_ml)) : null;
+        if (e.result !== "timeout") livePercent(4 + 92 * e.step / count);
     } else if (starts) {
         livePercent(3);
     } else if (e.phase === "arm_in") {
@@ -1466,7 +1490,7 @@ function pourArrived(payload) {
     liveRuns();
     let item = live.items[live.step - 1];
     if (item && item.state === "run" && live.valve === e.valve) {
-        item.got = Math.max(0, Math.round(e.ml));
+        item.got = (item.had || 0) + Math.max(0, Math.round(e.ml));
         livePercent(4 + 92 * (live.step - 1 + Math.min(1, item.got / (item.ml || 1))) / live.items.length);
     }
     renderLive();
@@ -1539,6 +1563,10 @@ function liveView() {
     let hint = connected() ? "" : t("offline");
     if (live.phase === "arm_out") return ["fa-cog fa-spin", t("armOut"), "", hint];
     if (live.phase === "arm_in") return ["fa-cog fa-spin", t("armIn"), "", hint];
+    if (live.phase === "refill" && item) {
+        return live.answered ? ["fa-cog fa-spin", t("goingOn"), "", hint]
+            : ["fa-wine-bottle", t("bottleEmpty") + ": " + ingredientName(item.name), "", hint || t("changeBottle")];
+    }
     if (!item) return ["fa-cog fa-spin", t("mixing"), "", hint];
     return ["fa-tint", ingredientName(item.name) + ": ", (item.got || 0) + " " + t("of") + " " + item.ml + " ml", hint];
 }
@@ -1604,7 +1632,8 @@ function renderLive() {
     list.className = live.items.length > 6 ? "many" : live.items.length < 5 ? "few" : "";
     list.innerHTML = live.items.map(liveRow).join("");
     // no begging while something is wrong
-    document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) ? "" : "inv";
+    document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && live.phase !== "refill" ? "" : "inv";
+    document.getElementById("live-refill").className = live.state === "run" && live.phase === "refill" && !live.answered ? "" : "inv";
     document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
     set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
     document.getElementById("live-close").className = over ? "CM_button" : "inv";
@@ -1616,6 +1645,7 @@ function renderLive() {
 
 var simulateAbort = function () {};
 var simulateTick = 200;
+var simulateResume = function () {};
 
 function simulateDrink(drink) {
     let todo = [], pouring = null;
@@ -1637,6 +1667,23 @@ function simulateDrink(drink) {
             });
         });
         step("poured", Object.assign({}, at, {poured_ml: empty ? 0 : ing.ammount, result: empty ? "timeout" : "ok"}));
+        if (testCase === "refill" && i === 1) {   // half of it comes, the rest from the new bottle
+            let half = Math.round(ing.ammount / 2), rest = Object.assign({}, at, {ml: ing.ammount - half, had: half});
+            todo.splice(-1);
+            step("poured", Object.assign({}, at, {poured_ml: half, result: "timeout"}));
+            step("refill", Object.assign({}, at, {had: half}));
+            todo.push(function () {
+                let later = todo;
+                todo = [];
+                simulateResume = function (answer) {
+                    todo = later;
+                    if (answer === "skip") return;
+                    todo.unshift(function () { stepArrived(JSON.stringify(Object.assign({phase: "pour", drink_id: drink.id, drink: drink.name, steps: drink.ingredients.length}, rest))); },
+                        function () { pourArrived(JSON.stringify({valve: i + 1, ml: 10, target: rest.ml})); },
+                        function () { stepArrived(JSON.stringify(Object.assign({phase: "poured", drink_id: drink.id, drink: drink.name, steps: drink.ingredients.length, poured_ml: rest.ml, result: "ok"}, rest))); });
+                };
+            });
+        }
     });
     step("arm_in");
     step("end", {status: testCase === "fail" ? "partial" : "ok"});
@@ -1651,6 +1698,8 @@ function simulateDrink(drink) {
     let timer = setInterval(function () {
         if (todo.length) {
             todo.shift()();
+        } else if (live && live.phase === "refill" && !liveOver()) {
+            return;   // waits for an answer
         } else {
             clearInterval(timer);
         }

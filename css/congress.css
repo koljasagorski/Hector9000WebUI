@@ -705,6 +705,24 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     white-space: nowrap;
 }
 
+#live-refill {
+    flex: none;
+    width: 44vh;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5vh;
+    font-size: 5vh;
+}
+
+#live-refill > .CM_button {
+    flex: 1;
+    font-size: inherit;
+}
+
+#live-refill > .loud {
+    flex: 2;
+}
+
 #live-donate > img {
     flex: 1;
     min-height: 0;
