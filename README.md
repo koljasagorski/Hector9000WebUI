@@ -38,6 +38,18 @@ Three minutes after Hector went idle (30 s without a touch) the clips in `media/
 does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
 
+A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
+nothing without it) and shows the small donation code.
+
+#### Empty bottles and "surprise me"
+
+If nothing comes out of a bottle, the backend publishes `Hector9000/event/bottles` (retained). Every drink that needs it is
+crossed out and cannot be ordered; a tap tells what is empty. After the bottle was changed: settings, "Flaschen & Wartung" /
+"Bottles & service", "Aufgefüllt" / "Refilled" next to the bottle (`Hector9000/bottle_refilled`).
+
+"Überrasch mich" / "Surprise me" opens a random drink that can be made: with alcohol for guests who asked for alcohol,
+without for everybody else. "Back" and another tap picks a different one.
+
 #### Language
 
 The UI is German; the `DE`/`EN` button in the header switches to English and back (stored in the browser). All texts
@@ -163,7 +175,7 @@ guests out of the menu; it is not a security boundary (a short password is easil
 
 Open `Main.html?testing` – the UI uses built-in test data and sends nothing. "Order" plays a simulated drink in a few
 seconds, the red button aborts it. `?testing=fail`: the second ingredient does not come, `?testing=silent`: the machine
-never answers.
+never answers, `?testing=empty`: one bottle is empty.
 
 #### For Production/Testing with MQTT-Server:
 ```javascript

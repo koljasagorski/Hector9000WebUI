@@ -41,6 +41,9 @@ const TopicStep = "Hector9000/event/step";
 const TopicPlan = "Hector9000/event/dose";
 const TopicPour = "Hector9000/Hardware/valve_dose/progress";
 const TopicPositions = "Hector9000/get_positions";
+const TopicBottles = "Hector9000/event/bottles";
+const TopicRefilled = "Hector9000/bottle_refilled";
+const TopicFacts = "Hector9000/event/facts";
 const TopicPump = "Hector9000/pumpValve";
 const TopicRing = "Hector9000/ring";
 const TopicUiEvent = "Hector9000/event/ui";
@@ -63,11 +66,11 @@ var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
     ']' +
     '}';
     
-var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
+var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 122, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
 
 var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
     "Lemon Juice", "Tonic Water", "Mate", "Ginger Ale", "", "Orange Juice"].map(function (name, i) {
-    return JSON.stringify({position: i + 1, code: "", name: name, alcohol: i > 0 && i < 5});
+    return JSON.stringify({position: i + 1, code: name.toLowerCase(), name: name, alcohol: i > 0 && i < 5});
 }).filter(function (p) { return p.indexOf('"name":""') < 0; }).join(",") + "]}";
 
 //--------- Testing end ---------------
@@ -103,6 +106,7 @@ const TEXT = {
         cost: "Einkauf aufgerundet", donate: "Spende bar oder digital",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
+        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", surprise: "Überrasch mich", allEmpty: "Gerade ist nichts verfügbar",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
@@ -134,6 +138,7 @@ const TEXT = {
         cost: "Groceries rounded up", donate: "Donate: cash or digital",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
+        refilled: "Refilled", isEmpty: "Not available. Empty:", surprise: "Surprise me", allEmpty: "Nothing is available right now",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
@@ -589,7 +594,7 @@ function generateButton(name, id, alc, color) {
     if (alc) {
         shtml += 'alc';
     }
-    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name">' + escapeHtml(name) + "</div></div>";
+    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name"' + (id === SURPRISE_ID ? ' data-text="surprise"' : "") + '>' + escapeHtml(name) + "</div></div>";
     return shtml;
 }
 
@@ -598,6 +603,7 @@ started = true;
     var json = JSON.parse(drinksjson);
     addDoomDrink(json);
     guestDrinks(json);
+    addSurprise(json);
     jl = json.drinks.length;
     cont = document.getElementById("content");
     count = 0;
@@ -642,6 +648,58 @@ started = true;
     }
     document.addEventListener('keydown', keydown);
     document.getElementById("loading").className = "inv";
+    showMissing();
+}
+
+//--------- Empty bottles and the surprise ---------------
+
+var emptyBottles = {empty: [], drinks: {}};   // codes of the empty bottles, drink id -> what it misses
+
+function emptyArrived(payload) {
+    let e = parseObject(payload);
+    if (!e || !Array.isArray(e.empty) || !e.drinks || typeof e.drinks !== "object") return;
+    emptyBottles = e;
+    showMissing();
+    if (lastPositions && document.getElementById("mod-bottles").className !== "inv") bottlesArrived(lastPositions);
+}
+
+function missingFor(id) {
+    let names = Object.prototype.hasOwnProperty.call(emptyBottles.drinks, id) ? emptyBottles.drinks[id] : [];
+    return Array.isArray(names) ? names : [];
+}
+
+// a drink that misses an ingredient is crossed out
+function showMissing() {
+    document.querySelectorAll(".button").forEach(function (b) {
+        b.classList.toggle("gone", missingFor(b.getAttribute("d_id")).length > 0);
+    });
+}
+
+const SURPRISE_ID = "surprise";
+var lastSurprise = null;
+
+function addSurprise(json) {
+    if (json.drinks.filter(function (d) { return !isDoomDrink(d.name); }).length < 2) return;
+    json.drinks.unshift({name: t("surprise"), id: SURPRISE_ID, alcohol: false});
+}
+
+// One of the drinks on the page that can be made. Whoever wants alcohol gets alcohol, the others have
+// only drinks without it on the page anyway. Opens the drink window: "back" and again for another one.
+function surprise() {
+    let all = Array.from(document.querySelectorAll(".button:not(.gone)")).filter(function (b) {
+        return b.getAttribute("d_id") !== SURPRISE_ID && !isDoomDrink(b.getAttribute("d_name"));
+    });
+    let strong = all.filter(function (b) { return b.classList.contains("alc"); });
+    let from = strong.length ? strong : all;
+    let others = from.filter(function (b) { return b.getAttribute("d_name") !== lastSurprise; });
+    if (others.length) from = others;
+    if (!from.length) {
+        showToast(t("allEmpty"), 3000);
+        return;
+    }
+    let pick = from[Math.floor(Math.random() * from.length)];
+    lastSurprise = pick.getAttribute("d_name");
+    openDrinkModal(pick);
 }
 
 function startup() {
@@ -652,6 +710,8 @@ function startup() {
     if (testing) {
         started = true;
         generateButtons(jsont);
+        if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"122": ["Rum"]}}');
+        factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kiew Mule"}');
     } else {
         setUpMQTT();
     }
@@ -740,6 +800,15 @@ function openDrinkModal(drinkinfo) {
     if (MM_status === MM_State.CLOSED && !outOfService && !guestBlocks()) {
         if (isDoomDrink(drinkinfo.getAttribute("d_name"))) {
             startDoom();   // the cocktail "Doom" is not poured - it starts the game
+            return;
+        }
+        if (drinkinfo.getAttribute("d_id") === SURPRISE_ID) {
+            surprise();
+            return;
+        }
+        let missing = missingFor(drinkinfo.getAttribute("d_id"));
+        if (missing.length) {
+            showToast(t("isEmpty") + " " + missing.map(ingredientName).join(", "), 3000);
             return;
         }
         openModal();
@@ -929,6 +998,7 @@ function checkLock() {
 const BOTTLES_RETRY_MS = 5000;
 const BELL_PAUSE_MS = 1500;     // the bell is a servo: no hammering
 var bottlesTimer = null;
+var lastPositions = null;       // the last answer, drawn again when a bottle gets empty or full
 var bellRung = -BELL_PAUSE_MS;
 
 function openBottles() {
@@ -972,16 +1042,29 @@ function bottlesArrived(payload) {
     let answer = parseObject(payload);
     if (!answer || !Array.isArray(answer.positions)) return;
     clearTimeout(bottlesTimer);
+    lastPositions = payload;
     bottlesNote(null);
     let html = "";
     for (let n = 1; n <= 12; n++) {
         let bottle = answer.positions.find(function (p) { return p && p.position === n; });
-        html += '<div class="bottle' + (bottle ? "" : " none") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name">' +
+        let isEmpty = !!bottle && emptyBottles.empty.includes(bottle.code);
+        html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name">' +
             escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
-            '</div><div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
+            "</div>" + (isEmpty ? '<div class="bottle-refilled" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleRefilled(this)">' + escapeHtml(t("refilled")) + "</div>" : "") +
+            '<div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
     }
     document.getElementById("bottle-list").innerHTML = html;
     renderPump();
+}
+
+// "the bottle was changed": the machine answers with the new list of empty bottles
+function bottleRefilled(button) {
+    let code = button.dataset.code;
+    if (testing) {
+        emptyArrived(JSON.stringify({empty: emptyBottles.empty.filter(function (c) { return c !== code; }), drinks: {}}));
+    } else if (!publish(TopicRefilled, code, false, 1)) {
+        showToast(t("offline"), 3000);
+    }
 }
 
 //--------- Maintenance: one outlet by hand ---------------
@@ -1725,6 +1808,10 @@ function handleMessage(topic, payload) {
         orderAccepted(payload);
     } else if (topic === TopicDose + "/progress") {
         progressArrived(payload);
+    } else if (topic === TopicBottles) {
+        emptyArrived(payload);
+    } else if (topic === TopicFacts) {
+        factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
         bottlesArrived(payload);
     } else if (topic === TopicPump + "/return") {
@@ -1745,6 +1832,8 @@ function onConnect() {
     mqtt.subscribe(TopicPlan, {qos: 1});
     mqtt.subscribe(TopicPour);
     mqtt.subscribe(TopicPositions + "/return");
+    mqtt.subscribe(TopicBottles, {qos: 1});
+    mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away
     if (live && !liveOver()) {
