@@ -11,6 +11,9 @@
  *   --on-accent  text on --accent
  *   --muted      secondary boxes
  *   --on-muted   text on --muted
+ * and two that are the same in every theme:
+ *   --danger     the red abort button, warnings, failed ingredients
+ *   --on-danger  text on --danger
  */
 
 @font-face {
@@ -63,6 +66,8 @@
     --font-head: "Jersey 10", "Hack", monospace;
     --font-body: "Hack", monospace;
     --border: 4px;
+    --danger: #C4001A;
+    --on-danger: #FFFFFF;
 
     /* default theme: dark interface */
     --bg: var(--c-B);
@@ -162,7 +167,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -172,10 +177,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
 .inv {
     visibility: collapse !important;
     display: none !important;
-}
-
-.dis {
-    opacity: 1;
 }
 
 .MC_cls {
@@ -412,6 +413,15 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     opacity: 1 !important;
 }
 
+/* live status and bottles use nearly the whole screen, at once */
+.modal.large {
+    width: 96% !important;
+    height: 94% !important;
+    top: 3% !important;
+    left: 2% !important;
+    transition: none;
+}
+
 #modalclose {
     opacity: 0;
     position: fixed;
@@ -550,56 +560,180 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     justify-content: center;
 }
 
-/* spinner inside the loud prepare button */
-#DM_zubereiten .lds-roller div:after {
-    background: var(--on-accent);
-}
-
-#DM_zubereiten_inner {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-}
-
 .DM_button:active {
     background-color: var(--muted) !important;
     color: var(--on-muted) !important;
 }
 
-.loader_active {
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
+/* live status while a drink is made */
+#mod-live {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 2vh 3vh;
+    gap: 1.6vh;
+    line-height: 1;
 }
 
-#DM_dose_bar {
-    height: 50px;
-    width: 90%;
-    margin-left: 5%;
-    margin-top: auto;
-    margin-bottom: auto;
-    transition: opacity 500ms;
+#live-head {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 3vh;
+    font-size: 5vh;
 }
 
-#outter_bar {
-    height: 7vh;
-    width: 100%;
+#live-name, #live-text, .live-ing-name, .bottle-name {
+    min-width: 0;
+    line-height: 1.15;   /* room for umlauts and descenders, the overflow is cut */
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#live-percent, #live-ml, .live-ing-ml {
+    flex: none;
+    white-space: nowrap;
+}
+
+#live-status {
+    flex: none;
+    display: flex;
+    align-items: center;
+    font-size: 8.5vh;
+}
+
+#live-icon {
+    flex: none;
+    width: 1.1em;
+    margin-right: 0.3em;
+    font-size: 7vh;
+    text-align: center;
+}
+
+#live-bar {
+    flex: none;
+    height: 4vh;
     box-sizing: border-box;
     border: var(--border) solid var(--accent);
+    overflow: hidden;
 }
 
-#inner_bar {
-    transition: width 500ms;
+/* scaled, not resized: that costs the Raspberry Pi no layout and no repaint */
+#live-fill {
     height: 100%;
-    width: 0;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 600ms linear;
+}
+
+#live-hint {
+    flex: none;
+    font-size: 5vh;
+}
+
+#live-hint:empty {
+    display: none;
+}
+
+[data-state="unconfirmed"] #live-hint {
+    padding: 1vh 2vh;
+    background-color: var(--danger);
+    color: var(--on-danger);
+}
+
+#live-list {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    gap: 0.6vh 3vh;
+    font-size: 4.6vh;
+}
+
+#live-list.few {
+    grid-template-rows: repeat(4, 1fr);
+    font-size: 6.4vh;
+}
+
+#live-list.many {
+    grid-auto-flow: column;
+    grid-auto-columns: calc(50% - 1.5vh);
+    font-size: 4vh;
+}
+
+.live-ing {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.5vh;
+    padding: 0 1.5vh;
+}
+
+.live-ing > i {
+    flex: none;
+    width: 1.4em;
+    line-height: 1.4;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.live-ing-name {
+    flex: 1;
+}
+
+.live-ing.run {
     background-color: var(--accent);
     color: var(--on-accent);
-    display: flex;
-    font-family: var(--font-head);
-    font-size: 4.5vh;
 }
 
-#inner_bar > div {
-    margin: auto;
+.live-ing.failed > i {
+    background-color: var(--danger);
+    color: var(--on-danger);
+}
+
+#live-buttons {
+    flex: none;
+    display: flex;
+    gap: 2vh;
+    height: 14vh;
+    min-height: 60px;
+}
+
+/* red in every theme, the line around it keeps it apart from red-ish backgrounds */
+#live-abort {
+    flex: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    font-size: 8vh;
+    white-space: nowrap;
+    touch-action: none;
+    background-color: var(--danger);
+    color: var(--on-danger);
+    border: var(--border) solid var(--fg);
+}
+
+#live-abort:active, #live-abort.pressed {
+    background-color: var(--on-danger);
+    color: var(--danger);
+}
+
+#live-abort > i {
+    font-size: 0.8em;
+}
+
+#live-close {
+    flex: 1;
+    font-size: 6vh;
+    color: var(--fg);
+}
+
+#live-close:active {
+    color: var(--on-muted);
 }
 
 /* config modal */
@@ -657,6 +791,12 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     color: var(--on-accent);
 }
 
+#stop-but {
+    background-color: var(--danger);
+    color: var(--on-danger);
+    border-color: var(--danger);
+}
+
 .CM_button.armed {
     background-color: var(--muted);
     color: var(--on-muted);
@@ -666,6 +806,77 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
 .CM_button:active {
     background-color: var(--muted);
     color: var(--on-muted);
+}
+
+/* which bottle belongs on which position: read from a distance while bottles are swapped */
+#mod-bottles {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 2vh 3vh;
+    gap: 1.6vh;
+    line-height: 1;
+}
+
+#mod-bottles > h1 {
+    margin: 0;
+    font-size: 6vh;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+
+#bottle-note {
+    margin: auto 0;
+    font-size: 6vh;
+    text-align: center;
+}
+
+#bottle-list {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: calc(50% - 1.5vh);
+    gap: 1.2vh 3vh;
+}
+
+#bottle-list:empty {
+    display: none;
+}
+
+.bottle {
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    border: var(--border) solid var(--accent);
+}
+
+.bottle-nr {
+    flex: none;
+    width: 1.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5vh;
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.bottle-name {
+    align-self: center;
+    padding: 0 2vh;
+    font-size: 7vh;
+}
+
+.bottle.none {
+    opacity: 0.6;
+}
+
+#bottle-back {
+    flex: none;
+    height: 10vh;
 }
 
 /* password for the settings: on-screen keyboard */

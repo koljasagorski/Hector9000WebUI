@@ -3,7 +3,6 @@ const DM_State = {
     'OPENING': 1,
     'LOADING': 2,
     'RUNNING': 3,
-    'REQUESTING': 4,
     'DOSING': 5,
     'CLOSING': 6
 };
@@ -12,7 +11,6 @@ const MM_State = {
     'CLOSED': 0,
     'OPENING': 1,
     'RUNNING': 2,
-    'FIXED': 3,
     'CLOSING': 4,
 };
 
@@ -38,11 +36,20 @@ const TopicCloseAllValves = "Hector9000/closeAllValves";
 const TopicReboot = "Hector9000/system/reboot";
 const TopicKioskExit = "Hector9000/system/kioskExit";
 const TopicLED = "Hector9000/LEDStrip/";
+const TopicAbort = "Hector9000/abort";
+const TopicStep = "Hector9000/event/step";
+const TopicPlan = "Hector9000/event/dose";
+const TopicPour = "Hector9000/Hardware/valve_dose/progress";
+const TopicPositions = "Hector9000/get_positions";
+const TopicRing = "Hector9000/ring";
+const TopicUiEvent = "Hector9000/event/ui";
 
 //--------- Testing start ---------------
 
-// Open Main.html?testing to run without MQTT server (uses the test data below)
+// Open Main.html?testing to run without MQTT server (uses the test data below). Orders play a
+// simulated drink; ?testing=fail: one ingredient does not come, ?testing=silent: no answer at all
 const testing = new URLSearchParams(window.location.search).has("testing");
+const testCase = new URLSearchParams(window.location.search).get("testing");
 
 var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
     '"description": "Ein Getränk",' +
@@ -57,6 +64,11 @@ var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
     
 var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
 
+var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "Ginger Beer",
+    "Lime", "Tonic Water", "Mate", "Ginger Ale", "Pineapple Juice", "Orange Juice"].map(function (name, i) {
+    return JSON.stringify({position: i + 1, code: "", name: name, alcohol: i > 0 && i < 5});
+}).join(",") + "]}";
+
 //--------- Testing end ---------------
 
 //--------- Language ---------------
@@ -68,7 +80,7 @@ const TEXT = {
         langName: "Deutsch", langTitle: "Sprache wechseln",
         loading: "Lade Getränke", ingredients: "Zutaten", back: "Zurück zur Auswahl", order: "Bestellen",
         password: "Kennwort", wrongPassword: "Falsches Kennwort", cancel: "Abbruch", del: "Entf",
-        settings: "Einstellungen", dry: "Trocknen", clean: "Reinigen",
+        settings: "Einstellungen", dry: "Trocknen", clean: "Reinigen", stopAll: "Stopp", stopSent: "Stopp gesendet",
         closeValves: "Alle Ventile schließen", openValves: "Alle Ventile öffnen",
         color: "Farbe", themeTitle: "Farbschema wechseln", reload: "Neu laden", close: "Schließen",
         reboot: "Neustart", rebootConfirm: "Nochmal tippen: Neustart", rebooting: "Neustart läuft …",
@@ -77,13 +89,24 @@ const TEXT = {
         leaving: "Vollbild wird beendet …", exitOffline: "Vollbild bleibt: keine Verbindung",
         exitFailed: "Vollbild lässt sich nicht beenden",
         led_theme: "Farbschema", led_random: "Zufall", led_idle: "Ruhe", led_off: "Aus",
-        calmTitle: "LED-Blinken an/aus", calmOn: "LED-Blinken aus", calmOff: "LED-Blinken an"
+        calmTitle: "LED-Blinken an/aus", calmOn: "LED-Blinken aus", calmOff: "LED-Blinken an",
+        offline: "Keine Verbindung zur Maschine",
+        waiting: "Warte auf die Maschine …", mixing: "Wird gemischt …", armOut: "Arm fährt aus", armIn: "Arm fährt zurück",
+        of: "von", missing: "fehlt", itsMissing: "Es fehlt", nextOne: "Zutat",
+        done: "Fertig!", cheers: "Zum Wohl!", partial: "Fertig, aber nicht vollständig", failed: "Das hat nicht geklappt",
+        abort: "Abbrechen", abortAgain: "Nochmal abbrechen", aborting: "Wird abgebrochen …",
+        aborted: "Abgebrochen", takeGlass: "Bitte das Glas wegnehmen.", abortLate: "Der Abbruch kam zu spät.",
+        notConfirmed: "Die Maschine bestätigt den Abbruch nicht!", unplug: "Im Notfall sofort den Netzstecker ziehen!",
+        noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
+        silent: "Die Maschine meldet sich nicht mehr",
+        bottles: "Flaschen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
+        askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade."
     },
     en: {
         langName: "English", langTitle: "Change language",
         loading: "Loading drinks", ingredients: "Ingredients", back: "Back to drinks", order: "Order",
         password: "Password", wrongPassword: "Wrong password", cancel: "Cancel", del: "Del",
-        settings: "Settings", dry: "Dry", clean: "Clean",
+        settings: "Settings", dry: "Dry", clean: "Clean", stopAll: "Stop", stopSent: "Stop sent",
         closeValves: "Close all valves", openValves: "Open all valves",
         color: "Color", themeTitle: "Change colors", reload: "Reload", close: "Close",
         reboot: "Reboot", rebootConfirm: "Tap again to reboot", rebooting: "Rebooting …",
@@ -92,7 +115,18 @@ const TEXT = {
         leaving: "Leaving fullscreen …", exitOffline: "Still fullscreen: not connected",
         exitFailed: "Cannot leave fullscreen",
         led_theme: "Theme", led_random: "Random", led_idle: "Idle", led_off: "Off",
-        calmTitle: "LED blinking on/off", calmOn: "LED blinking off", calmOff: "LED blinking on"
+        calmTitle: "LED blinking on/off", calmOn: "LED blinking off", calmOff: "LED blinking on",
+        offline: "Not connected to the machine",
+        waiting: "Waiting for the machine …", mixing: "Mixing …", armOut: "Arm moves out", armIn: "Arm moves back",
+        of: "of", missing: "missing", itsMissing: "Missing", nextOne: "Ingredient",
+        done: "Done!", cheers: "Cheers!", partial: "Done, but not complete", failed: "That did not work",
+        abort: "Stop", abortAgain: "Stop again", aborting: "Stopping …",
+        aborted: "Stopped", takeGlass: "Please take the glass away.", abortLate: "The stop came too late.",
+        notConfirmed: "The machine does not confirm the stop!", unplug: "In an emergency unplug the machine now!",
+        noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
+        silent: "The machine went silent",
+        bottles: "Bottles", bell: "Bell", toSettings: "Back", empty: "empty",
+        askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy."
     }
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
@@ -138,10 +172,12 @@ function applyLanguage(id) {
     document.getElementById("lang-but").innerText = lang.toUpperCase();
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
+    renderLive();
 }
 
 function nextLanguage() {
     applyLanguage(lang === "de" ? "en" : "de");
+    uiEvent("lang", lang);
     showToast(t("langName"));
 }
 
@@ -184,6 +220,7 @@ function applyTheme(idx) {
 
 function nextTheme() {
     applyTheme(themeIndex + 1);
+    uiEvent("theme", THEMES[themeIndex].id);
     showToast(THEMES[themeIndex].name);
 }
 
@@ -210,6 +247,7 @@ function applyLedMode(idx) {
 
 function nextLedMode() {
     applyLedMode(ledIndex + 1);
+    uiEvent("led", LED_MODES[ledIndex]);
     showToast("LED: " + t("led_" + LED_MODES[ledIndex]));
 }
 
@@ -226,6 +264,7 @@ function applyCalm(on) {
 
 function toggleCalm() {
     applyCalm(!calm);
+    uiEvent("calm", calm ? "on" : "off");
     showToast(t(calm ? "calmOn" : "calmOff"));
 }
 
@@ -242,18 +281,29 @@ function sendActivity() {
 
 document.addEventListener("pointerdown", sendActivity, true);
 
-// js/guest.js and js/saver.js need these; the live status of a drink and the statistics of the
-// display are still being built and replace the last two
+//--------- Usage statistics ---------------
+// What people do on the touchscreen, for the statistics of the backend. Never what they type.
+
+const WAKE_S = 30;
 var lastTouch = Date.now();
-var live = null;
+var startSent = false;
+
+function uiEvent(action, detail, seconds) {
+    let event = {action: action};
+    if (detail !== undefined) event.detail = String(detail).slice(0, 100);
+    if (seconds !== undefined) event.seconds = Math.round(seconds * 10) / 10;
+    publish(TopicUiEvent, JSON.stringify(event));
+}
 
 function secondsSince(time) {
     return (Date.now() - time) / 1000;
 }
 
-function uiEvent() {}
-
-document.addEventListener("pointerdown", function () { lastTouch = Date.now(); }, true);
+document.addEventListener("pointerdown", function () {
+    let pause = secondsSince(lastTouch);
+    lastTouch = Date.now();
+    if (pause >= WAKE_S) uiEvent("wake", undefined, pause);
+}, true);
 
 // publish the current state again after (re)connecting
 function publishLedState() {
@@ -500,7 +550,7 @@ started = true;
             html += generateButton(json.drinks[(6 * i + 3 + j)].name, json.drinks[(6 * i + 3 + j)].id, json.drinks[(6 * i + 3 + j)].alcohol, json.drinks[(6 * i + 3 + j)].color);
         }
         html += '</div></div>';
-        cont.innerHTML += html;
+        cont.insertAdjacentHTML("beforeend", html);   // keeps an open window alive
         displays.push("id" + (i + 1));
     }
     rest = json.drinks.length % 6;
@@ -520,7 +570,7 @@ started = true;
             ct++;
         } while (ct < rest);
         html += '</div></div>';
-        cont.innerHTML += html;
+        cont.insertAdjacentHTML("beforeend", html);   // keeps an open window alive
         displays.push("id" + (count + 1));
     }
     for (i = 0; i < displays.length; i++) {
@@ -550,10 +600,17 @@ function openModal() {
         main_modal.className = "modal open";
         MM_status = MM_State.OPENING;
         setTimeout(function () {
+            if (MM_status !== MM_State.OPENING) return;   // the live window was faster
             openModalBack();
             MM_status = MM_State.RUNNING;
         }, 1100);
     }
+}
+
+function hidePanels() {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles"].forEach(function (id) {
+        document.getElementById(id).className = "inv";
+    });
 }
 
 function closeModal() {
@@ -561,9 +618,7 @@ function closeModal() {
         let main_modal = document.getElementById("mainModal");
         main_modal.className = "modal trans";
         setTimeout(function () {
-            document.getElementById("mod-config").className = "inv";
-            document.getElementById("mod-lock").className = "inv";
-            document.getElementById("mod-drink").className = "inv";
+            hidePanels();
         }, 300);
         setTimeout(function () {
             main_modal.className = "modal";
@@ -590,7 +645,6 @@ function resetDM() {
     document.getElementById("DM_List").innerHTML = "<div id=\"DM_ing_loader\"><div><div class=\"lds-roller\"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div></div>";
     document.getElementById("DM_zubereiten").onclick = function () {
     };
-    document.getElementById("DM_zubereiten").disabled = true;
     document.getElementById("mod-drink").setAttribute("d_id", "");
 }
 
@@ -603,10 +657,8 @@ function closeDrinkModal() {
     }
     if (DM_status === DM_State.RUNNING || DM_status === DM_State.LOADING) {
         DM_status = DM_State.CLOSING;
-        if (!dosingFinished) {
-            publish(TopicLED + "deselect", "1");  // keep the finish animation running
-        }
-        dosingFinished = false;
+        uiEvent("back", drinkName, secondsSince(drinkOpened));
+        publish(TopicLED + "deselect", "1");
         closeModal();
         setTimeout(function () {
             document.getElementById("DM_ing_loader").className = "";
@@ -616,6 +668,9 @@ function closeDrinkModal() {
     }
 }
 
+var drinkName = "";
+var drinkOpened = 0;
+
 function openDrinkModal(drinkinfo) {
     if (MM_status === MM_State.CLOSED && !guestBlocks()) {
         if (isDoomDrink(drinkinfo.getAttribute("d_name"))) {
@@ -624,8 +679,11 @@ function openDrinkModal(drinkinfo) {
         }
         openModal();
         DM_status = DM_State.OPENING;
+        drinkName = drinkinfo.getAttribute("d_name");
+        drinkOpened = Date.now();
+        uiEvent("open", drinkName);
         setTimeout(function () {
-            document.getElementById("mod-drink").className = "";
+            if (!live) document.getElementById("mod-drink").className = "";
         }, 700);
         let d_name = "<u>" + escapeHtml(drinkinfo.getAttribute("d_name"));
         if (drinkinfo.className.includes("alc")) {
@@ -642,34 +700,43 @@ function openDrinkModal(drinkinfo) {
             setTimeout(showIngredientsAndButton(drinkjson), 800);
         } else {
             DM_status = DM_State.LOADING;
-    publish(TopicIngredients, drinkinfo.getAttribute("d_id"));
+            publish(TopicIngredients, drinkinfo.getAttribute("d_id"));
         }
     }
 }
 
 function showIngredientsAndButton(json) {
     let drinkinfo = JSON.parse(json);
-console.log(drinkinfo);
-console.log(document.getElementById("mod-drink"));
-    if (drinkinfo.id != document.getElementById("mod-drink").getAttribute("d_id")) {
-        console.log("not doing stuff");
-    return;
+    if (DM_status !== DM_State.LOADING || drinkinfo.id != document.getElementById("mod-drink").getAttribute("d_id")) {
+        return;
     }
-    if (DM_status === DM_State.LOADING) {
-    console.log("doing stuff");
-        document.getElementById("DM_ing_loader").className = "inv";
-        document.getElementById("DM_zubereiten").disabled = false;
-        document.getElementById("DM_zubereiten").onclick = function () {
-            doseDrink(drinkinfo.id);
-        };
-        // long recipes go on in a second column instead of running into the buttons
-        document.getElementById("DM_List").className = drinkinfo.ingredients.length > 6 ? "many" : "";
-        for (let i = 0; i < drinkinfo.ingredients.length; i++) {
-            document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
-        }
-        DM_status = DM_State.RUNNING;
+    document.getElementById("DM_ing_loader").className = "inv";
+    document.getElementById("DM_zubereiten").onclick = function () {
+        doseDrink(drinkinfo);
+    };
+    // long recipes go on in a second column instead of running into the buttons
+    document.getElementById("DM_List").className = drinkinfo.ingredients.length > 6 ? "many" : "";
+    for (let i = 0; i < drinkinfo.ingredients.length; i++) {
+        document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
     }
-console.log(DM_status);
+    DM_status = DM_State.RUNNING;
+}
+
+function doseDrink(drinkinfo) {
+    if (DM_status !== DM_State.RUNNING || live) return;
+    if (testing) {
+        if (testCase !== "silent") simulateDrink(drinkinfo);
+    } else if (!publish(TopicDose, String(drinkinfo.id))) {
+        showToast(t("offline"), 3000);   // nothing was ordered: the drink window stays as it is
+        return;
+    }
+    uiEvent("order", drinkName, secondsSince(drinkOpened));
+    trackDrink(drinkinfo.id, drinkName, liveItems(drinkinfo.ingredients.map(function (i) {
+        return {name: i.name, ml: i.ammount};
+    })));
+    live.ordered = Date.now();
+    live.queued = machineBusy;
+    showLive();
 }
 
 
@@ -692,8 +759,9 @@ function openConfigModal() {
         openModal();
         let first = settingsLock === null ? "mod-config" : "mod-lock";
         resetLock();
+        if (settingsLock === null) uiEvent("settings");
         setTimeout(function () {
-            document.getElementById(first).className = "";
+            if (!live) document.getElementById(first).className = "";
         }, 700);
     }
 }
@@ -781,12 +849,89 @@ function checkLock() {
     }).then(function (ok) {
         lockChecking = false;
         if (!ok) {
+            uiEvent("denied");
             showToast(t("wrongPassword"), 2000);
         } else if (lockVisible() && (MM_status === MM_State.OPENING || MM_status === MM_State.RUNNING)) {
             document.getElementById("mod-lock").className = "inv";
             document.getElementById("mod-config").className = "";
+            uiEvent("settings");
         }
     });
+}
+
+//--------- Bottles and bell in the settings ---------------
+
+const BOTTLES_RETRY_MS = 5000;
+const BELL_PAUSE_MS = 1500;     // the bell is a servo: no hammering
+var bottlesTimer = null;
+var bellRung = 0;
+
+function openBottles() {
+    document.getElementById("mod-config").className = "inv";
+    document.getElementById("mod-bottles").className = "";
+    document.getElementById("mainModal").classList.add("large");
+    document.getElementById("bottle-list").innerHTML = "";
+    bottlesNote("askBottles");
+    askBottles();
+}
+
+function closeBottles() {
+    clearTimeout(bottlesTimer);
+    if (MM_status !== MM_State.RUNNING && MM_status !== MM_State.OPENING) return;
+    document.getElementById("mod-bottles").className = "inv";
+    document.getElementById("mod-config").className = "";
+    document.getElementById("mainModal").classList.remove("large");
+}
+
+function bottlesNote(key) {
+    document.getElementById("bottle-note").innerText = key ? t(key) : "";
+    document.getElementById("bottle-note").className = key ? "" : "inv";
+}
+
+function askBottles() {
+    clearTimeout(bottlesTimer);
+    if (document.getElementById("mod-bottles").className === "inv") return;
+    if (testing) {
+        setTimeout(function () { if (testCase !== "silent") bottlesArrived(testPositions); }, 300);
+    } else if (!publish(TopicPositions, "true")) {
+        bottlesNote("offline");
+    }
+    bottlesTimer = setTimeout(function () {   // keep asking until there is an answer
+        bottlesNote("noBottles");
+        askBottles();
+    }, BOTTLES_RETRY_MS);
+}
+
+function bottlesArrived(payload) {
+    let answer = parseObject(payload);
+    if (!answer || !Array.isArray(answer.positions)) return;
+    clearTimeout(bottlesTimer);
+    bottlesNote(null);
+    let html = "";
+    for (let n = 1; n <= 12; n++) {
+        let bottle = answer.positions.find(function (p) { return p && p.position === n; });
+        html += '<div class="bottle' + (bottle ? "" : " none") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name">' +
+            escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) + "</div></div>";
+    }
+    document.getElementById("bottle-list").innerHTML = html;
+}
+
+// Cleaning and drying have no window of their own: this stops them (and everything else that flows).
+function stopMachine() {
+    showToast(t(testing || publish(TopicAbort, "1", false, 1) ? "stopSent" : "offline"), 3000);
+}
+
+function ringBell() {
+    if (Date.now() - bellRung < BELL_PAUSE_MS) return;
+    if (!testing && !publish(TopicRing, "manual")) {
+        showToast(t("offline"), 3000);
+        return;
+    }
+    bellRung = Date.now();
+    uiEvent("bell");
+    let but = document.getElementById("bell-but");
+    but.classList.add("armed");
+    setTimeout(function () { but.classList.remove("armed"); }, BELL_PAUSE_MS);
 }
 
 
@@ -799,79 +944,401 @@ function closeModalBack() {
     document.getElementById("modalclose").className = "MC_cls";
 }
 
-function doseDrink(id) {
-    if (DM_status === DM_State.RUNNING) {
-        if (testing) {
-            MM_status = MM_State.FIXED;
-            DM_status = DM_State.DOSING;
-            //alert("TESTING - DOSING DRINK");
-            document.getElementById("DM_zubereiten_loading").className = "";
-            document.getElementById("DM_zubereiten").className = "DM_button loader_active";
-            setTimeout(function () {
-                document.getElementById("DM_abbruch").className = "DM_button dis";
-                document.getElementById("DM_zubereiten").className = "DM_button dis";
-                setTimeout(function () {
-                    document.getElementById("DM_abbruch").className = "DM_button inv";
-                    document.getElementById("DM_zubereiten").className = "DM_button inv";
-                    document.getElementById("DM_dose_bar").className = "";
-                    updateDosingState(id, 5);
-                }, 500);
-            }, 3000);
-            setTimeout(function () {
-                document.getElementById("DM_zubereiten_loading").className = "inv";
-                document.getElementById("DM_zubereiten").className = "DM_button";
-                doseEnded()
-            }, 30000);
-        } else {
-            DM_status = DM_State.REQUESTING;
-            publish(TopicDose, id.toString());
-            document.getElementById("DM_zubereiten_loading").className = "";
-            document.getElementById("DM_zubereiten").className = "DM_button loader_active";
-    setTimeout(function(){doseStart("abc");}, 1000);
+//--------- Live status while a drink is made ---------------
+// The controller tells every step on Hector9000/event/step, the server counts the ml while it pours.
+// An old backend sends only doseDrink/return and doseDrink/progress: then there is a bar without
+// details. Everything shown comes from "live" (null = no drink), drawn by renderLive().
+//
+// live.state   wait         ordered, no sign of the machine yet
+//              run          the machine works
+//              aborting     red button pressed, abort is repeated until the machine confirms
+//              unconfirmed  still no confirmation: say so, the button can be pressed again
+//              silent       nothing heard for a long time
+//              done, partial, failed, aborted   it is over (LIVE_OVER)
+
+const LIVE_OVER = ["done", "partial", "failed", "aborted"];
+const LIVE_MS = {           // an object, so that tests can shorten the times
+    answer: 20000,          // no sign of the machine after the order
+    silent: 120000,         // nothing heard in the middle of a drink; the backend itself gives up
+                            // 30 s after the last drop, an old one says nothing while it pours
+    abortRepeat: 500, abortMax: 10000, abortHonest: 5000,
+    doubleTap: 300,         // the red button is where "order" was: the second tap of a double tap is no abort
+    settle: 700,            // no closing sooner after a result or the last tap: people hammer on the red button
+    done: 5000, partial: 30000, failed: 30000, aborted: 8000, silentClose: 60000   // window closes itself
+};
+const LIVE_KEY = "hector9000.running";   // survives a reload in the middle of a drink
+const LIVE_KEEP_MS = 5 * 60 * 1000;
+
+var live = null;
+var dosePlan = null;       // last Hector9000/event/dose: all ingredients with the real amounts
+var machineBusy = false;   // between the first step of a drink and its "end"
+var dismissed = false;     // the window was closed before that "end"
+
+function liveItems(list) {
+    return list.slice(0, 12).map(function (i) {
+        return {name: i.name, ml: i.ml, state: "wait", got: null};
+    });
+}
+
+function liveOver() {
+    return LIVE_OVER.includes(live.state);
+}
+
+// Shows this drink from now on. A running abort goes on: it stops whatever the machine does.
+function trackDrink(id, name, items) {
+    if (!live || liveOver()) {
+        if (live) stopLiveTimers();
+        live = {state: "wait", ordered: 0, queued: false, accepted: false};
+        liveHeard();
+    }
+    Object.assign(live, {id: String(id), name: name, items: items, phase: "", step: 0, valve: 0, percent: 0, steps: false});
+}
+
+function stopLiveTimers() {
+    clearTimeout(live.silenceTimer);
+    clearTimeout(live.closeTimer);
+    clearInterval(live.abortTimer);
+}
+
+// a sign of life
+function liveHeard() {
+    clearTimeout(live.silenceTimer);
+    live.silenceTimer = setTimeout(function () {
+        clearInterval(live.abortTimer);
+        live.state = "silent";
+        live.closeTimer = setTimeout(closeLive, LIVE_MS.silentClose);
+        renderLive();
+    }, live.accepted ? LIVE_MS.silent : LIVE_MS.answer);
+}
+
+function liveRuns() {
+    live.accepted = true;
+    live.queued = false;
+    if (live.state === "wait" || live.state === "silent") {
+        clearTimeout(live.closeTimer);
+        live.state = "run";
+    }
+    liveHeard();
+}
+
+// Puts the live window on the screen, whatever is open there.
+function showLive() {
+    if (!live) return;
+    stopSaver();
+    if (MM_status === MM_State.CLOSING || DM_status === DM_State.CLOSING) {
+        setTimeout(showLive, 100);
+        return;
+    }
+    hidePanels();
+    document.getElementById("mod-live").className = "";
+    document.getElementById("loading").className = "inv";   // after a reload the drink list comes late
+    document.getElementById("mainModal").className = "modal open large";
+    MM_status = MM_State.RUNNING;
+    DM_status = DM_State.DOSING;
+    openModalBack();
+    renderLive();
+}
+
+function finishLive(state) {
+    stopLiveTimers();
+    live.state = state;
+    live.overSince = Date.now();
+    if (state === "done" || state === "partial") live.percent = 100;
+    live.closeTimer = setTimeout(closeLive, LIVE_MS[state]);
+    renderLive();
+}
+
+function closeLive() {
+    if (!live) return;
+    if (MM_status !== MM_State.RUNNING) {
+        live.closeTimer = setTimeout(closeLive, 100);
+        return;
+    }
+    stopLiveTimers();
+    dismissed = machineBusy;
+    if (live.state !== "done" && live.state !== "partial") {
+        publish(TopicLED + "deselect", "1");   // otherwise keep the finish animation running
+    }
+    live = null;
+    askGuest();   // the next guest
+    closeModal();
+    DM_status = DM_State.CLOSING;
+    setTimeout(function () {
+        resetDM();
+        DM_status = DM_State.CLOSED;
+        if (!started) document.getElementById("loading").className = "";
+    }, 1000);
+}
+
+function touchLive() {
+    if (!live) return;
+    live.calmTap = Date.now() - (live.lastTap || 0) >= LIVE_MS.settle;
+    live.lastTap = Date.now();
+}
+
+// a tap anywhere closes a result; without a result only the button does
+function tapLive(button) {
+    if (!live || !live.calmTap) return;
+    if (liveOver() ? Date.now() - live.overSince >= LIVE_MS.settle : button) closeLive();
+}
+
+//--------- Abort ---------------
+
+function abortDrink() {
+    if (!live || liveOver() || live.state === "aborting" || Date.now() - live.ordered < LIVE_MS.doubleTap) return;
+    if (!live.abortAt) uiEvent("abort", live.name, live.ordered ? secondsSince(live.ordered) : undefined);
+    clearTimeout(live.closeTimer);
+    clearInterval(live.abortTimer);
+    live.abortAt = Date.now();
+    live.state = sendAbort() ? "aborting" : "unconfirmed";
+    live.abortTimer = setInterval(function () {
+        let age = Date.now() - live.abortAt;
+        if (age >= LIVE_MS.abortMax) {
+            clearInterval(live.abortTimer);
+            return;
         }
+        sendAbort();
+        if (age >= LIVE_MS.abortHonest && live.state === "aborting") {
+            live.state = "unconfirmed";
+            renderLive();
+        }
+    }, LIVE_MS.abortRepeat);
+    liveHeard();
+    renderLive();
+}
+
+function sendAbort() {
+    if (testing) {
+        if (testCase !== "silent") simulateAbort();
+        return true;
+    }
+    return publish(TopicAbort, "1", false, 1);
+}
+
+//--------- What the machine tells ---------------
+
+// all ingredients of a drink, sent just before it starts
+function planArrived(payload) {
+    let plan = parseObject(payload);
+    if (!plan || !Array.isArray(plan.ingredients)) return;
+    dosePlan = plan;
+    if (live && !liveOver() && live.id === String(plan.drink_id) && !live.step && plan.ingredients.length) {
+        live.items = liveItems(plan.ingredients);
+        liveRuns();
+        renderLive();
     }
 }
 
-function doseStart(id) {
-    if (DM_status === DM_State.REQUESTING) {
-        DM_status = DM_State.DOSING;
-        document.getElementById("DM_buttons").className = "dis";
-    console.log("start");
-        setTimeout(function () {
-            document.getElementById("DM_zubereiten").className = "DM_button inv";
-            document.getElementById("DM_abbruch").className = "DM_button inv";
-            document.getElementById("DM_dose_bar").className = "";
-            document.getElementById("DM_zubereiten_loading").className = "inv";
-    }, 500)}
-   // setTimeout(function(){doseEnded();}, 45000);
-}
-
-function updateDosingState(update) {
-    console.log("update " + update); 
-    if (DM_status === DM_State.DOSING){
-        let inner = document.getElementById("inner_bar");
-        update = update.split(".")[0];
-        inner.style.width = update + "%";
-        inner.getElementsByTagName("div")[0].innerText = update + "%";
-    }
-}
-
-var dosingFinished = false;
-
-function doseEnded() {
-    if (DM_status === DM_State.DOSING) {
-        dosingFinished = true;
-        DM_status = DM_State.RUNNING;
-        MM_status = MM_State.RUNNING;
-        askGuest();   // the next guest
-        closeDrinkModal();
-        setTimeout(function () {
-            document.getElementById("DM_zubereiten").className = "DM_button";
-            document.getElementById("DM_abbruch").className = "DM_button";
-            document.getElementById("DM_dose_bar").className = "dis inv";
-        }, 600);
+function stepArrived(payload) {
+    let e = parseObject(payload);
+    if (!e || !["arm_out", "pour", "poured", "arm_in", "aborted", "end"].includes(e.phase)) return;
+    let starts = e.phase === "arm_out", id = e.drink_id === undefined && live ? live.id : String(e.drink_id);
+    machineBusy = e.phase !== "end";
+    dismissed = dismissed && machineBusy;
+    if (e.phase === "end") {
+        saveSetting(LIVE_KEY, "");
+    } else if (starts || e.phase === "pour") {
+        saveSetting(LIVE_KEY, JSON.stringify({at: Date.now(), step: e, plan: dosePlan}));
     }
 
+    if (live && live.queued && !starts) {   // still the drink before ours
+        if (e.phase === "end") live.queued = false;
+        liveHeard();
+        return;
+    }
+    let tail = ["arm_in", "aborted", "end"].includes(e.phase);
+    if (tail && (!live || liveOver())) {
+        // the rest of a drink whose window is closed or shows the result already
+        if (e.phase !== "arm_in" || live || dismissed) return;
+    }
+    if (!live || liveOver() || live.id !== id || (starts && live.step)) {
+        if (!live && e.result === "aborted") return;
+        trackDrink(id, String(e.drink || ""), plannedItems(e));   // reloaded page, or ordered somewhere else
+        if (MM_status !== MM_State.RUNNING || document.getElementById("mod-live").className === "inv") showLive();
+    }
+    dismissed = false;
+    live.steps = true;
+    live.phase = e.phase;
+    liveRuns();
+
+    let count = Math.max(1, live.items.length), item = live.items[e.step - 1];
+    if (e.phase === "pour" && item) {
+        live.step = e.step;
+        live.valve = e.valve;
+        Object.assign(item, {name: e.name, ml: e.ml, state: "run", got: 0});
+    } else if (e.phase === "poured" && item) {
+        live.step = e.step;
+        item.name = e.name;
+        item.state = e.result === "ok" ? "done" : e.result === "aborted" ? "stopped" : "failed";
+        item.got = typeof e.poured_ml === "number" ? Math.max(0, Math.round(e.poured_ml)) : null;
+        livePercent(4 + 92 * e.step / count);
+    } else if (starts) {
+        livePercent(3);
+    } else if (e.phase === "arm_in") {
+        livePercent(97);
+    } else if (e.phase === "aborted") {
+        finishLive("aborted");
+    } else if (e.phase === "end") {
+        let short = live.items.some(function (i) { return i.state === "failed"; });
+        finishLive(e.status === "ok" ? "done" : LIVE_OVER.includes(e.status) ? e.status : short ? "partial" : "done");
+    }
+    renderLive();
+}
+
+// rows for a drink that was not ordered in this window: from its plan if that fits, else empty ones
+function plannedItems(e) {
+    let count = Math.max(1, Math.min(12, parseInt(e.steps) || 1)), at = (e.step || 1) - 1;
+    let fits = dosePlan && String(dosePlan.drink_id) === String(e.drink_id) && dosePlan.ingredients.length === count &&
+        (!e.code || (dosePlan.ingredients[at] || {}).code === e.code);
+    let items = liveItems(fits ? dosePlan.ingredients : Array(count).fill({}));
+    items.slice(0, e.step ? at : 0).forEach(function (i) { i.state = "unknown"; });
+    return items;
+}
+
+// ml so far of the ingredient that is just being poured
+function pourArrived(payload) {
+    let e = parseObject(payload);
+    if (!e || typeof e.ml !== "number") return;
+    if (!live) {   // page reloaded while something is poured: do not wait for the next step
+        let saved = parseObject(readSetting(LIVE_KEY));
+        if (!saved || !saved.step || saved.step.valve !== e.valve || Date.now() - saved.at > LIVE_KEEP_MS) return;
+        dosePlan = dosePlan || saved.plan;
+        stepArrived(JSON.stringify(saved.step));
+    }
+    let item = live && live.items[live.step - 1];
+    if (!item || item.state !== "run" || live.valve !== e.valve) return;
+    item.got = Math.max(0, Math.round(e.ml));
+    livePercent(4 + 92 * (live.step - 1 + Math.min(1, item.got / (item.ml || 1))) / live.items.length);
+    liveRuns();
+    renderLive();
+}
+
+// doseDrink/return: the controller starts with our order
+function orderAccepted(id) {
+    if (!live || live.accepted || live.id !== id) return;
+    liveRuns();
+    renderLive();
+}
+
+// doseDrink/progress: percent or "end". Only an old backend needs it, event/step knows more.
+function progressArrived(payload) {
+    if (!live || live.steps || live.queued || liveOver()) return;
+    let percent = parseFloat(payload), ended = payload === "end" || percent >= 100;
+    if (ended && !live.accepted) return;   // the drink before ours: an old backend sends "end" twice
+    liveRuns();
+    if (ended) {
+        live.items.forEach(function (i) { i.state = "unknown"; });
+        finishLive("done");
+    } else if (percent > 0) {
+        live.items.forEach(function (i) { i.state = "unknown"; });
+        livePercent(percent);
+    }
+    renderLive();
+}
+
+function livePercent(percent) {
+    live.percent = Math.max(live.percent, Math.min(100, percent));   // never backwards
+}
+
+//--------- Live window ---------------
+
+// icon, text, amount behind the text, hint below it
+function liveView() {
+    let item = live.items[live.step - 1];
+    let missing = live.items.filter(function (i) { return i.state === "failed"; }).map(function (i) { return ingredientName(i.name); });
+    let missingText = missing.length ? t("itsMissing") + ": " + missing.slice(0, 3).join(", ") + (missing.length > 3 ? " …" : "") : "";
+    switch (live.state) {
+        case "wait": return ["fa-cog fa-spin", t("waiting"), "", ""];
+        case "aborting": return ["fa-cog fa-spin", t("aborting"), "", ""];
+        case "unconfirmed": return ["fa-exclamation-triangle", t(connected() ? "notConfirmed" : "offline"), "", t("unplug")];
+        case "silent": return ["fa-exclamation-triangle", t(live.accepted ? "silent" : "noAnswer"), "", t(live.accepted ? "unplug" : "startsLate")];
+        case "aborted": return ["fa-hand-paper", t("aborted"), "", t("takeGlass")];
+        case "done": return ["fa-check", t("done"), "", t(live.abortAt ? "abortLate" : "cheers")];
+        case "partial": return ["fa-exclamation-triangle", t("partial"), "", missingText];
+        case "failed": return ["fa-exclamation-triangle", t("failed"), "", missingText];
+    }
+    let hint = connected() ? "" : t("offline");
+    if (live.phase === "arm_out") return ["fa-cog fa-spin", t("armOut"), "", hint];
+    if (live.phase === "arm_in") return ["fa-cog fa-spin", t("armIn"), "", hint];
+    if (!item) return ["fa-cog fa-spin", t("mixing"), "", hint];
+    return ["fa-tint", ingredientName(item.name) + ": ", (item.got || 0) + " " + t("of") + " " + item.ml + " ml", hint];
+}
+
+const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};
+
+function liveRow(item, i) {
+    let amount = item.ml ? item.ml + " ml" : "", part = item.got + " / " + item.ml + " ml";
+    if (item.state === "run" || item.state === "stopped") amount = item.got === null ? amount : part;
+    if (item.state === "done" && item.got !== null) amount = item.got + " ml";
+    if (item.state === "failed") amount = item.got ? part : t("missing");
+    return '<div class="live-ing ' + item.state + '"><i class="' + LIVE_ICONS[item.state] + '"></i><div class="live-ing-name">' +
+        escapeHtml(item.name ? ingredientName(item.name) : t("nextOne") + " " + (i + 1)) + '</div><div class="live-ing-ml">' + escapeHtml(amount) + "</div></div>";
+}
+
+function renderLive() {
+    if (!live) return;
+    let view = liveView(), over = liveOver(), again = live.state === "unconfirmed" || live.state === "silent";
+    let set = function (id, text) { document.getElementById(id).innerText = text; };
+    document.getElementById("mod-live").dataset.state = live.state;
+    set("live-name", live.name);
+    set("live-percent", Math.round(live.percent) + " %");
+    document.getElementById("live-fill").style.transform = "scaleX(" + live.percent / 100 + ")";
+    let icon = "fas " + view[0], i = document.getElementById("live-icon");
+    if (i.className !== icon) i.className = icon;   // setting it again would restart the spinning
+    set("live-text", view[1]);
+    set("live-ml", view[2]);
+    set("live-hint", view[3]);
+    let list = document.getElementById("live-list");
+    list.className = live.items.length > 6 ? "many" : live.items.length < 5 ? "few" : "";
+    list.innerHTML = live.items.map(liveRow).join("");
+    document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
+    set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
+    document.getElementById("live-close").className = over || again ? "CM_button" : "inv";
+}
+
+//--------- Simulated drink for ?testing ---------------
+
+var simulateAbort = function () {};
+var simulateTick = 200;
+
+function simulateDrink(drink) {
+    let todo = [], pouring = null;
+    let step = function (phase, more) {
+        todo.push(function () {
+            pouring = phase === "pour" ? more : null;
+            stepArrived(JSON.stringify(Object.assign({phase: phase, drink_id: drink.id, drink: drink.name, step: 0,
+                steps: drink.ingredients.length}, more)));
+        });
+    };
+    step("arm_out");
+    drink.ingredients.forEach(function (ing, i) {
+        let at = {step: i + 1, code: ing.name, name: ing.name, valve: i + 1, ml: ing.ammount};
+        let empty = testCase === "fail" && i === 1;
+        step("pour", at);
+        [1, 2, 3, 4, 5].forEach(function (part) {
+            todo.push(function () {
+                pourArrived(JSON.stringify({valve: i + 1, ml: empty ? 0 : Math.round(ing.ammount * part / 5), target: ing.ammount}));
+            });
+        });
+        step("poured", Object.assign({}, at, {poured_ml: empty ? 0 : ing.ammount, result: empty ? "timeout" : "ok"}));
+    });
+    step("arm_in");
+    step("end", {status: testCase === "fail" ? "partial" : "ok"});
+    simulateAbort = function () {
+        simulateAbort = function () {};
+        todo = [];
+        if (pouring) step("poured", Object.assign({}, pouring, {poured_ml: 5, result: "aborted"}));
+        step("aborted");
+        step("arm_in");
+        step("end", {status: "aborted"});
+    };
+    let timer = setInterval(function () {
+        if (todo.length) {
+            todo.shift()();
+        } else {
+            clearInterval(timer);
+        }
+    }, simulateTick);
 }
 
 //Keyevents
@@ -889,17 +1356,23 @@ function keydown(e) {
     }
 }
 
+function turnedPage() {
+    if (displays.length > 1) uiEvent("page");
+}
+
 function right() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
     } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
     } else if (displaystate < displays.length - 1) {
+        turnedPage();
         displaystate++;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
             document.getElementById(displays[i]).style.right = rg;
         }
     } else if (displaystate === displays.length - 1) {
+        turnedPage();
         displaystate = 0;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
@@ -913,12 +1386,14 @@ function left() {
         closeEitherModal();
     } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
     } else if (displaystate > 0) {
+        turnedPage();
         displaystate--;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
             document.getElementById(displays[i]).style.right = rg;
         }
     } else if (displaystate === 0) {
+        turnedPage();
         displaystate = displays.length - 1;
         for (i = 0; i < displays.length; i++) {
             rg = "" + ((-i + displaystate) * 100 + 10) + "%";
@@ -929,11 +1404,18 @@ function left() {
 
 //MQTT
 
-function IngredientSubscriber(payload) {
-console.log("ingredientsub");
-    if(DM_status === DM_State.LOADING){
-        showIngredientsAndButton(payload);
+// JSON object from the broker, null for anything else
+function parseObject(payload) {
+    try {
+        let data = JSON.parse(payload);
+        return data && typeof data === "object" ? data : null;
+    } catch (e) {
+        return null;
     }
+}
+
+function connected() {
+    return testing || !!(mqtt && mqtt.isConnected());
 }
 
 function DrinkSubscriber(payload) {
@@ -942,18 +1424,10 @@ function DrinkSubscriber(payload) {
     }
 }
 
-function DoseStartSubscriber(payload) {
-  // console.log(payload);
-  // console.log(document.getElementById("mod-drink").getAttribute("d_id"));
-    if (DM_status === DM_State.REQUESTING && payload == document.getElementById("mod-drink").getAttribute("d_id")){
-        doseStart(payload);
-    console.log("id was equal in startsubscriber");
-    }
-}
-
 // Returns true if the message was handed to the broker connection.
 // retained: the broker keeps the last value for clients that connect later.
-function publish(topic, payload, retained) {
+// qos 1: the broker confirms it (abort).
+function publish(topic, payload, retained, qos) {
     console.log("publish-t: " + topic);
     console.log("publish-m: " + payload);
     if (testing || !mqtt) {
@@ -965,6 +1439,9 @@ function publish(topic, payload, retained) {
         message.destinationName = topic;
         if (retained) {
             message.retained = true;
+        }
+        if (qos) {
+            message.qos = qos;
         }
         mqtt.send(message);
         return true;
@@ -986,31 +1463,39 @@ function SystemReturnSubscriber(topic, payload) {
     }
 }
 
-function DrinkProcessSubscriber(payload) {
-if (DM_status === DM_State.DOSING) {
-        if (payload == "end" || payload.startsWith("100")) {
-            doseEnded();
-        } else {
-            updateDosingState(payload);
-        }
+// Paho drops the connection when this throws, so one broken message must not get out of here.
+function messageArrived(msg) {
+    try {
+        handleMessage(msg.destinationName, msg.payloadString);
+    } catch (e) {
+        console.log("message not handled: " + e);
     }
 }
 
-function messageArrived(msg) {
-    publish("logging", msg.destinationName + " - " + msg.payloadString);
-console.log("topic: " + msg.destinationName);
-console.log("payload: " + msg.payloadString);
-    let topic = msg.destinationName;
+function handleMessage(topic, payload) {
+    if (topic === TopicPour) {   // twice a second, not worth a log line
+        pourArrived(payload);
+        return;
+    }
+    publish("logging", topic + " - " + payload);
+    console.log("topic: " + topic);
+    console.log("payload: " + payload);
     if (topic === TopicDrinkList + "/return") {
-        DrinkSubscriber(msg.payloadString);
+        DrinkSubscriber(payload);
     } else if (topic === TopicIngredients + "/return") {
-        IngredientSubscriber(msg.payloadString);
+        showIngredientsAndButton(payload);
+    } else if (topic === TopicStep) {
+        stepArrived(payload);
+    } else if (topic === TopicPlan) {
+        planArrived(payload);
     } else if (topic === TopicDose + "/return") {
-        DoseStartSubscriber(msg.payloadString);
+        orderAccepted(payload);
     } else if (topic === TopicDose + "/progress") {
-        DrinkProcessSubscriber(msg.payloadString);
+        progressArrived(payload);
+    } else if (topic === TopicPositions + "/return") {
+        bottlesArrived(payload);
     } else if (topic === TopicReboot + "/return" || topic === TopicKioskExit + "/return") {
-        SystemReturnSubscriber(topic, msg.payloadString);
+        SystemReturnSubscriber(topic, payload);
     }
 }
 
@@ -1021,6 +1506,16 @@ function onConnect() {
     mqtt.subscribe(TopicDose + "/return");
     mqtt.subscribe(TopicReboot + "/return");
     mqtt.subscribe(TopicKioskExit + "/return");
+    mqtt.subscribe(TopicStep, {qos: 1});
+    mqtt.subscribe(TopicPlan, {qos: 1});
+    mqtt.subscribe(TopicPour);
+    mqtt.subscribe(TopicPositions + "/return");
+    machineBusy = false;   // unknown: an "end" may have been lost while we were away
+    renderLive();
+    if (!startSent) {
+        startSent = true;
+        uiEvent("start");
+    }
     publishLedState();
     publishatstart();
 }
@@ -1048,6 +1543,7 @@ function setUpMQTT() {
     mqtt = new Paho.MQTT.Client(host, port, "HectorFrontend-" + Math.random().toString(16).slice(2, 10));
     mqtt.onMessageArrived = messageArrived;
     mqtt.onConnectionLost = function () {
+        renderLive();
         setTimeout(connectMQTT, 3000);
     };
     connectMQTT();

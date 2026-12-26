@@ -2,7 +2,8 @@
 
 ### Usage:
 
-This frontend is tested and optimized only on a 800x480 Chromium browser. There could occur problems in other browsers / screen sizes.
+This frontend is made for a touch screen with Chromium and tested at 1024x600, 800x480 and 1280x800, also upside
+down (`?rotate=180`, see `HECTOR_ROTATE` in `kiosk.sh`). There could occur problems in other browsers / screen sizes.
 
     JS location: js/hector9000.js
 
@@ -16,7 +17,9 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
 - **Colour themes:** the palette button in the header (and "Color" in the settings)
   cycles through the styleguide themes: Dark, Light, Zero Day Pink, Rabbit Green,
   Teal, Autumn, Danger Yellow, Cute Lilac. The choice is stored in the browser
-  (`localStorage`) and survives reloads and reboots.
+  (`localStorage`) and survives reloads and reboots. Every colour comes from the theme
+  tokens at the top of the stylesheet; only the red of the abort button and of warnings
+  (`--danger`) is the same in all of them.
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
   non-alcoholic drinks are outlined boxes.
 
@@ -35,12 +38,51 @@ Three minutes after Hector went idle (30 s without a touch) the clips in `media/
 does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
 
+#### Language
+
+The UI is German; the `DE`/`EN` button in the header switches to English and back (stored in the browser). All texts
+are in the `TEXT` table in `js/hector9000.js`: add new ones in both languages and read them with `t("key")`, or put
+`data-text="key"` on the element. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+
+#### Live status and abort button
+
+After a tap on "Bestellen" / "Order" the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
+ingredients as a checklist, the overall progress and a big red button until the drink has ended.
+
+- The red button works as soon as it is touched, without a question. It publishes `Hector9000/abort` (QoS 1) and repeats
+  it every 500 ms until the machine confirms, at most 10 s. Without a confirmation after 5 s (at once if there is no
+  connection) the UI says so and tells people to unplug the machine in an emergency. Only the first 300 ms after the order
+  are ignored: that would be the second tap of a double tap on "Order", which was in the same place.
+- The steps come from `Hector9000/event/step`, the live ml from `Hector9000/Hardware/valve_dose/progress`, the real amounts
+  for the cup size from `Hector9000/event/dose`. A backend that knows only `doseDrink/return` and `doseDrink/progress`
+  still works: the UI then shows the progress without details, and an abort is never confirmed.
+- The window closes itself after a result; a tap closes it earlier. If an ingredient is missing, it is named. If nothing is
+  heard for 20 s after the order or for 120 s in the middle of a drink, the UI shows an error that can be closed. The times
+  are in `LIVE_MS`.
+- After a reload in the middle of a drink the window comes back with the next message of the machine. The same happens for
+  a drink that was ordered somewhere else.
+- Without a connection to the broker "Order" only says so; nothing is ordered.
+
+#### Settings: bottles and bell
+
+"Flaschen" / "Bottles" lists which ingredient belongs on position 1 to 12, in large letters for swapping bottles. The UI
+asks the backend with `Hector9000/get_positions`, again every 5 s until there is an answer. "Glocke" / "Bell" rings the bell
+(`Hector9000/ring`, payload `manual`), at most once in 1.5 s.
+
 #### LED strip
 
-"LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off).
-The UI publishes the selected theme and LED mode (retained), touches (to end the
-idle animation) and the selected drink; the LED server of the Hector9000 backend
-does the rest (dosing progress, finish, cleaning).
+"LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off). The lightning button in the header
+switches blinking off: colours only drift, nothing flashes and the bell of the LED party stays silent (struck through =
+no blinking). The UI publishes theme, LED mode and `calm` (retained, under `Hector9000/LEDStrip/`), touches (to end the
+idle animation) and the colour of the selected drink (its id if the backend sends no colour); the LED server of the
+Hector9000 backend does the rest (dosing progress, finish, cleaning).
+
+#### Usage statistics
+
+The UI tells the statistics of the backend what people do, as small JSON messages on `Hector9000/event/ui`, e.g.
+`{"action": "order", "detail": "Kiew Mule", "seconds": 4.2}`. Actions: `start`, `wake`, `open`, `back`, `order`, `abort`,
+`page`, `lang`, `theme`, `led`, `calm`, `settings`, `denied`, `bell`, `guest`, `saver`. A typed password is never sent, and nothing is sent
+in `?testing` mode.
 
 #### Doom easter egg
 
@@ -76,7 +118,7 @@ Drink and ingredient names from the backend are HTML-escaped before they are sho
 
 #### Settings: reboot
 
-"REBOOT" in the settings needs two taps (the second within 4 s). It sends
+"Neustart" / "Reboot" in the settings needs two taps (the second within 4 s). It sends
 `Hector9000/system/reboot`; the Hector9000 backend (`HectorController.py`)
 reboots the Pi. Requires the backend from
 [koljasagorski/Hector9000](https://github.com/koljasagorski/Hector9000)
@@ -89,7 +131,7 @@ Tap the invisible area in the **top left corner 5 times within 3 seconds**
 the backend creates `/tmp/hector9000-kiosk/exit` and stops the kiosk Chromium
 (processes with `hector9000-kiosk-profile` in the command line), and `kiosk.sh`
 does not restart it. Without the backend: `./kiosk.sh --exit`.
-Needs a working MQTT connection; otherwise the UI shows "Exit failed: no connection".
+Needs a working MQTT connection; otherwise the UI says that it is still fullscreen.
 
 ### Password for the settings menu
 
@@ -99,7 +141,9 @@ guests out of the menu; it is not a security boundary (a short password is easil
 
 #### For Testing without MQTT-Server:
 
-Open `Main.html?testing` – the UI uses built-in test data.
+Open `Main.html?testing` – the UI uses built-in test data and sends nothing. "Order" plays a simulated drink in a few
+seconds, the red button aborts it. `?testing=fail`: the second ingredient does not come, `?testing=silent`: the machine
+never answers.
 
 #### For Production/Testing with MQTT-Server:
 ```javascript
