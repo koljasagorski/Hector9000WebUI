@@ -284,7 +284,6 @@
         ArrowLeft: {key: "ArrowLeft", kc: 37},
         ArrowRight: {key: "ArrowRight", kc: 39},
         ControlLeft: {key: "Control", kc: 17},
-        ShiftLeft: {key: "Shift", kc: 16},
         Space: {key: " ", kc: 32},
         Enter: {key: "Enter", kc: 13},
         Escape: {key: "Escape", kc: 27},
@@ -337,39 +336,42 @@
 
     // ---------------------------------------------------------------- stick (walk and turn)
 
-    // Doom knows keys only, so the stick turns its deflection into keys and the way they are held:
-    //   turning a little    Left/Right pressed again and again. The first tics of every press turn
-    //                       slowly, that is Doom's own aiming aid - about 40 degrees per second
-    //   turning             Left/Right held, 120 degrees per second
-    //   far beyond the ring with Shift, 250 degrees per second
-    // Walking straight runs (Shift); walking and turning at once walks, so that corners work.
+    // The deflection goes to the engine as numbers (G_SetStick, see build/doom-wasm-hector.patch), so
+    // turning and walking have no steps and do not depend on the frame rate. Measured speeds: README.md.
     var stickEl = document.getElementById("stick");
     var baseEl = document.getElementById("stick-base");
     var knobEl = document.getElementById("stick-knob");
-    var DEAD = 0.2;             // in radii of the ring
-    var AIM = 0.6;
-    var FAST = 1.35;
-    var PULSE_ON_MS = 130;      // Doom's slow turning lasts 6 tics = 171 ms
-    var PULSE_OFF_MS = 80;      // long enough to be seen by a Pi that draws 20 frames per second
+    var TURN_MAX = 1300;        // per tic, 65536 = full circle: 250 degrees per second, Doom's fast turning
+    var WALK_MAX = 50;          // Doom's running; its walking is 25
+    var STICK_POLL_MS = 100;    // a menu may open or close under a resting thumb
 
     var stickPointer = null;
     var stickCenter = null;
+    var stickX = 0, stickY = 0;
+    var stickTimer = null;
     var stickKeys = [];
-    var pulseKey = null;
-    var pulseTimer = null;
 
-    // x, y: deflection in radii, right and down are positive
+    // deflection in radii of the ring -> 0..1; the edge of the ring is everything, more changes nothing
+    function curve(v, dead, power) {
+        var a = Math.min(1, Math.abs(v));
+        return a <= dead ? 0 : Math.sign(v) * Math.pow((a - dead) / (1 - dead), power);
+    }
+
+    // x, y: deflection, right and down are positive. The more one direction is meant,
+    // the more the other one may be off by: no thumb moves exactly straight
     function steer(x, y) {
-        var ax = Math.abs(x), ay = Math.abs(y), far = Math.sqrt(x * x + y * y);
-        if (far < DEAD) return {hold: [], pulse: null};
-        var walk = ay > 0.41 * ax ? (y < 0 ? "ArrowUp" : "ArrowDown") : null;    // 8 directions, 45 degrees each
-        var turn = ax > 0.41 * ay ? (x < 0 ? "ArrowLeft" : "ArrowRight") : null;
-        if (turn && !walk && ax < AIM) return {hold: [], pulse: turn};
-        var hold = [];
-        if (walk) hold.push(walk);
-        if (turn) hold.push(turn);
-        if (!turn || far > FAST) hold.push("ShiftLeft");
-        return {hold: hold, pulse: null};
+        var ax = Math.min(1, Math.abs(x)), ay = Math.min(1, Math.abs(y));
+        return {
+            turn: Math.round(TURN_MAX * curve(x, 0.15 + 0.1 * ay, 2.2)),
+            walk: Math.round(-WALK_MAX * curve(y, 0.2 + 0.15 * ax, 1.5))
+        };
+    }
+
+    // in menus the stick is a cross of arrow keys
+    function menuKeys(x, y) {
+        if (Math.max(Math.abs(x), Math.abs(y)) < 0.4) return [];
+        if (Math.abs(x) > Math.abs(y)) return [x < 0 ? "ArrowLeft" : "ArrowRight"];
+        return [y < 0 ? "ArrowUp" : "ArrowDown"];
     }
 
     function holdKeys(keys) {
@@ -379,18 +381,11 @@
         keys.forEach(function (code) { if (old.indexOf(code) < 0) press(code); });
     }
 
-    function pulse(code) {
-        if (code === pulseKey) return;
-        clearTimeout(pulseTimer);
-        pulseKey = code;
-        if (!code) return;
-        (function on() {
-            holdKeys([code]);
-            pulseTimer = setTimeout(function () {
-                holdKeys([]);
-                pulseTimer = setTimeout(on, PULSE_OFF_MS);
-            }, PULSE_ON_MS);
-        })();
+    function applyStick() {
+        var s = steer(stickX, stickY);
+        // only while the engine runs: before and after that the call would throw
+        var inMenu = playingSince && !finished ? window.Module._G_SetStick(s.turn, s.walk) : 0;
+        holdKeys(inMenu ? menuKeys(stickX, stickY) : []);
     }
 
     function moveStick(e) {
@@ -399,9 +394,9 @@
         var x = (e.clientX - stickCenter.x) / radius, y = (e.clientY - stickCenter.y) / radius;
         var shown = Math.min(1, 1 / Math.max(0.001, Math.sqrt(x * x + y * y)));
         knobEl.style.transform = "translate(" + x * shown * radius * 0.7 + "px," + y * shown * radius * 0.7 + "px)";
-        var keys = steer(x, y);
-        pulse(keys.pulse);
-        if (!keys.pulse) holdKeys(keys.hold);
+        stickX = x;
+        stickY = y;
+        applyStick();
         touched();
     }
 
@@ -424,13 +419,16 @@
         baseEl.style.left = stickCenter.x - box.left + "px";
         baseEl.style.top = stickCenter.y - box.top + "px";
         stickEl.classList.add("down");
+        clearInterval(stickTimer);
+        stickTimer = setInterval(applyStick, STICK_POLL_MS);
         moveStick(e);
     }
 
     function dropStick() {
         stickPointer = null;
-        pulse(null);
-        holdKeys([]);
+        clearInterval(stickTimer);
+        stickX = stickY = 0;
+        applyStick();
         stickEl.classList.remove("down");
         baseEl.style.left = baseEl.style.top = knobEl.style.transform = "";
     }
