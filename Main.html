@@ -32,7 +32,7 @@
 <div id="loading">
     <div>
         <svg id="loading-logo" viewBox="0 0 67.7 88.4" aria-hidden="true"><use href="#logo-40c3"/></svg>
-        <div id="loading-text">Loading Drinks</div>
+        <div id="loading-text" data-text="loading">Lade Getränke</div>
         <div>
             <div class="lds-roller">
                 <div></div>
@@ -56,12 +56,18 @@
             <span id="h9">Hector 9000</span>
         </div>
         <div id="header-buttons">
+            <!-- German / English: shows the current language -->
+            <div class="icon-but" id="lang-but" onclick="nextLanguage()" data-title="langTitle">DE</div>
+            <!-- LED strip with or without blinking -->
+            <div class="icon-but" id="calm-but" onclick="toggleCalm()" data-title="calmTitle">
+                <i class="fas fa-bolt"></i>
+            </div>
             <!-- Switch congress colour theme -->
-            <div class="icon-but" id="theme-but" onclick="nextTheme()" title="Farbschema wechseln">
+            <div class="icon-but" id="theme-but" onclick="nextTheme()" data-title="themeTitle">
                 <i class="fas fa-palette"></i>
             </div>
             <!-- OpenConfig Modal -->
-            <div class="icon-but" id="config-but" onclick="openConfigModal()" title="Einstellungen">
+            <div class="icon-but" id="config-but" onclick="openConfigModal()" data-title="settings">
                 <i class="fas fa-cog"></i>
             </div>
         </div>
@@ -82,7 +88,7 @@
         <div class="inv" id="mod-drink">
             <div id="DM_description">
                 <div id="DM_name"><u>Getränk name</u></div>
-                <div id="DM_subtitle">Zutaten</div>
+                <div id="DM_subtitle" data-text="ingredients">Zutaten</div>
                 <div id="DM_List">
                     <div id="DM_ing_loader">
                         <div>
@@ -111,11 +117,11 @@
                     </div>
                 </div>
                 <div class="DM_button" id="DM_abbruch" onclick="closeDrinkModal()"><i
-                        class="fas fa-caret-left"></i><span>Zurück zur Auswahl</span></div>
+                        class="fas fa-caret-left"></i><span data-text="back">Zurück zur Auswahl</span></div>
                 <div class="DM_button" id="DM_zubereiten" onclick="">
                     <div id="DM_zubereiten_inner">
                         <i class="fas fa-cocktail"></i>
-                        <span style="padding-left: 2vh;">Bestellen</span>
+                        <span style="padding-left: 2vh;" data-text="order">Bestellen</span>
                     </div>
                     <div class="inv" id="DM_zubereiten_loading">
                         <div class="lds-roller">
@@ -134,40 +140,40 @@
         </div>
         <!-- Password for the settings (only if the device sets one, see kiosk.sh); keys: buildLockKeys() -->
         <div class="inv" id="mod-lock">
-            <h1>Kennwort</h1>
+            <h1 data-text="password">Kennwort</h1>
             <div id="lock-input"></div>
             <div id="lock-keys"></div>
         </div>
         <div class="inv" id="mod-config">
             <div id="CM_content">
-                <h1>Configuration</h1>
+                <h1 data-text="settings">Einstellungen</h1>
                 <div id="CM_grid">
                     <div class="CM_button" onclick="publish(TopicDry, 'true')">
-                        <div>DRY</div>
+                        <div data-text="dry">Trocknen</div>
                     </div>
                     <div class="CM_button" onclick="publish(TopicClean, 'true')">
-                        <div>CLEAN</div>
+                        <div data-text="clean">Reinigen</div>
                     </div>
                     <div class="CM_button" onclick="publish(TopicCloseAllValves, 'true')">
-                        <div>Close all valves</div>
+                        <div data-text="closeValves">Alle Ventile schließen</div>
                     </div>
                     <div class="CM_button" onclick="publish(TopicOpenAllValves, 'true')">
-                        <div>Open all valves</div>
+                        <div data-text="openValves">Alle Ventile öffnen</div>
                     </div>
                     <div class="CM_button" onclick="nextTheme()">
-                        <div>Color: <span id="theme-name">Dark</span></div>
+                        <div><span data-text="color">Farbe</span>: <span id="theme-name">Dark</span></div>
                     </div>
                     <div class="CM_button" onclick="nextLedMode()">
-                        <div>LED: <span id="led-name">Theme</span></div>
+                        <div>LED: <span id="led-name"></span></div>
                     </div>
                     <div class="CM_button" onclick="location.reload()">
-                        <div>RELOAD</div>
+                        <div data-text="reload">Neu laden</div>
                     </div>
                     <div class="CM_button" id="reboot-but" onclick="rebootTap()">
-                        <div id="reboot-label">REBOOT</div>
+                        <div id="reboot-label" data-text="reboot">Neustart</div>
                     </div>
                     <div class="CM_button loud" onclick="closeConfigModal()">
-                        <div>Close</div>
+                        <div data-text="close">Schließen</div>
                     </div>
                 </div>
             </div>

@@ -24,6 +24,11 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+/* touch screen: no mouse pointer over the game */
+html {
+    cursor: none;
+}
+
 html, body {
     margin: 0;
     height: 100%;
@@ -147,7 +152,6 @@ html, body {
     text-transform: uppercase;
     touch-action: none;
     outline: none;
-    cursor: pointer;
 }
 
 .btn svg {
@@ -159,11 +163,6 @@ html, body {
 
 .btn span {
     pointer-events: none;
-}
-
-.btn.dir svg {
-    width: calc(var(--u) * 40);
-    height: calc(var(--u) * 40);
 }
 
 .btn.down {
@@ -183,25 +182,49 @@ html, body {
     right: calc(var(--u) * 4);
 }
 
-/* walking cross, bottom left */
-#b-up {
-    left: calc(var(--u) * 80);
-    bottom: calc(var(--u) * 88);
+/* walk and turn, left: the ring rests in the corner and jumps to wherever the thumb lands */
+#stick {
+    position: absolute;
+    z-index: 9;
+    left: 0;
+    bottom: 0;
+    width: calc(var(--u) * 340);
+    height: calc(100% - var(--u) * 90);
+    touch-action: none;
 }
 
-#b-left {
-    left: calc(var(--u) * 6);
-    bottom: calc(var(--u) * 8);
+#stick-base {
+    position: absolute;
+    left: calc(var(--u) * 102);
+    top: calc(100% - var(--u) * 102);
+    width: calc(var(--u) * 180);
+    height: calc(var(--u) * 180);
+    margin: calc(var(--u) * -90);
+    border: calc(var(--u) * 3) solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.4);
+    pointer-events: none;
 }
 
-#b-down {
-    left: calc(var(--u) * 80);
-    bottom: calc(var(--u) * 8);
+#stick-base svg {
+    width: 100%;
+    height: 100%;
+    fill: #fff;
 }
 
-#b-right {
-    left: calc(var(--u) * 154);
-    bottom: calc(var(--u) * 8);
+#stick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--u) * 76);
+    height: calc(var(--u) * 76);
+    margin: calc(var(--u) * -38);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+#stick.down #stick-knob {
+    background: rgba(255, 255, 255, 0.9);
 }
 
 /* actions, bottom right */
@@ -214,6 +237,13 @@ html, body {
     border-color: rgba(255, 190, 170, 0.8);
     background: rgba(200, 30, 20, 0.55);
     font-size: calc(var(--u) * 20);
+}
+
+/* a thumb that lands just beside the round button still fires */
+#b-fire::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * -13);
 }
 
 #b-fire.down {

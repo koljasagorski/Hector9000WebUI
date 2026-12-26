@@ -22,23 +22,26 @@
 
     <!-- touch controls; data-keys = KeyboardEvent.code values, tap = short press -->
     <div id="pad" hidden>
-        <button class="btn" id="b-back" data-action="back" aria-label="Zurück zu den Drinks">
+        <button class="btn" id="b-back" data-action="back" data-label="back">
             <svg viewBox="0 0 24 24"><polygon points="15,4 6,12 15,20"/></svg><span>Drinks</span>
         </button>
-        <button class="btn" id="b-menu" data-keys="Escape" aria-label="Menü">
-            <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="3"/><rect x="4" y="11" width="16" height="3"/><rect x="4" y="16" width="16" height="3"/></svg><span>Menü</span>
+        <button class="btn" id="b-menu" data-keys="Escape" data-label="menu">
+            <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="3"/><rect x="4" y="11" width="16" height="3"/><rect x="4" y="16" width="16" height="3"/></svg><span data-text="menu">Menü</span>
         </button>
 
-        <button class="btn dir" id="b-up" data-keys="ArrowUp" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><polygon points="12,4 21,17 3,17"/></svg></button>
-        <button class="btn dir" id="b-left" data-keys="ArrowLeft" aria-label="Links drehen"><svg viewBox="0 0 24 24"><polygon points="4,12 17,3 17,21"/></svg></button>
-        <button class="btn dir" id="b-right" data-keys="ArrowRight" aria-label="Rechts drehen"><svg viewBox="0 0 24 24"><polygon points="20,12 7,3 7,21"/></svg></button>
-        <button class="btn dir" id="b-down" data-keys="ArrowDown" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><polygon points="12,20 21,7 3,7"/></svg></button>
+        <!-- walk and turn: put a thumb anywhere in this area and slide (steer() in doom.js) -->
+        <div id="stick" data-label="stick">
+            <div id="stick-base">
+                <svg viewBox="0 0 100 100"><polygon points="50,6 60,20 40,20"/><polygon points="50,94 60,80 40,80"/><polygon points="6,50 20,40 20,60"/><polygon points="94,50 80,40 80,60"/></svg>
+                <div id="stick-knob"></div>
+            </div>
+        </div>
 
-        <button class="btn fire" id="b-fire" data-keys="ControlLeft" aria-label="Feuer"><span>Feuer</span></button>
+        <button class="btn fire" id="b-fire" data-keys="ControlLeft" data-label="fire"><span data-text="fire">Feuer</span></button>
         <!-- "use" also answers menu entries and Y/N questions: Space, Enter, Y -->
-        <button class="btn use" id="b-use" data-keys="Space,Enter,KeyY" aria-label="Benutzen / Bestätigen"><span>Los</span></button>
-        <button class="btn wpn" id="b-wprev" data-keys="BracketLeft" aria-label="Vorherige Waffe"><svg viewBox="0 0 24 24"><polygon points="15,4 6,12 15,20"/></svg><span>Waffe</span></button>
-        <button class="btn wpn" id="b-wnext" data-keys="BracketRight" aria-label="Nächste Waffe"><svg viewBox="0 0 24 24"><polygon points="9,4 18,12 9,20"/></svg><span>Waffe</span></button>
+        <button class="btn use" id="b-use" data-keys="Space,Enter,KeyY" data-label="use"><span data-text="open">Öffnen</span></button>
+        <button class="btn wpn" id="b-wprev" data-keys="BracketLeft" data-label="prevWeapon"><svg viewBox="0 0 24 24"><polygon points="15,4 6,12 15,20"/></svg><span data-text="weapon">Waffe</span></button>
+        <button class="btn wpn" id="b-wnext" data-keys="BracketRight" data-label="nextWeapon"><svg viewBox="0 0 24 24"><polygon points="9,4 18,12 9,20"/></svg><span data-text="weapon">Waffe</span></button>
     </div>
 </div>
 <script src="doom.js"></script>

@@ -244,6 +244,26 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     color: var(--on-accent);
 }
 
+#lang-but {
+    font-family: var(--font-head);
+    font-size: 6vh;
+    line-height: 1;
+}
+
+/* blinking switched off: struck through */
+#calm-but {
+    position: relative;
+}
+
+#calm-but.off::after {
+    content: "";
+    position: absolute;
+    width: 115%;
+    height: var(--border);
+    background-color: var(--accent);
+    transform: rotate(-45deg);
+}
+
 /* ---------- drink pages ---------- */
 .buttons {
     width: 80%;

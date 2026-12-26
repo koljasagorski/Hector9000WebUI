@@ -55,9 +55,95 @@ var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
     ']' +
     '}';
     
-var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
+var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
 
 //--------- Testing end ---------------
+
+//--------- Language ---------------
+// German is the default, the button in the header switches to English. Elements with data-text /
+// data-title get their text from here; everything else asks t().
+
+const TEXT = {
+    de: {
+        langName: "Deutsch", langTitle: "Sprache wechseln",
+        loading: "Lade Getränke", ingredients: "Zutaten", back: "Zurück zur Auswahl", order: "Bestellen",
+        password: "Kennwort", wrongPassword: "Falsches Kennwort", cancel: "Abbruch", del: "Entf",
+        settings: "Einstellungen", dry: "Trocknen", clean: "Reinigen",
+        closeValves: "Alle Ventile schließen", openValves: "Alle Ventile öffnen",
+        color: "Farbe", themeTitle: "Farbschema wechseln", reload: "Neu laden", close: "Schließen",
+        reboot: "Neustart", rebootConfirm: "Nochmal tippen: Neustart", rebooting: "Neustart läuft …",
+        rebootOffline: "Kein Neustart: keine Verbindung", rebootFailed: "Neustart fehlgeschlagen",
+        rebootMissing: "Es gab keinen Neustart",
+        leaving: "Vollbild wird beendet …", exitOffline: "Vollbild bleibt: keine Verbindung",
+        exitFailed: "Vollbild lässt sich nicht beenden",
+        led_theme: "Farbschema", led_random: "Zufall", led_idle: "Ruhe", led_off: "Aus",
+        calmTitle: "LED-Blinken an/aus", calmOn: "LED-Blinken aus", calmOff: "LED-Blinken an"
+    },
+    en: {
+        langName: "English", langTitle: "Change language",
+        loading: "Loading drinks", ingredients: "Ingredients", back: "Back to drinks", order: "Order",
+        password: "Password", wrongPassword: "Wrong password", cancel: "Cancel", del: "Del",
+        settings: "Settings", dry: "Dry", clean: "Clean",
+        closeValves: "Close all valves", openValves: "Open all valves",
+        color: "Color", themeTitle: "Change colors", reload: "Reload", close: "Close",
+        reboot: "Reboot", rebootConfirm: "Tap again to reboot", rebooting: "Rebooting …",
+        rebootOffline: "No reboot: not connected", rebootFailed: "Reboot failed",
+        rebootMissing: "Reboot did not happen",
+        leaving: "Leaving fullscreen …", exitOffline: "Still fullscreen: not connected",
+        exitFailed: "Cannot leave fullscreen",
+        led_theme: "Theme", led_random: "Random", led_idle: "Idle", led_off: "Off",
+        calmTitle: "LED blinking on/off", calmOn: "LED blinking off", calmOff: "LED blinking on"
+    }
+};
+// Ingredient names come from the backend database, in German or in English. Others stay as they are.
+const INGREDIENTS = [
+    {de: "Orangensaft", en: "Orange Juice"}, {de: "Ananassaft", en: "Pineapple Juice"},
+    {de: "Mangosaft", en: "Mango Juice"}, {de: "Limettensaft", en: "Lime Juice"},
+    {de: "Limette", en: "Lime"}, {de: "Himbeere", en: "Raspberry"}, {de: "Kokos", en: "Cocos"}
+];
+const LANG_KEY = "hector9000.lang";
+var lang = readSetting(LANG_KEY) === "en" ? "en" : "de";
+
+function readSetting(key) {
+    try {
+        return window.localStorage.getItem(key);
+    } catch (e) {
+        return null;   // storage not available
+    }
+}
+
+function saveSetting(key, value) {
+    try {
+        window.localStorage.setItem(key, value);
+    } catch (e) {
+        // just isn't remembered
+    }
+}
+
+function t(key) {
+    return TEXT[lang][key];
+}
+
+function ingredientName(name) {
+    let known = INGREDIENTS.find(function (i) { return i.de === name || i.en === name; });
+    return known ? known[lang] : name;
+}
+
+function applyLanguage(id) {
+    lang = id;
+    saveSetting(LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-text]").forEach(function (e) { e.innerText = t(e.dataset.text); });
+    document.querySelectorAll("[data-title]").forEach(function (e) { e.title = t(e.dataset.title); });
+    document.getElementById("lang-but").innerText = lang.toUpperCase();
+    document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
+    document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
+}
+
+function nextLanguage() {
+    applyLanguage(lang === "de" ? "en" : "de");
+    showToast(t("langName"));
+}
 
 //--------- Congress themes ---------------
 // Colour themes from the 40C3 styleguide, defined in css/congress.css.
@@ -76,13 +162,8 @@ const THEME_KEY = "hector9000.theme";
 var themeIndex = 0;
 
 function loadThemeIndex() {
-    try {
-        let saved = window.localStorage.getItem(THEME_KEY);
-        let idx = THEMES.findIndex(function (t) { return t.id === saved; });
-        return idx >= 0 ? idx : 0;
-    } catch (e) {
-        return 0;
-    }
+    let saved = readSetting(THEME_KEY);
+    return Math.max(0, THEMES.findIndex(function (theme) { return theme.id === saved; }));
 }
 
 function applyTheme(idx) {
@@ -97,11 +178,7 @@ function applyTheme(idx) {
     if (label) {
         label.innerText = theme.name;
     }
-    try {
-        window.localStorage.setItem(THEME_KEY, theme.id);
-    } catch (e) {
-        // storage not available - theme just isn't remembered
-    }
+    saveSetting(THEME_KEY, theme.id);
     publish(TopicLED + "theme", theme.id, true);
 }
 
@@ -116,42 +193,40 @@ applyTheme(loadThemeIndex());
 //--------- LED strip ---------------
 // Ambient LED mode; events (dosing, finish, cleaning) are handled by the LED server.
 
-const LED_MODES = [
-    {id: "theme", name: "Theme"},
-    {id: "random", name: "Random"},
-    {id: "idle", name: "Idle"},
-    {id: "off", name: "Off"}
-];
+const LED_MODES = ["theme", "random", "idle", "off"];   // names: TEXT led_...
 const LED_KEY = "hector9000.ledmode";
 var ledIndex = 0;
 
 function loadLedIndex() {
-    try {
-        let saved = window.localStorage.getItem(LED_KEY);
-        let idx = LED_MODES.findIndex(function (m) { return m.id === saved; });
-        return idx >= 0 ? idx : 0;
-    } catch (e) {
-        return 0;
-    }
+    return Math.max(0, LED_MODES.indexOf(readSetting(LED_KEY)));
 }
 
 function applyLedMode(idx) {
     ledIndex = ((idx % LED_MODES.length) + LED_MODES.length) % LED_MODES.length;
-    let label = document.getElementById("led-name");
-    if (label) {
-        label.innerText = LED_MODES[ledIndex].name;
-    }
-    try {
-        window.localStorage.setItem(LED_KEY, LED_MODES[ledIndex].id);
-    } catch (e) {
-        // not remembered
-    }
-    publish(TopicLED + "ambient", LED_MODES[ledIndex].id, true);
+    document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
+    saveSetting(LED_KEY, LED_MODES[ledIndex]);
+    publish(TopicLED + "ambient", LED_MODES[ledIndex], true);
 }
 
 function nextLedMode() {
     applyLedMode(ledIndex + 1);
-    showToast("LED: " + LED_MODES[ledIndex].name);
+    showToast("LED: " + t("led_" + LED_MODES[ledIndex]));
+}
+
+// calm: the strip never blinks or flashes, colours only drift (and the bell stays silent)
+const CALM_KEY = "hector9000.calm";
+var calm = readSetting(CALM_KEY) === "1";
+
+function applyCalm(on) {
+    calm = on;
+    document.getElementById("calm-but").classList.toggle("off", calm);
+    saveSetting(CALM_KEY, calm ? "1" : "0");
+    publish(TopicLED + "calm", calm ? "1" : "0", true);
+}
+
+function toggleCalm() {
+    applyCalm(!calm);
+    showToast(t(calm ? "calmOn" : "calmOff"));
 }
 
 // tell the LED server someone is using Hector (ends the idle animation)
@@ -159,7 +234,7 @@ var lastActivitySent = 0;
 
 function sendActivity() {
     let now = Date.now();
-    if (now - lastActivitySent > 10000) {
+    if (now - lastActivitySent > 2000) {   // the party starts 30 s after the last one
         lastActivitySent = now;
         publish(TopicLED + "activity", "1");
     }
@@ -170,7 +245,8 @@ document.addEventListener("pointerdown", sendActivity, true);
 // publish the current state again after (re)connecting
 function publishLedState() {
     publish(TopicLED + "theme", THEMES[themeIndex].id, true);
-    publish(TopicLED + "ambient", LED_MODES[ledIndex].id, true);
+    publish(TopicLED + "ambient", LED_MODES[ledIndex], true);
+    publish(TopicLED + "calm", calm ? "1" : "0", true);
 }
 
 ledIndex = loadLedIndex();
@@ -214,7 +290,7 @@ function resetReboot() {
     let but = document.getElementById("reboot-but");
     if (but) {
         but.className = "CM_button";
-        document.getElementById("reboot-label").innerText = "REBOOT";
+        document.getElementById("reboot-label").innerText = t("reboot");
     }
 }
 
@@ -222,26 +298,26 @@ function rebootTap() {
     if (!rebootArmed) {
         rebootArmed = true;
         document.getElementById("reboot-but").className = "CM_button armed";
-        document.getElementById("reboot-label").innerText = "Tap again to reboot";
+        document.getElementById("reboot-label").innerText = t("rebootConfirm");
         rebootTimer = setTimeout(resetReboot, 4000);
         return;
     }
     resetReboot();
     if (publish(TopicReboot, "true")) {
-        showToast("Rebooting ...", 4000);
+        showToast(t("rebooting"), 4000);
     } else {
-        showToast("Reboot failed: no connection", 3000);
+        showToast(t("rebootOffline"), 3000);
     }
 }
 
 function showRebooting() {
-    document.getElementById("loading-text").innerText = "Rebooting";
+    document.getElementById("loading-text").innerText = t("rebooting");
     document.getElementById("loading").className = "";
     // If the Pi is still up after 90 s the reboot did not happen - give the UI back.
     setTimeout(function () {
         document.getElementById("loading").className = "inv";
-        document.getElementById("loading-text").innerText = "Loading Drinks";
-        showToast("Reboot did not happen", 4000);
+        document.getElementById("loading-text").innerText = t("loading");
+        showToast(t("rebootMissing"), 4000);
     }, 90000);
 }
 
@@ -286,7 +362,7 @@ function startDoom() {
     doomFrame.id = "doom-frame";
     doomFrame.setAttribute("title", "Doom");
     doomFrame.setAttribute("allow", "autoplay");
-    doomFrame.src = DOOM_URL;
+    doomFrame.src = DOOM_URL + "?lang=" + lang;
     doomOverlay.appendChild(doomFrame);
     document.body.appendChild(doomOverlay);
     window.addEventListener("message", onDoomMessage);
@@ -361,9 +437,9 @@ function exitFullscreen() {
         document.exitFullscreen().catch(function () {});
     }
     if (publish(TopicKioskExit, "true")) {
-        showToast("Leaving fullscreen ...", 3000);
+        showToast(t("leaving"), 3000);
     } else {
-        showToast("Exit failed: no connection", 3000);
+        showToast(t("exitOffline"), 3000);
     }
 }
 
@@ -380,12 +456,12 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-function generateButton(name, id, alc) {
+function generateButton(name, id, alc, color) {
     shtml = '<div onclick="openDrinkModal(this)" class="button ';
     if (alc) {
         shtml += 'alc';
     }
-    shtml += '" d_id="' + escapeHtml(id) + '" d_name="' + escapeHtml(name) + '"><div class="name">' + escapeHtml(name) + "</div></div>";
+    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name">' + escapeHtml(name) + "</div></div>";
     return shtml;
 }
 
@@ -402,11 +478,11 @@ started = true;
         html = '<div class="buttons" id="id' + (i + 1) + '">';
         html += '<div class="row r1">';
         for (j = 0; j < 3; j++) {
-            html += generateButton(json.drinks[(6 * i + j)].name, json.drinks[(6 * i + j)].id, json.drinks[(6 * i + j)].alcohol);
+            html += generateButton(json.drinks[(6 * i + j)].name, json.drinks[(6 * i + j)].id, json.drinks[(6 * i + j)].alcohol, json.drinks[(6 * i + j)].color);
         }
         html += '</div><div class="row r2">';
         for (j = 0; j < 3; j++) {
-            html += generateButton(json.drinks[(6 * i + 3 + j)].name, json.drinks[(6 * i + 3 + j)].id, json.drinks[(6 * i + 3 + j)].alcohol);
+            html += generateButton(json.drinks[(6 * i + 3 + j)].name, json.drinks[(6 * i + 3 + j)].id, json.drinks[(6 * i + 3 + j)].alcohol, json.drinks[(6 * i + 3 + j)].color);
         }
         html += '</div></div>';
         cont.innerHTML += html;
@@ -419,13 +495,13 @@ started = true;
         html = '<div class="buttons" id="id' + (count + 1) + '"><div class="row r1">';
         if (rest >= 4) {
             for (i = 0; i < 3; i++) {
-                html += generateButton(json.drinks[(ammont + i)].name, json.drinks[(ammont + i)].id, json.drinks[(ammont + i)].alcohol);
+                html += generateButton(json.drinks[(ammont + i)].name, json.drinks[(ammont + i)].id, json.drinks[(ammont + i)].alcohol, json.drinks[(ammont + i)].color);
             }
             html += '</div><div class="row r2">';
             ct = 3;
         }
         do {
-            html += generateButton(json.drinks[(ammont + ct)].name, json.drinks[(ammont + ct)].id, json.drinks[(ammont + ct)].alcohol);
+            html += generateButton(json.drinks[(ammont + ct)].name, json.drinks[(ammont + ct)].id, json.drinks[(ammont + ct)].alcohol, json.drinks[(ammont + ct)].color);
             ct++;
         } while (ct < rest);
         html += '</div></div>';
@@ -442,6 +518,8 @@ started = true;
 function startup() {
     applyTheme(themeIndex); // fill theme label now that the DOM exists
     applyLedMode(ledIndex);
+    applyCalm(calm);
+    applyLanguage(lang);
     if (testing) {
         started = true;
         generateButtons(jsont);
@@ -541,7 +619,9 @@ function openDrinkModal(drinkinfo) {
         d_name += "</u>";
         document.getElementById("DM_name").innerHTML = d_name;
         document.getElementById("mod-drink").setAttribute("d_id", drinkinfo.getAttribute("d_id"));
-        publish(TopicLED + "select", drinkinfo.getAttribute("d_id"));
+        // the strip shows the colour of the drink; a backend without colours gets the id
+        let color = drinkinfo.getAttribute("d_color");
+        publish(TopicLED + "select", /^#[0-9a-f]{6}$/i.test(color) ? color : drinkinfo.getAttribute("d_id"));
         if (testing) {
             DM_status = DM_State.LOADING;
             setTimeout(showIngredientsAndButton(drinkjson), 800);
@@ -570,7 +650,7 @@ console.log(document.getElementById("mod-drink"));
         // long recipes go on in a second column instead of running into the buttons
         document.getElementById("DM_List").className = drinkinfo.ingredients.length > 6 ? "many" : "";
         for (let i = 0; i < drinkinfo.ingredients.length; i++) {
-            document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(drinkinfo.ingredients[i].name) + '</div></div>';
+            document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
         }
         DM_status = DM_State.RUNNING;
     }
@@ -644,12 +724,12 @@ function buildLockKeys() {
         chars.split("").forEach(function (c) {
             addKey(row, c, function () { lockKey(c); });
         });
-        if (i === LOCK_ROWS.length - 1) addKey(row, "DEL", function () { lockKey("Backspace"); }, "wide");
+        if (i === LOCK_ROWS.length - 1) addKey(row, t("del"), function () { lockKey("Backspace"); }, "wide");
         keys.appendChild(row);
     });
     let row = document.createElement("div");
     row.className = "lock-row";
-    addKey(row, "Abbruch", closeConfigModal, "wide");
+    addKey(row, t("cancel"), closeConfigModal, "wide");
     addKey(row, "OK", checkLock, "wide loud");
     keys.appendChild(row);
 }
@@ -686,7 +766,7 @@ function checkLock() {
     }).then(function (ok) {
         lockChecking = false;
         if (!ok) {
-            showToast("Falsches Kennwort", 2000);
+            showToast(t("wrongPassword"), 2000);
         } else if (lockVisible() && (MM_status === MM_State.OPENING || MM_status === MM_State.RUNNING)) {
             document.getElementById("mod-lock").className = "inv";
             document.getElementById("mod-config").className = "";
@@ -883,10 +963,10 @@ function SystemReturnSubscriber(topic, payload) {
         if (payload === "ok") {
             showRebooting();
         } else {
-            showToast("Reboot failed", 3000);
+            showToast(t("rebootFailed"), 3000);
         }
     } else if (topic === TopicKioskExit + "/return" && payload !== "ok") {
-        showToast("Exit failed", 3000);
+        showToast(t("exitFailed"), 3000);
     }
 }
 
