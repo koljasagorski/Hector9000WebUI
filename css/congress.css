@@ -791,7 +791,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-accent);
 }
 
-#stop-but {
+#stop-but, #bottle-stop {
     background-color: var(--danger);
     color: var(--on-danger);
     border-color: var(--danger);
@@ -819,7 +819,20 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1;
 }
 
-#mod-bottles > h1 {
+#bottle-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3vh;
+}
+
+#pump-hint {
+    font-size: 4vh;
+    text-align: right;
+}
+
+#bottle-head > h1 {
+    white-space: nowrap;
     margin: 0;
     font-size: 6vh;
     color: var(--accent);
@@ -865,18 +878,46 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 .bottle-name {
+    flex: 1;
     align-self: center;
     padding: 0 2vh;
     font-size: 7vh;
 }
 
-.bottle.none {
+.bottle.none > .bottle-name {
     opacity: 0.6;
 }
 
-#bottle-back {
+.bottle-pump {
     flex: none;
+    width: 21vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.5vh;
+    border-left: var(--border) solid var(--accent);
+    color: var(--accent);
+}
+
+.bottle-pump:active {
+    background-color: var(--muted);
+    color: var(--on-muted);
+}
+
+.bottle-pump.on {
+    background-color: var(--danger);
+    color: var(--on-danger);
+}
+
+#bottle-buttons {
+    flex: none;
+    display: flex;
+    gap: 3vh;
     height: 10vh;
+}
+
+#bottle-buttons > .CM_button {
+    flex: 1;
 }
 
 /* password for the settings: on-screen keyboard */

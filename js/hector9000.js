@@ -41,6 +41,7 @@ const TopicStep = "Hector9000/event/step";
 const TopicPlan = "Hector9000/event/dose";
 const TopicPour = "Hector9000/Hardware/valve_dose/progress";
 const TopicPositions = "Hector9000/get_positions";
+const TopicPump = "Hector9000/pumpValve";
 const TopicRing = "Hector9000/ring";
 const TopicUiEvent = "Hector9000/event/ui";
 
@@ -99,7 +100,8 @@ const TEXT = {
         notConfirmed: "Die Maschine bestätigt den Abbruch nicht!", unplug: "Im Notfall sofort den Netzstecker ziehen!",
         noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
         silent: "Die Maschine meldet sich nicht mehr",
-        bottles: "Flaschen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
+        bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
+        pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade."
     },
     en: {
@@ -125,7 +127,8 @@ const TEXT = {
         notConfirmed: "The machine does not confirm the stop!", unplug: "In an emergency unplug the machine now!",
         noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
         silent: "The machine went silent",
-        bottles: "Bottles", bell: "Bell", toSettings: "Back", empty: "empty",
+        bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
+        pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy."
     }
 };
@@ -609,6 +612,7 @@ function openModal() {
 }
 
 function hidePanels() {
+    if (pump) stopPump();   // nothing may flow without its stop button
     ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
@@ -878,6 +882,7 @@ function openBottles() {
 
 function closeBottles() {
     clearTimeout(bottlesTimer);
+    if (pump) stopPump();
     if (MM_status !== MM_State.RUNNING && MM_status !== MM_State.OPENING) return;
     document.getElementById("mod-bottles").className = "inv";
     document.getElementById("mod-config").className = "";
@@ -912,9 +917,100 @@ function bottlesArrived(payload) {
     for (let n = 1; n <= 12; n++) {
         let bottle = answer.positions.find(function (p) { return p && p.position === n; });
         html += '<div class="bottle' + (bottle ? "" : " none") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name">' +
-            escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) + "</div></div>";
+            escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
+            '</div><div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
     }
     document.getElementById("bottle-list").innerHTML = html;
+    renderPump();
+}
+
+//--------- Maintenance: one outlet by hand ---------------
+
+// The machine opens this valve and pumps until the abort, or until its own time limit.
+// pump.state   wait      ordered, no answer yet
+//              on        it runs, until pump.end
+//              stopping  the abort is repeated until the machine confirms
+const PUMP_MS = {answer: 5000, repeat: 500, stopMax: 10000, late: 3000};    // answer: longer than PUMP_LATE_S of the server
+var pump = null;
+
+// While one runs, every one of these buttons stops it. On touch, not on release.
+function tapPump(valve) {
+    if (pump) {
+        stopPump();
+        return;
+    }
+    if (live || machineBusy) {
+        showToast(t("pumpBusy"), 3000);
+        return;
+    }
+    if (!testing && !publish(TopicPump, String(valve), false, 1)) {
+        showToast(t("offline"), 3000);
+        return;
+    }
+    pump = {valve: valve, state: "wait"};
+    pump.timer = setTimeout(function () { endPump("pumpBusy"); }, PUMP_MS.answer);   // too old for the machine by now
+    if (testing && testCase !== "silent") setTimeout(function () { pumpArrived('{"valve":' + valve + ',"state":"on","s":30}'); }, 200);
+    renderPump();
+}
+
+function stopPump() {
+    if (pump.state !== "stopping") {
+        clearInterval(pump.timer);
+        pump.state = "stopping";
+        let since = performance.now();
+        pump.timer = setInterval(function () {
+            if (performance.now() - since < PUMP_MS.stopMax) {
+                publish(TopicAbort, "1", false, 1);
+            } else {
+                endPump("notConfirmed");
+                if (document.getElementById("mod-bottles").className !== "inv") bottlesNote("unplug");
+            }
+        }, PUMP_MS.repeat);
+    }
+    publish(TopicAbort, "1", false, 1);
+    if (testing) setTimeout(function () { pumpArrived('{"state":"off","result":"aborted"}'); }, 100);
+    renderPump();
+}
+
+function pumpArrived(payload) {
+    let e = parseObject(payload);
+    if (!e) return;
+    if (e.state === "on") {
+        if (!pump) pump = {valve: e.valve, state: "wait"};   // ordered before this page was loaded
+        if (pump.state !== "wait") return;
+        clearTimeout(pump.timer);
+        pump.valve = e.valve;
+        pump.state = "on";
+        pump.end = performance.now() + e.s * 1000;
+        pump.timer = setInterval(function () {
+            if (performance.now() > pump.end + PUMP_MS.late) stopPump();   // the "off" is missing
+            renderPump();
+        }, 250);
+        renderPump();
+    } else if (pump) {
+        endPump({busy: "pumpBusy", error: "pumpFailed"}[e.result]);
+    }
+}
+
+function endPump(message) {
+    clearInterval(pump.timer);
+    pump = null;
+    if (message) showToast(t(message), 5000);
+    renderPump();
+}
+
+function renderPump() {
+    document.querySelectorAll(".bottle-pump").forEach(function (e, i) {
+        let mine = pump && pump.valve === i + 1;
+        e.className = "bottle-pump" + (mine ? " on" : "");
+        e.textContent = !mine ? t("pump") : pump.state !== "on" ? "…" :
+            t("stopAll") + " " + Math.max(0, Math.ceil((pump.end - performance.now()) / 1000));
+    });
+}
+
+function stopMaintenance() {
+    if (pump) stopPump();
+    else stopMachine();
 }
 
 // Cleaning and drying have no window of their own: this stops them (and everything else that flows).
@@ -1497,6 +1593,8 @@ function handleMessage(topic, payload) {
         progressArrived(payload);
     } else if (topic === TopicPositions + "/return") {
         bottlesArrived(payload);
+    } else if (topic === TopicPump + "/return") {
+        pumpArrived(payload);
     } else if (topic === TopicReboot + "/return" || topic === TopicKioskExit + "/return") {
         SystemReturnSubscriber(topic, payload);
     }
@@ -1513,6 +1611,7 @@ function onConnect() {
     mqtt.subscribe(TopicPlan, {qos: 1});
     mqtt.subscribe(TopicPour);
     mqtt.subscribe(TopicPositions + "/return");
+    mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away
     renderLive();
     if (!startSent) {

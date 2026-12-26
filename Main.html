@@ -151,7 +151,7 @@
                 <h1 data-text="settings">Einstellungen</h1>
                 <div id="CM_grid">
                     <div class="CM_button" onclick="openBottles()">
-                        <div data-text="bottles">Flaschen</div>
+                        <div data-text="bottles">Flaschen &amp; Wartung</div>
                     </div>
                     <div class="CM_button" id="bell-but" onclick="ringBell()">
                         <div data-text="bell">Glocke</div>
@@ -189,12 +189,15 @@
                 </div>
             </div>
         </div>
-        <!-- Which bottle belongs on which position, filled by bottlesArrived() -->
+        <!-- Which bottle belongs on which position, filled by bottlesArrived(). Each has a button that opens it and pumps. -->
         <div class="inv" id="mod-bottles">
-            <h1 data-text="bottles">Flaschen</h1>
+            <div id="bottle-head"><h1 data-text="bottles">Flaschen &amp; Wartung</h1><div id="pump-hint" data-text="pumpHint"></div></div>
             <div id="bottle-note"></div>
             <div id="bottle-list"></div>
-            <div class="CM_button loud" id="bottle-back" onclick="closeBottles()"><div data-text="toSettings">Zurück</div></div>
+            <div id="bottle-buttons">
+                <div class="CM_button loud" id="bottle-back" onclick="closeBottles()"><div data-text="toSettings">Zurück</div></div>
+                <div class="CM_button" id="bottle-stop" onpointerdown="stopMaintenance()"><div data-text="stopAll">Stopp</div></div>
+            </div>
         </div>
     </div>
 </div>
