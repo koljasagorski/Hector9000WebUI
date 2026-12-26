@@ -7,7 +7,7 @@
  * colour examples and dark/light interfaces from the styleguide.
  *   --bg         page background
  *   --fg         body text
- *   --accent     loud boxes, borders, headings
+ *   --accent     loud boxes, borders, headings (text in windows: --fg, some accents are too pale)
  *   --on-accent  text on --accent
  *   --muted      secondary boxes
  *   --on-muted   text on --muted
@@ -140,6 +140,13 @@
     --on-accent: var(--c-B);
     --muted: var(--c-3);
     --on-muted: var(--c-B);
+}
+
+/* light green on pink is hard to read from a distance: dark text in the live window and the settings */
+:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock) {
+    --fg: var(--c-B);
+    --on-accent: var(--c-B);
+    color: var(--fg);
 }
 
 /* ---------- no mouse pointer on the touchscreen unless a mouse is moved (hector9000.js) ---------- */
@@ -579,6 +586,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 #live-head {
     flex: none;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 3vh;
     font-size: 5vh;
@@ -590,6 +598,14 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     white-space: pre;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* far away from the red button: whoever hammers on that one must not close the window */
+#live-dismiss {
+    flex: none;
+    height: 10vh;
+    padding: 0 4vh;
+    font-size: 5vh;
 }
 
 #live-percent, #live-ml, .live-ing-ml {
@@ -704,7 +720,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 /* red in every theme, the line around it keeps it apart from red-ish backgrounds */
 #live-abort {
-    flex: 2;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -729,11 +745,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 #live-close {
     flex: 1;
     font-size: 6vh;
-    color: var(--fg);
-}
-
-#live-close:active {
-    color: var(--on-muted);
 }
 
 /* config modal */
@@ -755,7 +766,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     margin: 2vh 0;
     font-size: 7vh;
     line-height: 1;
-    color: var(--accent);
     text-align: left;
     text-transform: uppercase;
 }
@@ -776,7 +786,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     box-sizing: border-box;
     border: var(--border) solid var(--accent);
     background-color: transparent;
-    color: var(--accent);
+    color: var(--fg);
     font-size: 4.8vh;
     line-height: 1;
     padding: 0 0.5vh;
@@ -820,7 +830,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 #mod-bottles > h1 {
     margin: 0;
     font-size: 6vh;
-    color: var(--accent);
     text-transform: uppercase;
 }
 
@@ -891,7 +900,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     margin: 0;
     font-size: 6vh;
     line-height: 1;
-    color: var(--accent);
     text-transform: uppercase;
 }
 
