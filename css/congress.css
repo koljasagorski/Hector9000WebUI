@@ -889,7 +889,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 .bottle-name {
     flex: 1;
     align-self: center;
-    padding: 0 2vh;
+    padding: 0 1.5vh;
     font-size: 7vh;
 }
 
@@ -899,7 +899,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 .bottle-pump {
     flex: none;
-    width: 21vh;
+    width: 17vh;
     display: flex;
     align-items: center;
     justify-content: center;

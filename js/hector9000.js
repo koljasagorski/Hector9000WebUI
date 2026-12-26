@@ -68,7 +68,7 @@ var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 123, "alcohol": true,
 var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
     "Lemon Juice", "Tonic Water", "Mate", "Ginger Ale", "", "Orange Juice"].map(function (name, i) {
     return JSON.stringify({position: i + 1, code: "", name: name, alcohol: i > 0 && i < 5});
-}).join(",") + "]}";
+}).filter(function (p) { return p.indexOf('"name":""') < 0; }).join(",") + "]}";
 
 //--------- Testing end ---------------
 
