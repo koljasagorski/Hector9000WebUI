@@ -67,8 +67,8 @@ ingredients as a checklist, the overall progress and a big red button until the 
   down): change them there. The sum is rounded up, to 10 cents while it counts and to 50 cents when the drink is ready.
   An ingredient without a price is not counted.
 - Next to the ingredients there is a donation code of the c3RE e.V. (`media/donate.svg`, a link to
-  https://spenden.c3re.de) with the IBAN, not while something is wrong or aborted. The window stays open for 15 s after the
-  drink so that people can scan it. Other link: `tools/donate_qr.py`; the IBAN is in `Main.html`.
+  https://spenden.c3re.de), not while something is wrong or aborted. The window stays open for 15 s after the
+  drink so that people can scan it. Other link: `tools/donate_qr.py`, and the text below the code in `Main.html`.
 - After a reload in the middle of a drink the window comes back with the next message of the machine, also with the live ml
   alone: then it says only "Wird gemischt …" until the next step. The same happens for a drink that was ordered somewhere
   else. It ends a running Doom game.
