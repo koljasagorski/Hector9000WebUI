@@ -100,7 +100,7 @@ const TEXT = {
         notConfirmed: "Die Maschine bestätigt den Abbruch nicht!", unplug: "Im Notfall sofort den Netzstecker ziehen!",
         noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
         silent: "Die Maschine meldet sich nicht mehr",
-        cost: "Einkauf ca.", costMin: "Einkauf mind.", donate: "Spende willkommen",
+        cost: "Einkauf aufgerundet", donate: "Spende willkommen",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
@@ -131,7 +131,7 @@ const TEXT = {
         notConfirmed: "The machine does not confirm the stop!", unplug: "In an emergency unplug the machine now!",
         noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
         silent: "The machine went silent",
-        cost: "Groceries approx.", costMin: "Groceries at least", donate: "Donations welcome",
+        cost: "Groceries rounded up", donate: "Donations welcome",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
@@ -1476,21 +1476,20 @@ function pouredMl(item, i) {
     return i < live.step - 1 || live.state === "done" ? item.ml || null : live.step ? 0 : null;
 }
 
-// what the ingredients in the glass cost in the shop, "" if we cannot tell
+// What the ingredients in the glass cost in the shop, "" if we cannot tell. Generously rounded up
+// for a donation: to 10 cents while it counts, to 50 cents when the drink is ready.
 function costText() {
-    let sum = 0, all = true;
+    let sum = 0;
     let priced = live.items.filter(function (item, i) {
         let cents = priceOf(item), ml = pouredMl(item, i);
-        if (cents === undefined || ml === null) {
-            all = false;
-            return false;
-        }
+        if (cents === undefined || ml === null) return false;
         sum += cents * ml;
         return true;
     });
     if (!priced.length) return "";
-    let euro = (Math.floor(sum / 1000) / 100).toFixed(2);
-    return t(all ? "cost" : "costMin") + " " + (lang === "de" ? euro.replace(".", ",") + " €" : "€" + euro);
+    let step = live.state === "done" || live.state === "partial" ? 50 : 10;
+    let euro = (Math.ceil(sum / 1000 / step) * step / 100).toFixed(2);
+    return t("cost") + " " + (lang === "de" ? euro.replace(".", ",") + " €" : "€" + euro);
 }
 
 const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};
