@@ -456,6 +456,7 @@ function closeModal() {
         main_modal.className = "modal trans";
         setTimeout(function () {
             document.getElementById("mod-config").className = "inv";
+            document.getElementById("mod-lock").className = "inv";
             document.getElementById("mod-drink").className = "inv";
         }, 300);
         setTimeout(function () {
@@ -573,10 +574,103 @@ function closeConfigModal() {
 function openConfigModal() {
     if (MM_status === MM_State.CLOSED) {
         openModal();
+        let first = settingsLock === null ? "mod-config" : "mod-lock";
+        resetLock();
         setTimeout(function () {
-            document.getElementById("mod-config").className = "";
+            document.getElementById(first).className = "";
         }, 700);
     }
+}
+
+//--------- Password for the settings ---------------
+// The device passes the SHA-256 of the (lower case) password as ?lock=..., see kiosk.sh. No
+// parameter = no password; anything that is not a valid hash never matches, so the menu stays shut.
+// This keeps guests at the bar out of the menu. It is not a security boundary: whoever can run
+// their own code on the device can talk to the MQTT broker directly.
+
+const settingsLock = new URLSearchParams(window.location.search).get("lock");
+const LOCK_ROWS = ["1234567890", "qwertzuiop", "asdfghjkl", "yxcvbnm"];
+var lockText = "";
+var lockChecking = false;
+
+function lockVisible() {
+    return document.getElementById("mod-lock").className !== "inv";
+}
+
+function showLockText() {
+    document.getElementById("lock-input").innerText = "*".repeat(lockText.length);
+}
+
+function resetLock() {
+    lockText = "";
+    showLockText();
+    buildLockKeys();
+}
+
+function buildLockKeys() {
+    let keys = document.getElementById("lock-keys");
+    if (keys.childElementCount) return;
+    let addKey = function (row, label, action, cls) {
+        let key = document.createElement("div");
+        key.className = "CM_button " + (cls || "");
+        key.innerText = label;
+        key.onclick = action;
+        row.appendChild(key);
+    };
+    LOCK_ROWS.forEach(function (chars, i) {
+        let row = document.createElement("div");
+        row.className = "lock-row";
+        chars.split("").forEach(function (c) {
+            addKey(row, c, function () { lockKey(c); });
+        });
+        if (i === LOCK_ROWS.length - 1) addKey(row, "DEL", function () { lockKey("Backspace"); }, "wide");
+        keys.appendChild(row);
+    });
+    let row = document.createElement("div");
+    row.className = "lock-row";
+    addKey(row, "Abbruch", closeConfigModal, "wide");
+    addKey(row, "OK", checkLock, "wide loud");
+    keys.appendChild(row);
+}
+
+// a key of the on-screen or of a real keyboard
+function lockKey(key) {
+    if (key === "Enter") {
+        checkLock();
+    } else if (key === "Escape") {
+        closeConfigModal();
+    } else if (key === "Backspace") {
+        lockText = lockText.slice(0, -1);
+    } else if (key.length === 1 && lockText.length < 32) {
+        lockText += key.toLowerCase();
+    }
+    showLockText();
+}
+
+function checkLock() {
+    if (lockChecking || !lockVisible()) return;
+    lockChecking = true;
+    let entered = lockText;
+    lockText = "";
+    showLockText();
+    Promise.resolve().then(function () {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(entered));
+    }).then(function (buffer) {
+        return Array.from(new Uint8Array(buffer)).map(function (b) {
+            return b.toString(16).padStart(2, "0");
+        }).join("") === settingsLock;
+    }).catch(function (e) {
+        console.log("password check failed: " + e);   // stays locked
+        return false;
+    }).then(function (ok) {
+        lockChecking = false;
+        if (!ok) {
+            showToast("Falsches Kennwort", 2000);
+        } else if (lockVisible() && (MM_status === MM_State.OPENING || MM_status === MM_State.RUNNING)) {
+            document.getElementById("mod-lock").className = "inv";
+            document.getElementById("mod-config").className = "";
+        }
+    });
 }
 
 
@@ -667,6 +761,10 @@ function doseEnded() {
 
 function keydown(e) {
     if (doomOverlay) return;   // arrow keys belong to the game
+    if (lockVisible()) {       // typing a password, not turning pages
+        lockKey(e.key);
+        return;
+    }
     if (e.code === "ArrowRight" || e.code === "KeyD") {
         right();
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") {

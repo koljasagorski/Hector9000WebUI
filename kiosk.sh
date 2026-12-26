@@ -23,6 +23,7 @@
 #   HECTOR_WAIT_TIMEOUT (120 s)   HECTOR_KIOSK_FLAGS (extra Chromium flags)
 #   HECTOR_UI_PORT (8765, the next free one up to +9 is used)
 #   HECTOR_ROTATE (0)             180 = display mounted upside down (the page turns itself, ?rotate=180)
+#   HECTOR_SETTINGS_SHA256 ()     SHA-256 of a lower case password: the settings menu asks for it (?lock=...)
 #
 # Usage: kiosk.sh          start kiosk
 #        kiosk.sh --exit   leave fullscreen (same as the secret button)
@@ -166,6 +167,12 @@ case "${HECTOR_ROTATE:-0}" in
     0|"") ;;
     *) log "HECTOR_ROTATE=${HECTOR_ROTATE} is not supported (0 or 180), ignored" ;;
 esac
+
+# password for the settings menu; only the hash reaches the page
+if [ -n "${HECTOR_SETTINGS_SHA256:-}" ]; then
+    case "$PAGE" in *\?*) PAGE="${PAGE}&" ;; *) PAGE="${PAGE}?" ;; esac
+    PAGE="${PAGE}lock=${HECTOR_SETTINGS_SHA256}"
+fi
 
 # --- start fullscreen, restart on crash, stop on exit flag -----------------
 mkdir -p "$PROFILE_DIR"

@@ -613,6 +613,55 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     color: var(--on-muted);
 }
 
+/* password for the settings: on-screen keyboard */
+#mod-lock {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 2vh 3vh;
+    gap: 1.6vh;
+}
+
+#mod-lock > h1 {
+    margin: 0;
+    font-size: 6vh;
+    line-height: 1;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+
+#lock-input {
+    height: 7vh;
+    flex: none;
+    font-size: 6vh;
+    line-height: 8vh;
+    padding-left: 1.5vh;
+    overflow: hidden;
+    border: var(--border) solid var(--accent);
+}
+
+#lock-keys {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+}
+
+.lock-row {
+    flex: 1;
+    display: flex;
+    gap: 1.2vh;
+}
+
+.lock-row > .CM_button {
+    flex: 1;
+}
+
+.lock-row > .wide {
+    flex: 2;
+}
+
 /* ---------- loading screen ---------- */
 #loading {
     position: fixed;

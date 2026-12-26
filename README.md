@@ -76,6 +76,12 @@ the backend creates `/tmp/hector9000-kiosk/exit` and stops the kiosk Chromium
 does not restart it. Without the backend: `./kiosk.sh --exit`.
 Needs a working MQTT connection; otherwise the UI shows "Exit failed: no connection".
 
+### Password for the settings menu
+
+Set `HECTOR_SETTINGS_SHA256` to the SHA-256 of a **lower case** password (letters and digits) and the gear button asks for it
+with an on-screen keyboard. On the slim OS the value comes from `SETTINGS_SHA256=` in `/etc/hector9000/display.conf`. It keeps
+guests out of the menu; it is not a security boundary (a short password is easily guessed from its hash). Never commit the value.
+
 #### For Testing without MQTT-Server:
 
 Open `Main.html?testing` – the UI uses built-in test data.
