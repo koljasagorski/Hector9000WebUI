@@ -137,6 +137,11 @@
     --on-muted: var(--c-B);
 }
 
+/* ---------- no mouse pointer on the touchscreen unless a mouse is moved (hector9000.js) ---------- */
+html:not(.mouse), html:not(.mouse) * {
+    cursor: none !important;
+}
+
 /* ---------- base ---------- */
 html, body {
     background-color: var(--bg);
@@ -422,13 +427,34 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     text-decoration: none;
 }
 
+#DM_subtitle {
+    font-family: var(--font-head);
+    font-size: 4.5vh;
+    line-height: 1;
+    width: 80%;
+    margin: 0 0 1.5vh 10%;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+
 #DM_List {
-    display: flex;
-    flex-direction: column;
-    font-size: 4vh;
+    display: grid;
+    grid-auto-rows: 5.6vh;
+    column-gap: 3vh;
+    font-size: 4.6vh;
+    line-height: 5vh;
     width: 80%;
     margin-left: 10%;
-    height: 80%;
+    height: 34vh;
+}
+
+#DM_List.many {
+    grid-template-rows: repeat(6, 5.6vh);
+    grid-auto-flow: column;
+    grid-auto-columns: calc(50% - 1.5vh);
+    width: 90%;
+    margin-left: 5%;
+    font-size: 3vh;
 }
 
 #DM_ing_loader {
@@ -438,18 +464,23 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
 .DM_ing {
     display: flex;
     flex-direction: row;
-    margin-bottom: 0.8vh;
+    height: 5vh;
+    box-sizing: border-box;
     padding-left: 1.5vh;
     border-left: 1vh solid var(--accent);
 }
 
 .DM_ing_amm {
-    width: 22%;
+    flex: none;
+    width: 4.5em;
     font-weight: 700;
 }
 
 .DM_ing_name {
     text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #DM_buttons {
@@ -470,7 +501,9 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
     display: flex;
     flex-direction: row;
     align-items: center;
-    font-size: 6vh;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 5.5vh;
     text-align: center;
     box-sizing: border-box;
     border: var(--border) solid var(--accent);
@@ -483,6 +516,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast {
 
 /* cancel: quiet */
 #DM_abbruch {
+    width: 50%;
     background-color: transparent;
     color: var(--accent);
 }

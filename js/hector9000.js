@@ -175,6 +175,19 @@ function publishLedState() {
 
 ledIndex = loadLedIndex();
 
+//--------- Mouse pointer: only while a real mouse is moved ---------------
+
+var mouseTimer = null;
+
+document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || (!e.movementX && !e.movementY)) return;
+    document.documentElement.classList.add("mouse");
+    clearTimeout(mouseTimer);
+    mouseTimer = setTimeout(function () {
+        document.documentElement.classList.remove("mouse");
+    }, 3000);
+}, true);
+
 //--------- Toast ---------------
 
 var toastTimer = null;
@@ -489,6 +502,12 @@ function resetDM() {
 }
 
 function closeDrinkModal() {
+    if (MM_status === MM_State.OPENING) {
+        // "back" while the window is still opening: closeModal() would ignore it and leave an
+        // empty window behind, so close as soon as it is open
+        setTimeout(closeDrinkModal, 100);
+        return;
+    }
     if (DM_status === DM_State.RUNNING || DM_status === DM_State.LOADING) {
         DM_status = DM_State.CLOSING;
         if (!dosingFinished) {
@@ -548,6 +567,8 @@ console.log(document.getElementById("mod-drink"));
         document.getElementById("DM_zubereiten").onclick = function () {
             doseDrink(drinkinfo.id);
         };
+        // long recipes go on in a second column instead of running into the buttons
+        document.getElementById("DM_List").className = drinkinfo.ingredients.length > 6 ? "many" : "";
         for (let i = 0; i < drinkinfo.ingredients.length; i++) {
             document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(drinkinfo.ingredients[i].name) + '</div></div>';
         }
