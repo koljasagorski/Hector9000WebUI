@@ -608,7 +608,11 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 5vh;
 }
 
-#live-percent, #live-ml, .live-ing-ml {
+#live-cost {
+    margin-left: auto;   /* next to the percentage */
+}
+
+#live-cost, #live-percent, #live-ml, .live-ing-ml {
     flex: none;
     white-space: nowrap;
 }
@@ -658,6 +662,43 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     padding: 1vh 2vh;
     background-color: var(--danger);
     color: var(--on-danger);
+}
+
+#live-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 3vh;
+}
+
+#live-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+}
+
+/* the QR code takes the height that is left, white with its own quiet zone in every theme */
+#live-donate {
+    flex: none;
+    width: 44vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8vh;
+    font-size: 4.4vh;
+    white-space: nowrap;
+}
+
+#live-donate > img {
+    flex: 1;
+    min-height: 0;
+    max-width: 100%;
+}
+
+#live-donate > .small {
+    font-size: 3.4vh;
 }
 
 #live-list {
