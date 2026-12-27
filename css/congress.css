@@ -1498,6 +1498,21 @@ html.rot180 #secret-exit {
     background: #000;
 }
 
+/* ---------- joke cocktail: picture over the whole UI (js/joke.js) ---------- */
+#joke-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    background: #fff; /* like the picture */
+}
+
+#joke-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 /* ---------- spinner ---------- */
 .lds-roller {
     display: inline-block;

@@ -635,6 +635,7 @@ function generateButtons(drinksjson) {
 started = true;
     var json = JSON.parse(drinksjson);
     addDoomDrink(json);
+    addJokeDrink(json);
     guestDrinks(json);
     addSurprise(json);
     addWizard(json);
@@ -713,7 +714,7 @@ const SURPRISE_ID = "surprise";
 var lastSurprise = null;
 
 function addSurprise(json) {
-    if (json.drinks.filter(function (d) { return !isDoomDrink(d.name); }).length < 2) return;
+    if (json.drinks.filter(function (d) { return !isDoomDrink(d.name) && d.id !== JOKE_ID; }).length < 2) return;
     json.drinks.unshift({name: t("surprise"), id: SURPRISE_ID, alcohol: false});
 }
 
@@ -721,7 +722,7 @@ function addSurprise(json) {
 // only drinks without it on the page anyway. Opens the drink window: "back" and again for another one.
 function surprise() {
     let all = Array.from(document.querySelectorAll(".button:not(.gone)")).filter(function (b) {
-        return ![SURPRISE_ID, WIZARD_ID].includes(b.getAttribute("d_id")) && !isDoomDrink(b.getAttribute("d_name"));
+        return ![SURPRISE_ID, WIZARD_ID, JOKE_ID].includes(b.getAttribute("d_id")) && !isDoomDrink(b.getAttribute("d_name"));
     });
     let strong = all.filter(function (b) { return b.classList.contains("alc"); });
     let from = strong.length ? strong : all;
@@ -834,6 +835,10 @@ function openDrinkModal(drinkinfo) {
     if (MM_status === MM_State.CLOSED && !outOfService && !guestBlocks()) {
         if (isDoomDrink(drinkinfo.getAttribute("d_name"))) {
             startDoom();   // the cocktail "Doom" is not poured - it starts the game
+            return;
+        }
+        if (drinkinfo.getAttribute("d_id") === JOKE_ID) {
+            startJoke();
             return;
         }
         if (drinkinfo.getAttribute("d_id") === SURPRISE_ID) {
@@ -1313,6 +1318,7 @@ function showLive() {
         return;
     }
     stopDoom("drink");   // the game would cover the red button
+    stopJoke();
     if (live.ordered === null && (DM_status === DM_State.LOADING || DM_status === DM_State.RUNNING)) {
         uiEvent("back", drinkName, secondsSince(drinkOpened));   // somebody was looking at another drink
     }
@@ -1742,7 +1748,7 @@ function simulateDrink(drink) {
 //Keyevents
 
 function keydown(e) {
-    if (doomOverlay) return;   // arrow keys belong to the game
+    if (doomOverlay || jokeOverlay) return;   // arrow keys belong to the game
     if (lockVisible()) {       // typing a password, not turning pages
         lockKey(e.key);
         return;
