@@ -20,6 +20,17 @@ async function run() {
         const profile = w.tasteProfile(drink.ingredients);
         check(Object.keys(profile).length === 5 && (profile.strength > 0) === drink.alcohol, drink.name);
     }
+    const texts = w.eval("TEXT"), real = w.eval("LANGUAGES").filter(l => !l.fun).map(l => l.id);
+    const holes = text => (text.match(/\{\w+\}/g) || []).sort().join();
+    for (const id of real) {
+        for (const key in texts.de) check(texts[id][key] && holes(texts[id][key]) === holes(texts.de[key]), "Text " + id + "." + key);
+        check(w.eval("INGREDIENTS").every(i => i[id]), "Ingredients " + id);
+    }
+    w.toggleLanguageMenu(true);
+    const list = element("lang-list").getBoundingClientRect();
+    check(list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
+    w.langMenuSince = 0;
+    w.toggleLanguageMenu(false);
     w.guestSince = 0;
     element("guest-quiet").click();
     w.guestSince = 0;
