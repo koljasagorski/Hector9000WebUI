@@ -1940,6 +1940,70 @@ html.rot180 #secret-exit {
     object-fit: cover;
 }
 
+/* next talks, above the line with the donation code */
+#saver-talks {
+    position: absolute;
+    inset: 0 0 25vh 0;
+    padding: 2.5vh 2.5vh 0;
+    font-family: var(--font-head);
+    letter-spacing: 0.025em;
+    color: var(--c-A);
+}
+
+#saver-talks .talks-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 6.5vh;
+    line-height: 1.1;
+    margin-bottom: 1.2vh;
+    color: var(--c-0);
+}
+
+#saver-talks .talks-state {
+    font-size: 3.6vh;
+}
+
+#saver-talks .talk {
+    display: flex;
+    align-items: center;
+    gap: 2.5vh;
+    height: 12.3vh;
+    border-top: 0.4vh solid var(--c-9);
+}
+
+#saver-talks .talk-time {
+    flex: 0 0 16vh;
+    font-size: 6.5vh;
+    line-height: 0.9;
+    color: var(--c-7);
+}
+
+#saver-talks .talk-day {
+    font-size: 4vh;
+}
+
+#saver-talks .talk-room {
+    flex: 0 0 24vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 5.5vh;
+    color: var(--c-1);
+}
+
+#saver-talks .talk-title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 5.2vh;
+    line-height: 1.05;
+}
+
 /* quiet line over the clips: a fact and the donation code */
 #saver-line {
     position: absolute;

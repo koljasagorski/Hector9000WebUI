@@ -1,7 +1,8 @@
 // Screen saver: when nobody has used Hector for a while, calm AI generated clips of drinks
 // run for 20 seconds, then the page is back for three minutes, and so on. A touch ends it at
-// once and does nothing else. A quiet line at the bottom tells what Hector has made so far, with the
-// donation code next to it. Never while a drink is made, in Doom or with a window open.
+// once and does nothing else. Every other show is the schedule of the congress instead (js/talks.js).
+// A quiet line at the bottom tells what Hector has made so far, with the donation code next to it.
+// Never while a drink is made, in Doom or with a window open.
 
 const SAVER = {             // an object, so that tests can shorten the times
     firstS: 30 + 180,       // idle starts 30 s after the last touch, the clips three minutes later
@@ -19,9 +20,10 @@ Object.assign(TEXT.en, {
 const FACT_S = 10;          // so long one fact stays: two in a show
 const SAVER_CLIPS = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return "media/saver/" + n + ".mp4"; });
 
-var saver = null;           // {box, video, fact, firstFact, errors, started} while the clips run
+var saver = null;           // {box, video or talks, fact, firstFact, errors, started} while it runs
 var saverClips = [];        // still to come, kept from show to show so that every clip gets its turn
 var saverNextFact = 0;      // the next show goes on with the facts here
+var saverTalksNext = false; // clips and schedule take turns
 var saverEnded = 0;
 
 var facts = {};             // last Hector9000/event/facts of the statistics
@@ -55,11 +57,11 @@ function saverMayRun() {
 
 function startSaver() {
     if (saver || !saverMayRun()) return;
-    let box = document.createElement("div"), video = document.createElement("video");
+    let withTalks = saverTalksNext && upcomingTalks().length > 0;   // nothing comes: clips again
+    let box = document.createElement("div"), main = document.createElement(withTalks ? "div" : "video");
     box.id = "saver";
-    video.muted = true;
-    video.playsInline = true;
-    box.appendChild(video);
+    if (withTalks) main.id = "saver-talks";
+    box.appendChild(main);
     let line = document.createElement("div"), fact = document.createElement("div"), donate = document.createElement("div");
     let code = document.createElement("img");
     line.id = "saver-line";
@@ -70,17 +72,25 @@ function startSaver() {
     line.append(fact, donate, code);
     box.appendChild(line);
     document.body.appendChild(box);
-    saver = {box: box, video: video, fact: fact, firstFact: saverNextFact, errors: 0, started: Date.now()};
-    video.onended = function () {
+    saver = {box: box, video: withTalks ? null : main, talks: withTalks ? main : null, fact: fact,
+             firstFact: saverNextFact, errors: 0, started: Date.now()};
+    saverTalksNext = !withTalks;
+    box.onpointerdown = wakeSaver;
+    uiEvent("saver");
+    showFact();
+    if (withTalks) {
+        renderTalks(main);
+        return;
+    }
+    main.muted = true;
+    main.playsInline = true;
+    main.onended = function () {
         if (!saver) return;
         saver.errors = 0;
         if (secondsSince(saver.started) >= SAVER.showS) stopSaver();   // no glimpse of a third clip
         else nextClip();
     };
-    video.onerror = clipFailed;
-    box.onpointerdown = wakeSaver;
-    uiEvent("saver");
-    showFact();
+    main.onerror = clipFailed;
     nextClip();
 }
 
@@ -121,17 +131,23 @@ function stopSaver(keepBox) {
     let old = saver;
     saver = null;
     saverEnded = Date.now();
-    old.video.onended = old.video.onerror = null;
-    old.video.removeAttribute("src");
-    old.video.load();            // frees the decoder
-    old.video.remove();
+    if (old.video) {
+        old.video.onended = old.video.onerror = null;
+        old.video.removeAttribute("src");
+        old.video.load();        // frees the decoder
+        old.video.remove();
+    }
     if (keepBox) old.box.className = "woken"; else old.box.remove();
 }
 
 function saverTick() {
     if (saver) {
-        if (secondsSince(saver.started) >= SAVER.showS || !saverMayRun()) stopSaver();
-        else showFact();
+        if (secondsSince(saver.started) >= SAVER.showS || !saverMayRun() || (saver.talks && !upcomingTalks().length)) {
+            stopSaver();
+            return;
+        }
+        showFact();
+        if (saver.talks) renderTalks(saver.talks);
     } else if (secondsSince(lastTouch) >= SAVER.firstS && secondsSince(saverEnded) >= SAVER.againS) {
         startSaver();
     }

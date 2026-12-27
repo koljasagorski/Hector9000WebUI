@@ -40,6 +40,7 @@ jobs:
           grep -q 'js/hector9000.js' Main.html
           grep -q 'js/guest.js' Main.html
           grep -q 'js/saver.js' Main.html
+          grep -q 'js/talks.js' Main.html
           grep -q 'js/wizard.js' Main.html
           grep -q 'js/languages.js' Main.html
           grep -q 'js/recipes.js' Main.html

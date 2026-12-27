@@ -48,6 +48,7 @@ const TopicOwnDrinks = "Hector9000/get_own_drinks";
 const TopicOwnSave = "Hector9000/save_own_drink";
 const TopicOwnDelete = "Hector9000/delete_own_drink";
 const TopicFacts = "Hector9000/event/facts";
+const TopicTalks = "Hector9000/event/talks";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
 const TopicRing = "Hector9000/ring";
@@ -1900,6 +1901,10 @@ function handleMessage(topic, payload) {
         closedStatsArrived(payload);
         return;
     }
+    if (topic === TopicTalks) {   // every minute, and long
+        talksArrived(payload);
+        return;
+    }
     publish("logging", topic + " - " + payload);
     console.log("topic: " + topic);
     console.log("payload: " + payload);
@@ -1956,6 +1961,7 @@ function onConnect() {
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicFacts);
+    mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicStats + "/return");
     mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
     mqtt.subscribe(TopicOwnDrinks + "/return");
