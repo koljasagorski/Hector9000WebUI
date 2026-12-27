@@ -59,7 +59,7 @@ without for everybody else. "Back" and another tap picks a different one.
 
 #### Cocktail wizard
 
-"Cocktail-Wizard" / "Cocktail wizard" on the first page asks a few questions (sweet, sparkling, strong, caffeine, which
+"Du weißt nicht, was du trinken möchtest?" / "Don't know what you want to drink?" on the first page asks a few questions (sweet, sparkling, strong, caffeine, which
 spirit) and then shows the three drinks that fit best (`js/wizard.js`). It asks only what makes a difference between the
 drinks that can be made right now: with the usual bottles five questions with alcohol and three without. "Egal" / "Don't care"
 skips one. It needs the ingredients in the answer to `Hector9000/get_drinks`; with an older backend there is no such button.
