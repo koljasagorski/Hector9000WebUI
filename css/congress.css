@@ -1753,6 +1753,18 @@ html.rot180 #secret-exit {
     font-size: 13vh;
 }
 
+/* a touch here is a touch on the page */
+#closed-fact {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 3vw 3.5vh;
+    font-size: 5.5vh;
+    line-height: 1.1;
+    pointer-events: none;
+}
+
 /* ---------- screen saver (js/saver.js) ---------- */
 #saver {
     position: fixed;
