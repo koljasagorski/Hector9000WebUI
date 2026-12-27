@@ -122,8 +122,9 @@ ingredients as a checklist, the overall progress and a big red button until the 
   without, whatever is in it. What counts as alcohol is the same as for the lock of alcohol. If a drink ends with nothing in the
   glass there is no suggestion.
 - Next to the ingredients there is a donation code of the c3RE e.V. (`media/donate.svg`, a link to
-  https://spenden.c3re.de), not while something is wrong or aborted. One second after the bell "Danke für deine
-  Spende!" fills the page for 4 s (`js/thanks.js`; a tap closes it sooner), but not after an abort, an error or an empty
+  https://spenden.c3re.de), not while something is wrong or aborted. Together with the bell "Danke für deine
+  Spende!" fills the page for 4 s (`js/thanks.js`; the signal is `Hector9000/Hardware/ping`, without it 1 s after the end of the
+  drink; a tap closes it sooner), but not after an abort, an error or an empty
   glass. Then the window stays open for another 15 s so that people can scan the code. If it is closed before the thanks, or
   after the blue screen, they come on the way back to the first question. Other link: `tools/donate_qr.py`, and the text below the code in `Main.html`.
 - If a bottle runs empty the machine stops (phase `refill`) and the window asks to change it: "Gewechselt, weiter" /

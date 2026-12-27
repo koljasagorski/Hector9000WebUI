@@ -40,6 +40,7 @@ const TopicAbort = "Hector9000/abort";
 const TopicStep = "Hector9000/event/step";
 const TopicPlan = "Hector9000/event/dose";
 const TopicPour = "Hector9000/Hardware/valve_dose/progress";
+const TopicBell = "Hector9000/Hardware/ping";   // moves the finger of the bell
 const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
@@ -1378,7 +1379,7 @@ function finishLive(state) {
     live.overSince = clock();
     if (state === "done" || state === "partial") live.percent = 100;
     live.closeTimer = setTimeout(closeLive, live.blue ? 5000 : LIVE_MS[state]);
-    if (deservesThanks() && !live.blue) live.thanksTimer = setTimeout(showThanks, THANKS.afterMs);   // the blue screen first
+    planThanks(live.bell ? THANKS.strikeMs : THANKS.silentMs);
     renderLive();
 }
 
@@ -1765,6 +1766,7 @@ function simulateDrink(drink) {
             pouring = phase === "pour" ? more : null;
             stepArrived(JSON.stringify(Object.assign({phase: phase, drink_id: drink.id, drink: drink.name, step: 0,
                 steps: drink.ingredients.length}, more)));
+            if (phase === "end" && more.status !== "aborted") bellArrived();
         });
     };
     step("arm_out");
@@ -1960,6 +1962,10 @@ function handleMessage(topic, payload) {
         pourArrived(payload);
         return;
     }
+    if (topic === TopicBell) {
+        bellArrived();
+        return;
+    }
     if (topic === TopicStats + "/return") {   // every few seconds while the window is open or the display is locked
         statsArrived(payload);
         closedStatsArrived(payload);
@@ -2029,6 +2035,7 @@ function onConnect() {
     mqtt.subscribe(TopicStep, {qos: 1});
     mqtt.subscribe(TopicPlan, {qos: 1});
     mqtt.subscribe(TopicPour);
+    mqtt.subscribe(TopicBell);
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicGlass, {qos: 1});
