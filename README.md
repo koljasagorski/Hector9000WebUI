@@ -165,7 +165,8 @@ there is none during the day and that they are welcome in the evening. Drinks wi
 like the lock of the device, and like that one it belongs to this page: the backend still accepts orders from other clients.
 
 "Alkoholmengen" / "Alcohol amounts" lists the drinks with alcohol. Tap one, change its spirits with the arrows in steps of
-5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart. (`js/recipes.js`)
+5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart, and changes the other
+ingredients so that the glass stays as full. (`js/recipes.js`)
 
 #### Settings: own cocktails
 

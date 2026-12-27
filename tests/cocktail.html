@@ -30,12 +30,12 @@ async function run() {
     check(element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top, "Profile overlaps order");
     w.planArrived(JSON.stringify({drink_id: 5, ingredients: w.testDrinks[4].ingredients}));
     step("arm_out");
-    step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 140});
+    step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 270});
     w.pourArrived('{"valve":12,"ml":70}');
-    check(visible("glass") && element("glass-total").textContent === "70 / 155 ml", "Glass volume");
+    check(visible("glass") && element("glass-total").textContent === "70 / 300 ml", "Glass volume");
     check(element("live-text").textContent.includes("Orangensaft") && element("live-ml").textContent.includes("70"), "Live status");
-    step("poured", {step: 1, name: "Orange Juice", poured_ml: 140, result: "ok"});
-    step("pour", {step: 2, code: "gren", name: "Grenadine", valve: 1, ml: 15});
+    step("poured", {step: 1, name: "Orange Juice", poured_ml: 270, result: "ok"});
+    step("pour", {step: 2, code: "gren", name: "Grenadine", valve: 1, ml: 30});
     w.pourArrived('{"valve":1,"ml":5}');
     const layers = element("liquids").children;
     check(layers.length === 2 && layers[0].getAttribute("fill") !== layers[1].getAttribute("fill"), "Colours");
