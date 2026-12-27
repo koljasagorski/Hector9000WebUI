@@ -251,11 +251,17 @@ with system actions.
 
 "Update einspielen" / "Install update" needs two taps as well. It sends `Hector9000/system/update`; the backend then runs its updater
 at once instead of waiting for the timer. The rules stay the same: only versions with a green CI, not during a drink or
-cleaning (the timer waits for 3 quiet minutes, the button does not), and back to the old version if something does not work. The window says what happens or why nothing happens. An update
+cleaning (see below for the timer), and back to the old version if something does not work. The window says what happens or why nothing happens. An update
 restarts the display; afterwards the window comes back by itself with the result (retained message
 `Hector9000/system/update/state`) and closes after a minute. While the update is
 being installed and checked it cannot be closed (at most 6 minutes): nobody can order in between. Try it with `?testing`, or `?testing=busy`, `?testing=current` ...
 Requires a backend with `hector-update-now.service`. (`js/update.js`)
+
+The timer of the backend looks for a new version every minute and installs it in a pause. It asks on `Hector9000/system/update/pause`;
+the page answers `free` or `busy` on `.../pause/return`. `free` means: nobody touched the display for 30 seconds, nobody is choosing
+or has a window open, and the last drink with its donation code and the thanks ended at least 10 seconds ago. With that answer the
+page locks itself and shows the update window until the result is there. If the updater does not begin within 30 seconds or gives
+up, the page opens again by itself.
 
 #### Secret button: leave fullscreen
 
