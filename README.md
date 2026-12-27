@@ -60,9 +60,12 @@ How an ingredient tastes is in `WIZARD_TASTE`: add new ingredients there.
 
 #### Language
 
-The UI is German; the `DE`/`EN` button in the header switches to English and back (stored in the browser). All texts
-are in the `TEXT` table in `js/hector9000.js`: add new ones in both languages and read them with `t("key")`, or put
-`data-text="key"` on the element. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Klingon and
+Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
+scripts), Spanish and Italian in `js/languages.js`: add new ones in all four and read them with `t("key")`, or put
+`data-text="key"` on the element. The first four are stored in the browser. Klingon and Leetspeak are for fun: they end after
+60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
+last of the first four. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
 #### Live status and abort button
 

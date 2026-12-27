@@ -89,8 +89,14 @@ var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Te
 //--------- Testing end ---------------
 
 //--------- Language ---------------
-// German is the default, the button in the header switches to English. Elements with data-text /
-// data-title get their text from here; everything else asks t().
+// German is the default, the button in the header opens the menu. Elements with data-text /
+// data-title get their text from here; everything else asks t(). More languages: js/languages.js.
+
+// fun: not remembered, and gone when the guest is gone
+const LANGUAGES = [
+    {id: "de", locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
+    {id: "tlh", fun: true}, {id: "leet", fun: true}
+];
 
 const TEXT = {
     de: {
@@ -164,10 +170,15 @@ const TEXT = {
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
 const INGREDIENTS = [
-    {de: "Orangensaft", en: "Orange Juice"}, {de: "Ananassaft", en: "Pineapple Juice"},
-    {de: "Mangosaft", en: "Mango Juice"}, {de: "Limettensaft", en: "Lime Juice"},
-    {de: "Zitronensaft", en: "Lemon Juice"},
-    {de: "Limette", en: "Lime"}, {de: "Himbeere", en: "Raspberry"}, {de: "Kokos", en: "Cocos"}
+    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia"},
+    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas"},
+    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango"},
+    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime"},
+    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone"},
+    {de: "Limette", en: "Lime", es: "Lima", it: "Lime"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone"},
+    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum"},
+    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica"},
+    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina"}
 ];
 // Rough shop prices in cents per litre (Germany, December 2026, without deposit): cheap ordinary
 // goods, rounded down (ginger beer and mango are guesses). Only a hint for a donation. names: code and names in the backend, lower case.
@@ -195,7 +206,8 @@ const PRICES = [
     {cents: 0, names: ["wasser", "water"]}
 ];
 const LANG_KEY = "hector9000.lang";
-var lang = readSetting(LANG_KEY) === "en" ? "en" : "de";
+var baseLang = (LANGUAGES.find(function (l) { return !l.fun && l.id === readSetting(LANG_KEY); }) || LANGUAGES[0]).id;   // the last real one
+var lang = baseLang;
 
 function readSetting(key) {
     try {
@@ -214,32 +226,30 @@ function saveSetting(key, value) {
 }
 
 function t(key) {
-    return TEXT[lang][key];
+    if (TEXT[lang][key] !== undefined) return TEXT[lang][key];
+    let text = TEXT[baseLang][key];
+    return lang === "leet" ? leet(key, text) : text;
 }
 
 function ingredientName(name) {
     let known = INGREDIENTS.find(function (i) { return i.de === name || i.en === name; });
-    return known ? known[lang] : name;
+    return known ? known[baseLang] : name;
 }
 
 function applyLanguage(id) {
     lang = id;
-    saveSetting(LANG_KEY, lang);
-    document.documentElement.lang = lang;
+    if (!LANGUAGES.find(function (l) { return l.id === id; }).fun) {
+        baseLang = id;
+        saveSetting(LANG_KEY, id);
+    }
+    document.documentElement.lang = lang === "leet" ? baseLang : lang;
     document.querySelectorAll("[data-text]").forEach(function (e) { e.innerText = t(e.dataset.text); });
     document.querySelectorAll("[data-title]").forEach(function (e) { e.title = t(e.dataset.title); });
-    document.getElementById("lang-but").innerText = lang.toUpperCase();
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
     renderWizard();
     renderLive();
-}
-
-function nextLanguage() {
-    applyLanguage(lang === "de" ? "en" : "de");
-    uiEvent("lang", lang);
-    showToast(t("langName"));
 }
 
 //--------- Congress themes ---------------
@@ -512,7 +522,7 @@ function startDoom() {
     doomFrame.id = "doom-frame";
     doomFrame.setAttribute("title", "Doom");
     doomFrame.setAttribute("allow", "autoplay");
-    doomFrame.src = DOOM_URL + "?lang=" + lang;
+    doomFrame.src = DOOM_URL + "?lang=" + (baseLang === "de" ? "de" : "en");
     doomOverlay.appendChild(doomFrame);
     document.body.appendChild(doomOverlay);
     window.addEventListener("message", onDoomMessage);
@@ -1618,7 +1628,7 @@ function costText() {
     if (!priced.length) return "";
     let step = live.state === "done" || live.state === "partial" ? 50 : 10;
     let euro = (Math.ceil(sum / 1000 / step) * step / 100).toFixed(2);
-    return t("cost") + " " + (lang === "de" ? euro.replace(".", ",") + " €" : "€" + euro);
+    return t("cost") + " " + (baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €");
 }
 
 const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};

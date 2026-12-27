@@ -30,7 +30,7 @@ function factsArrived(payload) {
 
 // only what is worth telling: no "1 drinks today", nothing without the statistics service
 function factTexts() {
-    let number = function (n) { return n.toLocaleString(lang === "de" ? "de-DE" : "en-GB", {maximumFractionDigits: 1}); };
+    let number = function (n) { return n.toLocaleString(LANGUAGES.find(function (l) { return l.id === baseLang; }).locale, {maximumFractionDigits: 1}); };
     let texts = [];
     let add = function (key, value) { texts.push(t(key).replace("{n}", function () { return value; })); };
     if (facts.today > 1) add("factToday", number(facts.today));

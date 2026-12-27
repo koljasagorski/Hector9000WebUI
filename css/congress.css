@@ -254,9 +254,51 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 #lang-but {
-    font-family: var(--font-head);
     font-size: 6vh;
+}
+
+/* covers the page, so that a tap next to the list only closes it */
+#lang-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+}
+
+#lang-list {
+    position: absolute;
+    top: 14vh;
+    right: 2vw;
+    min-width: 55vh;
+    box-sizing: border-box;
+    border: var(--border) solid var(--accent);
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-head);
+    font-size: 7vh;
     line-height: 1;
+    letter-spacing: 0.025em;
+}
+
+#lang-list > div {
+    height: 13vh;
+    padding: 0 3vh;
+    display: flex;
+    align-items: center;
+}
+
+#lang-list > .loud {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+#lang-list > div:active {
+    background-color: var(--muted);
+    color: var(--on-muted);
+}
+
+/* upper and lower case are different letters in Klingon */
+:lang(tlh) *:not(#h9) {
+    text-transform: none !important;
 }
 
 /* blinking switched off: struck through */

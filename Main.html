@@ -16,6 +16,7 @@
     <script src="js/guest.js"></script>
     <script src="js/wizard.js"></script>
     <script src="js/saver.js"></script>
+    <script src="js/languages.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
 </head>
@@ -63,8 +64,10 @@
             <i class="fas fa-cocktail"></i>
         </div>
         <div id="header-buttons">
-            <!-- German / English: shows the current language -->
-            <div class="icon-but" id="lang-but" onclick="nextLanguage()" data-title="langTitle">DE</div>
+            <!-- Opens the language menu (js/languages.js) -->
+            <div class="icon-but" id="lang-but" onclick="toggleLanguageMenu(true)" data-title="langTitle">
+                <i class="fas fa-language"></i>
+            </div>
             <!-- LED strip with or without blinking -->
             <div class="icon-but" id="calm-but" onclick="toggleCalm()" data-title="calmTitle">
                 <i class="fas fa-bolt"></i>
@@ -78,6 +81,10 @@
                 <i class="fas fa-cog"></i>
             </div>
         </div>
+    </div>
+    <!-- A tap next to the list closes it -->
+    <div id="lang-menu" class="inv" onclick="if (event.target === this) toggleLanguageMenu(false)">
+        <div id="lang-list"></div>
     </div>
     <!-- Move the main-panel -->
     <div class="side" id="right-side">
