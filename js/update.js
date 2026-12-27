@@ -1,0 +1,145 @@
+// "Install update" in the settings: the machine looks on GitHub at once instead of waiting for its
+// timer. Two taps, because the display goes away for a few minutes and the arm moves once. The updater
+// of the backend (deploy/hector-update --now) tells on Hector9000/system/update/state how it goes. The
+// message is retained: this page is restarted by the update and learns afterwards how it went.
+
+Object.assign(TEXT.de, {
+    update: "Update einspielen", updateConfirm: "Nochmal tippen: Update", updateTitle: "Update",
+    upd_ask: "Frage die Maschine …", upd_checking: "Suche nach einem Update …", upd_loading: "Update gefunden, wird geladen …",
+    upd_installing: "Update wird eingespielt. Das dauert ein paar Minuten, das Display startet dabei neu und der Arm bewegt sich. Bitte noch nichts bestellen!",
+    upd_updated: "Update ist eingespielt!", upd_current: "Alles schon auf dem neuesten Stand.",
+    upd_busy: "Update liegt bereit, aber Hector war gerade noch in Betrieb. Bitte 3 Minuten nichts mixen, dann nochmal tippen.",
+    upd_ci: "Die neue Version ist noch nicht fertig geprüft. Bitte in ein paar Minuten nochmal tippen.",
+    upd_offline: "GitHub ist nicht erreichbar. Hat Hector Internet?",
+    upd_rejected: "Die neue Version lief auf diesem Gerät nicht und wird übersprungen. Es braucht eine neuere.",
+    upd_readonly: "Der Schreibschutz ist an, so geht kein Update.", upd_space: "Zu wenig Speicherplatz für das Update.",
+    upd_running: "Es läuft gerade schon ein Update.", upd_failed: "Das Update hat nicht geklappt. Die bisherige Version bleibt.",
+    upd_refused: "Die Maschine kann das Update nicht starten.", upd_silent: "Keine Antwort von der Maschine."
+});
+Object.assign(TEXT.en, {
+    update: "Install update", updateConfirm: "Tap again to update", updateTitle: "Update",
+    upd_ask: "Asking the machine …", upd_checking: "Looking for an update …", upd_loading: "Update found, loading …",
+    upd_installing: "Installing the update. This takes a few minutes, the display restarts and the arm moves. Please do not order yet!",
+    upd_updated: "The update is installed!", upd_current: "Everything is up to date.",
+    upd_busy: "There is an update, but Hector was busy a moment ago. Please mix nothing for 3 minutes, then tap again.",
+    upd_ci: "The new version is still being checked. Please tap again in a few minutes.",
+    upd_offline: "GitHub cannot be reached. Is Hector online?",
+    upd_rejected: "The new version did not work on this device and is skipped. It takes a newer one.",
+    upd_readonly: "Write protection is on, so there can be no update.", upd_space: "Not enough space for the update.",
+    upd_running: "An update is already running.", upd_failed: "The update did not work. The old version stays.",
+    upd_refused: "The machine cannot start the update.", upd_silent: "No answer from the machine."
+});
+
+const TopicUpdate = "Hector9000/system/update";
+const UPDATE_SEEN_KEY = "hector9000.updateseen";
+const UPDATE_PENDING = ["checking", "loading", "installing"];
+const UPDATE = {            // an object, so that tests can shorten the times
+    answerMs: 10000,        // no answer to the tap for so long: say so
+    pendingS: 20 * 60,      // "installing" older than this: that update was cut off
+    newsS: 10 * 60,         // after a restart of the page a result is still news for so long
+    closeMs: 60000          // then the window closes itself, guests want to order
+};
+var updateState = null;     // last {state, at} of the machine
+var updateShown = null;     // what the window says
+var updateTimer = null, updateArmTimer = null;
+var updateArmed = false;
+
+function updateVisible() {
+    return document.getElementById("mod-update").className !== "inv";
+}
+
+function resetUpdate() {
+    updateArmed = false;
+    clearTimeout(updateArmTimer);
+    document.getElementById("update-but").className = "CM_button";
+    document.getElementById("update-label").innerText = t("update");
+}
+
+function updateTap() {
+    if (!updateArmed) {
+        updateArmed = true;
+        document.getElementById("update-but").className = "CM_button armed";
+        document.getElementById("update-label").innerText = t("updateConfirm");
+        updateArmTimer = setTimeout(resetUpdate, 4000);
+        return;
+    }
+    resetUpdate();
+    if (testing) {
+        simulateUpdate();
+    } else if (!publish(TopicUpdate, "true")) {
+        showToast(t("offline"), 3000);
+        return;
+    }
+    document.getElementById("mod-config").className = "inv";
+    // one that is running already says nothing new for a while
+    showUpdate(updatePending() ? updateState.state : "ask");
+}
+
+// The clock of the Pi can jump when it gets online, so a little "from the future" is fine.
+function updateAge() {
+    let age = secondsSince(updateState.at * 1000);
+    return age < -UPDATE.newsS ? Infinity : age;
+}
+
+function updatePending() {
+    return !!updateState && UPDATE_PENDING.includes(updateState.state) && updateAge() < UPDATE.pendingS;
+}
+
+function showUpdate(state) {
+    updateShown = state;
+    document.getElementById("mod-update").className = "";
+    renderUpdate();
+    clearTimeout(updateTimer);
+    if (state === "ask") {
+        updateTimer = setTimeout(function () { if (updateVisible()) showUpdate("silent"); }, UPDATE.answerMs);
+    } else if (UPDATE_PENDING.includes(state)) {
+        updateTimer = setTimeout(function () { if (updateVisible()) showUpdate("silent"); }, Math.max(0, UPDATE.pendingS - updateAge()) * 1000);
+    } else {
+        if (updateState) saveSetting(UPDATE_SEEN_KEY, String(updateState.at));
+        updateTimer = setTimeout(function () { if (updateVisible()) closeConfigModal(); }, UPDATE.closeMs);
+    }
+}
+
+function renderUpdate() {
+    if (updateShown) document.getElementById("update-text").innerText = t("upd_" + updateShown);
+}
+
+// The window belongs to nobody after a restart: opened by itself it must not lead into the settings,
+// which may have a password. So its button always closes everything.
+function updateArrived(payload) {
+    let answer = parseObject(payload);
+    if (!answer || typeof answer.at !== "number" || !("upd_" + answer.state in TEXT.de)) return;
+    updateState = answer;
+    if (updateVisible()) {
+        showUpdate(answer.state);
+        return;
+    }
+    let pending = UPDATE_PENDING.includes(answer.state);
+    if (pending ? answer.state !== "installing" || !updatePending()
+        : updateAge() > UPDATE.newsS || readSetting(UPDATE_SEEN_KEY) === String(answer.at)) return;
+    if (MM_status === MM_State.CLOSED && !live && !doomOverlay) {
+        stopSaver();
+        openModal();
+        setTimeout(function () {
+            if (!live && MM_status !== MM_State.CLOSED) showUpdate(updateState.state);
+        }, 700);
+    } else if (!pending) {
+        saveSetting(UPDATE_SEEN_KEY, String(answer.at));
+        showToast(t("upd_" + answer.state), 5000);
+    }
+}
+
+function updateAnswered(payload) {   // the controller: started or not
+    if (payload !== "ok" && updateVisible() && updateShown === "ask") showUpdate("refused");
+}
+
+// ?testing: finds an update and installs it, ?testing=current / busy / ...: ends like that
+function simulateUpdate() {
+    if (testCase === "silent") return;
+    let end = "upd_" + testCase in TEXT.de ? ["checking", testCase] : ["checking", "loading", "installing", "updated"];
+    end.forEach(function (state, i) {
+        setTimeout(function () {
+            updateArrived(JSON.stringify({state: state, at: Math.floor(Date.now() / 1000)}));
+        }, 500 + 2500 * i);
+    });
+}
