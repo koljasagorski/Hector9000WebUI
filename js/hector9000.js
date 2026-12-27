@@ -396,6 +396,7 @@ function applyOutOfService(on) {
     outOfService = on;
     document.body.classList.toggle("closed", on);
     document.getElementById("service-but").classList.toggle("armed", on);
+    renderClosedHint(document.getElementById("closed-hint"));
     document.getElementById("service-label").innerText = t(on ? "unlockDevice" : "lockDevice");
 }
 

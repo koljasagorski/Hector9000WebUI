@@ -2150,7 +2150,7 @@ body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6vh;
+    gap: 3vh;
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-head);
@@ -2168,14 +2168,48 @@ body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
 }
 
 #closed-title {
-    font-size: 9vh;
+    font-size: 6vh;
 }
 
 #closed-text {
-    padding: 4vh 4vw;
+    font-size: 8vh;
+}
+
+/* whom to ask for a cocktail: here and on the screen saver */
+.closed-hint {
+    box-sizing: border-box;
     background-color: var(--accent);
     color: var(--on-accent);
-    font-size: 13vh;
+    font-family: var(--font-head);
+    letter-spacing: 0.025em;
+    text-align: center;
+    line-height: 1.1;
+    pointer-events: none;
+}
+
+#closed-hint {
+    align-self: stretch;
+    margin-top: 1vh;
+    padding: 2.5vh 2vw;
+}
+
+#closed-hint .hint-ask {
+    font-size: 9vh;
+}
+
+#closed-hint .hint-where {
+    margin-top: 1vh;
+    font-size: 6vh;
+}
+
+#closed-hint .hint-club {
+    margin-top: 1vh;
+    font-size: 6vh;
+}
+
+#closed-hint .hint-second {
+    margin-top: 1.5vh;
+    font-size: 3.8vh;
 }
 
 /* a touch here is a touch on the page */
@@ -2271,6 +2305,35 @@ body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
     overflow-wrap: anywhere;
     font-size: 5.2vh;
     line-height: 1.05;
+}
+
+/* on the locked display: whom to ask, above clips and talks */
+#saver-hint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 25vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 2vw;
+}
+
+#saver-hint .hint-ask {
+    font-size: 7vh;
+}
+
+#saver-hint .hint-where, #saver-hint .hint-club {
+    font-size: 5vh;
+}
+
+#saver-hint .hint-second {
+    font-size: 3.4vh;
+}
+
+#saver.locked #saver-talks {
+    top: 25vh;
 }
 
 /* quiet line over the clips: a fact and the donation code */
