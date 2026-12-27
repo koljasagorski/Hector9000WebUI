@@ -1,6 +1,6 @@
 name: CI
 
-# Checks that need no Raspberry Pi and no browser: syntax of the page scripts and the kiosk
+# Checks that need no Raspberry Pi: syntax of the page scripts and the kiosk
 # scripts, and that the Doom easter egg is complete (a fresh clone must contain 15 files under doom/).
 
 on:
@@ -42,6 +42,7 @@ jobs:
           grep -q 'js/saver.js' Main.html
           grep -q 'js/talks.js' Main.html
           grep -q 'js/wizard.js' Main.html
+          grep -q 'js/cocktail.js' Main.html
           grep -q 'js/languages.js' Main.html
           grep -q 'js/recipes.js' Main.html
           grep -q 'js/away.js' Main.html
@@ -53,3 +54,12 @@ jobs:
           grep -q 'js/joke.js' Main.html
           test -s media/afd.jpg
           test "$(git ls-files media/saver | wc -l)" -eq 8
+      - name: Cocktail UI in Chrome (simulator)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/Main.html -o /dev/null
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/hector-test" \
+            --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8765/tests/cocktail.html > "$RUNNER_TEMP/result.html"
+          head -10 "$RUNNER_TEMP/result.html"
+          grep -q '<pre id="result">PASS</pre>' "$RUNNER_TEMP/result.html"
