@@ -2,6 +2,8 @@
 // timer. Two taps, because the display goes away for a few minutes and the arm moves once. The updater
 // of the backend (deploy/hector-update --now) tells on Hector9000/system/update/state how it goes. The
 // message is retained: this page is restarted by the update and learns afterwards how it went.
+// The timer of the updater looks every minute and installs in a pause between two guests: it asks here
+// whether there is one. The answer "free" locks the display at once, so nobody can order in between.
 
 Object.assign(TEXT.de, {
     update: "Update einspielen", updateConfirm: "Nochmal tippen: Update", updateTitle: "Update",
@@ -31,6 +33,7 @@ Object.assign(TEXT.en, {
 });
 
 const TopicUpdate = "Hector9000/system/update";
+const TopicPause = TopicUpdate + "/pause";     // question of the timer, answer on .../return: "free" or "busy"
 const UPDATE_SEEN_KEY = "hector9000.updateseen";
 const UPDATE_PENDING = ["checking", "loading", "installing"];
 const UPDATE = {            // an object, so that tests can shorten the times
@@ -38,10 +41,16 @@ const UPDATE = {            // an object, so that tests can shorten the times
     pendingS: 20 * 60,      // "installing" older than this: that update was cut off
     lockS: 6 * 60,          // nobody can order while "installing" is younger than this
     newsS: 10 * 60,         // after a restart of the page a result is still news for so long
-    closeMs: 60000          // then the window closes itself, guests want to order
+    closeMs: 60000,         // then the window closes itself, guests want to order
+    autoCloseMs: 10000,     // the same after an update nobody asked for
+    touchS: 30,             // a pause: nobody touched the display for so long,
+    workS: 10,              // and the last drink with its donation code and thanks is over for so long
+    offerMs: 30000          // said "free", but the updater does not begin: open again
 };
 var updateState = null;     // last {state, at} of the machine
 var updateShown = null;     // what the window says
+var updateOpening = false;  // on its way by itself
+var updateOffer = null;     // timer: locked, but the updater has not said "installing" yet
 var updateTimer = null, updateArmTimer = null, updateLockTimer = null;
 var updateArmed = false;
 
@@ -101,6 +110,7 @@ function lockUpdate() {
 
 function showUpdate(state) {
     updateShown = state;
+    updateOpening = false;
     document.getElementById("mod-update").className = "";
     renderUpdate();
     lockUpdate();
@@ -111,12 +121,47 @@ function showUpdate(state) {
         updateTimer = setTimeout(function () { if (updateVisible()) showUpdate("silent"); }, Math.max(0, UPDATE.pendingS - updateAge()) * 1000);
     } else {
         if (updateState) saveSetting(UPDATE_SEEN_KEY, String(updateState.at));
-        updateTimer = setTimeout(function () { if (updateVisible()) closeConfigModal(); }, UPDATE.closeMs);
+        updateTimer = setTimeout(function () { if (updateVisible()) closeConfigModal(); },
+            updateState && updateState.auto ? UPDATE.autoCloseMs : UPDATE.closeMs);
     }
 }
 
 function renderUpdate() {
     if (updateShown) document.getElementById("update-text").innerText = t("upd_" + updateShown);
+}
+
+function openUpdate() {
+    updateOpening = true;
+    stopSaver();
+    openModal();
+    setTimeout(function () {
+        if (updateState && !live && MM_status !== MM_State.CLOSED) showUpdate(updateState.state);
+    }, 700);
+}
+
+// closes the window also while it still opens
+function endUpdate() {
+    updateState = null;
+    if (MM_status === MM_State.OPENING) {
+        setTimeout(function () { if (!updateState) endUpdate(); }, 200);
+    } else if (MM_status === MM_State.RUNNING && (updateVisible() || updateOpening)) {
+        updateOpening = false;
+        closeConfigModal();
+    }
+}
+
+// Somebody who is choosing has answered the first question; guestTick() asks it again when they are gone.
+function updatePause() {
+    return MM_status === MM_State.CLOSED && !live && !machineBusy && !pump && !doomOverlay && !jokeOverlay && !thanksOverlay
+        && guestQuestion === GUEST_FIRST && secondsSince(lastTouch) >= UPDATE.touchS && secondsSince(awayBusy) >= UPDATE.workS;
+}
+
+function pauseAsked() {
+    let free = updatePause();
+    if (!publish(TopicPause + "/return", free ? "free" : "busy") || !free) return;
+    updateState = {state: "installing", at: Math.floor(Date.now() / 1000), auto: true};
+    openUpdate();
+    updateOffer = setTimeout(endUpdate, UPDATE.offerMs);
 }
 
 // The window belongs to nobody after a restart: opened by itself it must not lead into the settings,
@@ -125,6 +170,12 @@ function updateArrived(payload) {
     let answer = parseObject(payload);
     if (!answer || typeof answer.at !== "number" || !("upd_" + answer.state in TEXT.de)) return;
     updateState = answer;
+    clearTimeout(updateOffer);
+    // the timer has locked the display and then had to give up: no news for guests
+    if (answer.auto === true && !["installing", "updated", "failed"].includes(answer.state)) {
+        endUpdate();
+        return;
+    }
     if (updateVisible()) {
         showUpdate(answer.state);
         return;
@@ -133,11 +184,7 @@ function updateArrived(payload) {
     if (pending ? answer.state !== "installing" || !updatePending()
         : updateAge() > UPDATE.newsS || readSetting(UPDATE_SEEN_KEY) === String(answer.at)) return;
     if (MM_status === MM_State.CLOSED && !live && !doomOverlay) {
-        stopSaver();
-        openModal();
-        setTimeout(function () {
-            if (!live && MM_status !== MM_State.CLOSED) showUpdate(updateState.state);
-        }, 700);
+        openUpdate();
     } else if (!pending) {
         saveSetting(UPDATE_SEEN_KEY, String(answer.at));
         showToast(t("upd_" + answer.state), 5000);

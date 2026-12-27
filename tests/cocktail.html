@@ -186,6 +186,45 @@ async function run() {
     check(thanks(), "Thanks when somebody closes the window");
     await sleep(400);
     check(!thanks() && w.guestQuestion === "language", "First question after the thanks");
+    // the timer of the updater asks for a pause between two guests
+    const said = [], publish = w.publish, times = w.eval("UPDATE");
+    w.publish = (topic, payload) => { if (topic.endsWith("/pause/return")) said.push(payload); return true; };
+    const ask = () => { w.handleMessage("Hector9000/system/update/pause", "true"); return said.pop(); };
+    const told = state => w.updateArrived(JSON.stringify({state, at: Math.floor(Date.now() / 1000), auto: true}));
+    const long = Date.now() - 31000;
+    await sleep(1100);
+    w.lastTouch = long;
+    check(ask() === "busy", "The drink was finished a moment ago");
+    w.awayBusy = long;
+    w.lastTouch = Date.now() - 20000;
+    check(ask() === "busy", "Somebody has just touched the display");
+    w.lastTouch = long;
+    w.guestShow("age");
+    check(ask() === "busy", "Somebody is choosing");
+    w.guestShow(w.eval("GUEST_FIRST"));
+    check(ask() === "free" && w.MM_status !== 0, "Pause, locked at once");
+    w.guestSince = 0;
+    await sleep(1300);
+    check(visible("mod-update") && !visible("update-close"), "Locked for the update");
+    w.closeEitherModal();
+    check(w.MM_status === 2 && ask() === "busy", "A tap must not unlock it");
+    told("installing");
+    check(!visible("update-close"), "Still locked");
+    told("busy");
+    await sleep(1100);
+    check(w.MM_status === 0 && !visible("mod-update"), "The updater gave up: open again");
+    times.offerMs = 300;                    // no word from the updater, even before the window is open
+    check(ask() === "free", "Next pause");
+    await sleep(2700);
+    check(w.MM_status === 0 && !visible("mod-update"), "Must not stay locked without an update");
+    times.autoCloseMs = 300;
+    told("installing");
+    await sleep(1200);
+    told("updated");
+    check(visible("update-close"), "Result can be closed");
+    await sleep(1500);
+    check(w.MM_status === 0, "Result closes itself");
+    w.publish = publish;
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });
