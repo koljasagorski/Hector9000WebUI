@@ -122,6 +122,10 @@ order on the touch screen. Only the same button in the settings unlocks it. It i
 survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
 to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
 
+Whoever taps twice within 5 s on the locked display sets off an alarm (`js/alarm.js`): the whole LED strip flashes red once
+(`Hector9000/LEDStrip/alarm`, payload `once`) and the bell rings, also with the strip or its blinking switched off. At most
+once in 3 s, not while the machine works. The settings button, everything in the settings and the secret corner do not count.
+
 #### Settings: alcohol
 
 "Alkohol sperren" / "Lock alcohol": guests go through everything as usual, but "Order" for a drink with alcohol only says that
