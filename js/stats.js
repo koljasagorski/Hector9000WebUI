@@ -22,7 +22,7 @@ const STATS = {             // an object, so that tests can shorten the times
 const testStats = JSON.stringify({
     today: 84, today_ml: 15960, yesterday: 131, last_hour: 12, since_last_s: 260, total: 512, total_ml: 97300, alcoholic: 338,
     best_day: {date: "2026-12-26", count: 131},
-    drinks: [["Kiew Mule", 118], ["Tschunk", 97], ["Gin & Tonic", 74], ["Tequila Sunrise", 51], ["Virgin Sunrise", 38]].map(function (d) { return {name: d[0], count: d[1]}; }),
+    drinks: [["Kyjiw Mule", 118], ["Tschunk", 97], ["Gin & Tonic", 74], ["Tequila Sunrise", 51], ["Virgin Sunrise", 38]].map(function (d) { return {name: d[0], count: d[1]}; }),
     ingredients: [["Ginger Ale", 24300], ["Orange Juice", 21800], ["Mate", 14900], ["Tonic Water", 9100], ["Vodka", 8200]].map(function (i) { return {name: i[0], ml: i[1]}; })
 });
 var statsTimer = null;

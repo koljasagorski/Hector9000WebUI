@@ -65,7 +65,7 @@ const testCase = new URLSearchParams(window.location.search).get("testing");
 
 // name, colour, ingredients: the menu of the machine
 var testDrinks = [
-    ["Extra Schuss Mate", "#FFC000", {mate: 50}], ["Kiew Mule", "#80FF20", {vodka: 60, lemon: 10, gga: 180}],
+    ["Extra Schuss Mate", "#FFC000", {mate: 50}], ["Kyjiw Mule", "#80FF20", {vodka: 60, lemon: 10, gga: 180}],
     ["Gin & Tonic", "#60A0FF", {gin: 40, tonic: 210}], ["Screwdriver", "#FF7000", {vodka: 40, oj: 210}],
     ["Virgin Sunrise", "#FF5010", {oj: 225, gren: 25}], ["Tequila Sunrise", "#FF2000", {tequila: 50, oj: 185, gren: 15}],
     ["Tschunk", "#FF9000", {rum: 20, mate: 230}], ["Caipirinha", "#20FF20", {rum: 40, gga: 210}],
@@ -668,9 +668,12 @@ function ingredientList(ingredients) {
     return Array.isArray(ingredients) ? ingredients.map(function (i) { return ingredientName(i.name); }).join(", ") : "";
 }
 
+// this drink has the flag of Ukraine on its button (css/congress.css)
+const FLAG_DRINK = "Kyjiw Mule";
+
 function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
-    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + '" d_id="' + escapeHtml(drink.id) +
+    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
         (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '"' : "") + ">" + escapeHtml(drink.name) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
@@ -764,7 +767,7 @@ function startup() {
         generateButtons(JSON.stringify({drinks: testDrinks}));
         if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"7": ["Rum"], "8": ["Rum"]}}');
         glassArrived('{"check": true}');
-        factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kiew Mule"}');
+        factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kyjiw Mule"}');
     } else {
         setUpMQTT();
     }

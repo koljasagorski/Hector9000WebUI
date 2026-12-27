@@ -449,6 +449,44 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 2.6vh;
 }
 
+/* the flag of Ukraine: the name on the blue half, the ingredients on the yellow one, in every theme */
+.button.flag-ua:not(:active) {
+    background-image: linear-gradient(#0057B7 50%, #FFD700 50%);
+    color: #FFFFFF !important;
+}
+
+.button.listed.flag-ua {
+    padding-top: 0;
+}
+
+.button.flag-ua > .name {
+    height: 50%;
+    margin: 0;
+    padding-top: 2.6vh;             /* below the label "ALC" */
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.button.flag-ua > .ingredients {
+    height: 50%;
+    box-sizing: border-box;
+    padding: 0 0.5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.button.flag-ua:not(:active) > .ingredients {
+    color: #031202;
+}
+
+.button.flag-ua::after {
+    background-color: #FFFFFF;
+    color: #0057B7;
+}
+
 /* ---------- side arrows ---------- */
 .side {
     width: 12%;
