@@ -97,16 +97,21 @@
     <div id="lang-menu" class="inv" onclick="if (event.target === this) toggleLanguageMenu(false)">
         <div id="lang-list"></div>
     </div>
-    <!-- Move the main-panel -->
-    <div class="side" id="right-side">
-        <div class="side-but" id="right-but" onclick="right()">
+    <!-- Move the main-panel: the whole strip can be touched, not only the arrow -->
+    <div class="side" id="right-side" onclick="right()">
+        <div class="side-but" id="right-but">
             <i class="fas fa-caret-right fas-s"></i>
         </div>
     </div>
-    <div class="side" id="left-side">
-        <div class="side-but" id="left-but" onclick="left()">
+    <div class="side" id="left-side" onclick="left()">
+        <div class="side-but" id="left-but">
             <i class="fas fa-caret-left fas-s"></i>
         </div>
+    </div>
+    <!-- Which page of the drinks is shown (showPage()) -->
+    <div id="pages">
+        <div id="page-dots"></div>
+        <div id="page-number"></div>
     </div>
     <!-- Before every drink: which language, with or without alcohol, 18 or not (js/guest.js) -->
     <div id="guest">

@@ -723,9 +723,7 @@ started = true;
         cont.insertAdjacentHTML("beforeend", html);   // keeps an open window alive
         displays.push("id" + (count + 1));
     }
-    for (i = 0; i < displays.length; i++) {
-        document.getElementById(displays[i]).style.right = "" + (-i * 100 + 10) + "%";
-    }
+    showPage(0);
     document.addEventListener('keydown', keydown);
     document.getElementById("loading").className = "inv";
     showMissing();
@@ -1841,50 +1839,36 @@ function keydown(e) {
     }
 }
 
-function turnedPage() {
-    if (displays.length > 1) uiEvent("page");
+// Moves the drink pages and tells at the bottom which one is shown. With a single page there is nothing to
+// turn: no arrows, no page number.
+function showPage(number) {
+    displaystate = number;
+    displays.forEach(function (id, i) {
+        document.getElementById(id).style.right = ((number - i) * 100 + 12) + "%";   // 12: .buttons in congress.css
+    });
+    document.body.classList.toggle("one-page", displays.length < 2);
+    document.getElementById("page-dots").innerHTML = displays.map(function (id, i) {
+        return i === number ? '<i class="now"></i>' : "<i></i>";
+    }).join("");
+    document.getElementById("page-number").innerText = (number + 1) + " / " + displays.length;
+}
+
+// after the last page comes the first one again
+function turnPage(step) {
+    if (MM_status === MM_State.RUNNING) {
+        closeEitherModal();
+    } else if (MM_status === MM_State.CLOSED && !guestBlocks() && !wizard && displays.length > 1) {
+        uiEvent("page");
+        showPage((displaystate + step + displays.length) % displays.length);
+    }
 }
 
 function right() {
-    if (MM_status === MM_State.RUNNING) {
-        closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED || guestBlocks() || wizard) {
-    } else if (displaystate < displays.length - 1) {
-        turnedPage();
-        displaystate++;
-        for (i = 0; i < displays.length; i++) {
-            rg = "" + ((-i + displaystate) * 100 + 10) + "%";
-            document.getElementById(displays[i]).style.right = rg;
-        }
-    } else if (displaystate === displays.length - 1) {
-        turnedPage();
-        displaystate = 0;
-        for (i = 0; i < displays.length; i++) {
-            rg = "" + ((-i + displaystate) * 100 + 10) + "%";
-            document.getElementById(displays[i]).style.right = rg;
-        }
-    }
+    turnPage(1);
 }
 
 function left() {
-    if (MM_status === MM_State.RUNNING) {
-        closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED || guestBlocks() || wizard) {
-    } else if (displaystate > 0) {
-        turnedPage();
-        displaystate--;
-        for (i = 0; i < displays.length; i++) {
-            rg = "" + ((-i + displaystate) * 100 + 10) + "%";
-            document.getElementById(displays[i]).style.right = rg;
-        }
-    } else if (displaystate === 0) {
-        turnedPage();
-        displaystate = displays.length - 1;
-        for (i = 0; i < displays.length; i++) {
-            rg = "" + ((-i + displaystate) * 100 + 10) + "%";
-            document.getElementById(displays[i]).style.right = rg;
-        }
-    }
+    turnPage(-1);
 }
 
 //MQTT
