@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cocktail UI test</title>
+<pre id="result">RUNNING</pre>
+<iframe width="800" height="480" src="../Main.html?testing"></iframe>
+<script>
+const frame = document.querySelector("iframe");
+const output = document.getElementById("result");
+function check(condition, message) {
+    if (!condition) throw Error(message);
+}
+async function run() {
+    const w = frame.contentWindow, doc = w.document;
+    const element = id => doc.getElementById(id);
+    const visible = id => element(id).getClientRects().length > 0;
+    const step = (phase, data) => w.stepArrived(JSON.stringify({phase, drink_id: 5, drink: "Virgin Sunrise", steps: 2, ...data}));
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    check(w.testDrinks.length >= 15, "Test menu missing");
+    for (const drink of w.testDrinks) {
+        const profile = w.tasteProfile(drink.ingredients);
+        check(Object.keys(profile).length === 5 && (profile.strength > 0) === drink.alcohol, drink.name);
+    }
+    w.guestSince = 0;
+    element("guest-quiet").click();
+    w.guestSince = 0;
+    doc.querySelector('.button[d_id="5"]').click();
+    await sleep(1200);
+    await doc.fonts.ready;
+    check(visible("taste") && doc.querySelectorAll("#taste meter").length === 5, "Recipe meters");
+    check(element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top, "Profile overlaps order");
+    w.planArrived(JSON.stringify({drink_id: 5, ingredients: w.testDrinks[4].ingredients}));
+    step("arm_out");
+    step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 140});
+    w.pourArrived('{"valve":12,"ml":70}');
+    check(visible("glass") && element("glass-total").textContent === "70 / 155 ml", "Glass volume");
+    check(element("live-text").textContent.includes("Orangensaft") && element("live-ml").textContent.includes("70"), "Live status");
+    step("poured", {step: 1, name: "Orange Juice", poured_ml: 140, result: "ok"});
+    step("pour", {step: 2, code: "gren", name: "Grenadine", valve: 1, ml: 15});
+    w.pourArrived('{"valve":1,"ml":5}');
+    const layers = element("liquids").children;
+    check(layers.length === 2 && layers[0].getAttribute("fill") !== layers[1].getAttribute("fill"), "Colours");
+    for (const [width, height] of [[1280,800], [1024,600], [800,480]]) {
+        frame.width = width;
+        frame.height = height;
+        await sleep(100);
+        const box = element("live-abort").getBoundingClientRect();
+        check(box.bottom <= height && box.top >= element("glass").getBoundingClientRect().bottom, "Stop button " + width);
+        check(element("live-abort").contains(doc.elementFromPoint(box.left + 20, box.top + 20)), "Stop covered");
+    }
+    w.blueRemaining = 1;
+    step("end", {status: "partial"});
+    check(!visible("bluescreen") && w.blueRemaining === 1, "Partial counted");
+    step("arm_out");
+    step("end", {status: "ok"});
+    const next = w.blueRemaining;
+    step("end", {status: "ok"});
+    check(visible("bluescreen") && next >= 10 && next <= 40 && next === w.blueRemaining, "Countdown or duplicate");
+    step("arm_out");
+    check(!visible("bluescreen") && visible("live-abort"), "New order must take precedence");
+    w.blueRemaining = 1;
+    step("end", {status: "ok"});
+    await sleep(4900);
+    check(visible("bluescreen"), "Too short");
+    await sleep(200);
+    check(!visible("bluescreen") && !visible("mod-live") && w.guestQuestion === "alcohol", "Return to welcome screen");
+    output.textContent = "PASS";
+}
+window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });
+</script>

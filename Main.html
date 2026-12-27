@@ -16,12 +16,14 @@
     <script src="js/guest.js"></script>
     <script src="js/wizard.js"></script>
     <script src="js/saver.js"></script>
+    <script src="js/talks.js"></script>
     <script src="js/recipes.js"></script>
     <script src="js/owndrinks.js"></script>
     <script src="js/stats.js"></script>
     <script src="js/update.js"></script>
     <script src="js/closed.js"></script>
     <script src="js/languages.js"></script>
+    <script src="js/cocktail.js"></script>
     <script src="js/away.js"></script>
     <script src="js/alarm.js"></script>
     <script src="js/joke.js"></script>
@@ -132,21 +134,29 @@
         <div class="inv" id="mod-drink">
             <div id="DM_description">
                 <div id="DM_name"><u>Getränk name</u></div>
-                <div id="DM_subtitle" data-text="ingredients">Zutaten</div>
-                <div id="DM_List">
-                    <div id="DM_ing_loader">
-                        <div>
-                            <div class="lds-roller">
-                                <div></div>
-                                <div></div>
-                                <div></div>
-                                <div></div>
-                                <div></div>
-                                <div></div>
-                                <div></div>
-                                <div></div>
+                <div id="DM_recipe">
+                    <div>
+                        <div id="DM_subtitle" data-text="ingredients">Zutaten</div>
+                        <div id="DM_List">
+                            <div id="DM_ing_loader">
+                                <div>
+                                    <div class="lds-roller">
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                        <div></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    <div id="taste" class="inv">
+                        <div data-text="tasteTitle"></div>
+                        <div id="taste-rows"></div>
                     </div>
                 </div>
             </div>
@@ -164,6 +174,28 @@
             <div id="live-status"><i id="live-icon"></i><div id="live-text"></div><div id="live-ml"></div></div>
             <div id="live-bar"><div id="live-fill"></div></div>
             <div id="live-body">
+                <div id="glass" class="inv">
+                    <svg viewBox="0 0 124 180" aria-hidden="true">
+                        <defs>
+                            <clipPath id="inside-glass"><path d="M12 30 H112 L101 159 Q101 164 96 164 H28 Q23 164 23 159 Z"/></clipPath>
+                            <linearGradient id="glass-shine">
+                                <stop stop-color="#fff" stop-opacity=".4"/>
+                                <stop offset=".3" stop-color="#fff" stop-opacity="0"/>
+                                <stop offset="1" stop-color="#000" stop-opacity=".14"/>
+                            </linearGradient>
+                        </defs>
+                        <g clip-path="url(#inside-glass)">
+                            <rect width="124" height="180" fill="currentColor" opacity=".08"/>
+                            <g id="liquids"></g>
+                            <rect width="124" height="180" fill="url(#glass-shine)"/>
+                            <path d="M22 39 L30 138" stroke="white" opacity=".6" stroke-width="4"/>
+                            <path d="M108 44h-15 M106 74h-9 M103 104h-15 M101 134h-9" stroke="currentColor" stroke-width="2"/>
+                        </g>
+                        <path d="M6 25 H118 L106 165 Q105 173 98 173 H26 Q19 173 18 165 Z" stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/>
+                        <path id="pour-stream" d="M62 0 V164" stroke-width="6" stroke="none"/>
+                    </svg>
+                    <div id="glass-total"></div>
+                </div>
                 <div id="live-left"><div id="live-hint"></div><div id="live-list"></div></div>
                 <!-- a bottle ran empty: far away from the red button -->
                 <div id="live-refill" class="inv">
@@ -318,6 +350,12 @@
 <div class="MC_cls" id="modalclose" onclick="closeEitherModal()"></div>
 </div>
 
+<div id="bluescreen" class="inv" role="status">
+    <div>:(</div>
+    <div data-text="blueMessage"></div>
+    <div class="blue-code">HECTOR9000 &nbsp; / &nbsp; STOP CODE &nbsp; GLASS_OVERFLOW</div>
+    <div class="blue-progress"></div>
+</div>
 </body>
 
 </html>

@@ -41,6 +41,10 @@ Raspberry Pi 3 can play them: ingredients in slow motion (1, 2), grenadine in ju
 bar at night (6) and a miniature world (7, 8). Other clips: same names, or change `SAVER_CLIPS`; keep the lower quarter calm
 and dark for the line below.
 
+Every other show is the schedule instead: the next five talks with time, room and title for 20 s (`js/talks.js`). The statistics
+service of the backend fetches it and publishes `Hector9000/event/talks` (`event`, `at`, `talks` with `start`, `room`, `title`). Without
+upcoming talks there are only clips. If the server has not confirmed the schedule for two hours, the page tells how old it is.
+
 A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
 nothing without it) and shows the small donation code.
 
@@ -60,6 +64,24 @@ spirit) and then shows the three drinks that fit best (`js/wizard.js`). It asks 
 drinks that can be made right now: with the usual bottles five questions with alcohol and three without. "Egal" / "Don't care"
 skips one. It needs the ingredients in the answer to `Hector9000/get_drinks`; with an older backend there is no such button.
 How an ingredient tastes is in `WIZARD_TASTE`: add new ingredients there.
+
+#### Flavour profile, live glass and blue screen
+
+Each recipe, including a custom cocktail, shows five bars for sweetness, acidity, bitterness, strength
+and caffeine. These are estimates based on proportions, not measured concentrations. For a new
+ingredient add its colour and intensity to `FLAVOURS` in `js/cocktail.js` and update `WIZARD_TASTE`.
+An unknown ingredient makes the profile unavailable.
+
+The glass fills in layers using the ml readings for each ingredient, including amounts before a
+bottle change. The number below it compares the volume with the planned recipe. The percentage above
+the glass covers the whole process including the arm. Refills and errors give priority to instructions.
+
+After a random 10–40 successful drinks (inclusive) the kiosk shows a pretend GLASS_OVERFLOW for
+five seconds instead of the usual result, then returns to the first guest question. Only a confirmed
+`end` with `status: "ok"` counts. A new drink instantly replaces the joke. Each kiosk saves its own
+countdown in localStorage. The simulator has a separate, temporary count. `Main.html?testing=blue`
+forces the joke after every successful simulated order. Serve the repository over HTTP and open
+`tests/cocktail.html` in a fresh Chrome profile to run the browser checks.
 
 #### Language
 
