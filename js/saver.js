@@ -1,16 +1,49 @@
 // Screen saver: when nobody has used Hector for a while, silly AI generated clips of cocktail
 // glasses run for a minute, then the page is back for three minutes, and so on. A touch ends it at
-// once and does nothing else. Never while a drink is made, in Doom or with a window open.
+// once and does nothing else. A quiet line at the bottom tells what Hector has made so far, with the
+// donation code next to it. Never while a drink is made, in Doom or with a window open.
 
 const SAVER = {             // an object, so that tests can shorten the times
     firstS: 30 + 180,       // idle starts 30 s after the last touch, the clips three minutes later
     againS: 180,            // pause between two shows
     showS: 60
 };
+Object.assign(TEXT.de, {
+    factToday: "Heute schon {n} Drinks gemixt", factLiters: "Heute {n} Liter ausgeschenkt",
+    factTotal: "Insgesamt {n} Drinks gemixt", factFavorite: "Am beliebtesten: {n}"
+});
+Object.assign(TEXT.en, {
+    factToday: "{n} drinks mixed today", factLiters: "{n} litres poured today",
+    factTotal: "{n} drinks mixed in total", factFavorite: "Most popular: {n}"
+});
+const FACT_S = 8;           // so long one fact stays
 const SAVER_CLIPS = [1, 2, 3, 4, 5, 6].map(function (n) { return "media/saver/" + n + ".mp4"; });
 
 var saver = null;           // {box, video, clips, errors, started} while the clips run
 var saverEnded = 0;
+
+var facts = {};             // last Hector9000/event/facts of the statistics
+
+function factsArrived(payload) {
+    facts = parseObject(payload) || {};
+}
+
+// only what is worth telling: no "1 drinks today", nothing without the statistics service
+function factTexts() {
+    let number = function (n) { return n.toLocaleString(lang === "de" ? "de-DE" : "en-GB", {maximumFractionDigits: 1}); };
+    let texts = [];
+    let add = function (key, value) { texts.push(t(key).replace("{n}", function () { return value; })); };
+    if (facts.today > 1) add("factToday", number(facts.today));
+    if (facts.today_ml >= 1500) add("factLiters", number(facts.today_ml / 1000));
+    if (facts.total > 1 && facts.total !== facts.today) add("factTotal", number(facts.total));
+    if (typeof facts.favorite === "string" && facts.favorite) add("factFavorite", facts.favorite);
+    return texts;
+}
+
+function showFact() {
+    let texts = factTexts();
+    saver.fact.innerText = texts.length ? texts[Math.floor(secondsSince(saver.started) / FACT_S) % texts.length] : "";
+}
 
 function saverMayRun() {
     return started && MM_status === MM_State.CLOSED && !live && !doomOverlay;
@@ -23,8 +56,17 @@ function startSaver() {
     video.muted = true;
     video.playsInline = true;
     box.appendChild(video);
+    let line = document.createElement("div"), fact = document.createElement("div"), donate = document.createElement("div");
+    let code = document.createElement("img");
+    line.id = "saver-line";
+    fact.id = "saver-fact";
+    donate.id = "saver-donate";
+    donate.innerText = t("donate");
+    code.src = "media/donate.svg";
+    line.append(fact, donate, code);
+    box.appendChild(line);
     document.body.appendChild(box);
-    saver = {box: box, video: video, clips: [], errors: 0, started: Date.now()};
+    saver = {box: box, video: video, fact: fact, clips: [], errors: 0, started: Date.now()};
     video.onended = function () {
         if (saver) saver.errors = 0;
         nextClip();
@@ -32,6 +74,7 @@ function startSaver() {
     video.onerror = clipFailed;
     box.onpointerdown = wakeSaver;
     uiEvent("saver");
+    showFact();
     nextClip();
 }
 
@@ -82,6 +125,7 @@ function stopSaver(keepBox) {
 function saverTick() {
     if (saver) {
         if (secondsSince(saver.started) >= SAVER.showS || !saverMayRun()) stopSaver();
+        else showFact();
     } else if (secondsSince(lastTouch) >= SAVER.firstS && secondsSince(saverEnded) >= SAVER.againS) {
         startSaver();
     }
