@@ -2,6 +2,15 @@
 // A tap shows media/afd.jpg over the whole page while the LED strip blinks red, then the page is back at
 // its first question. It is not a drink: not in the wizard, the costs or the statistics.
 
+// in the menu, where the other drinks list their ingredients
+Object.assign(TEXT.de, {jokeDare: "Traust du dich?"});
+Object.assign(TEXT.en, {jokeDare: "Do you dare?"});
+Object.assign(TEXT.es, {jokeDare: "¿Te atreves?"});
+Object.assign(TEXT.it, {jokeDare: "Hai il coraggio?"});
+Object.assign(TEXT.nl, {jokeDare: "Durf je het aan?"});
+Object.assign(TEXT.tr, {jokeDare: "Cesaretin var mı?"});
+Object.assign(TEXT.tlh, {jokeDare: "bIyoH'a'?"});
+
 const JOKE_ID = "joke-afd";     // the backend counts its drinks with numbers
 const JOKE = {                  // an object, so that tests can change the time
     showMs: 4000                // the LED server blinks just as long (EVENT_SECONDS "alarm")
