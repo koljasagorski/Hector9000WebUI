@@ -41,6 +41,10 @@ Raspberry Pi 3 can play them: ingredients in slow motion (1, 2), grenadine in ju
 bar at night (6) and a miniature world (7, 8). Other clips: same names, or change `SAVER_CLIPS`; keep the lower quarter calm
 and dark for the line below.
 
+Every other show is the schedule instead: the next five talks with time, room and title for 20 s (`js/talks.js`). The statistics
+service of the backend fetches it and publishes `Hector9000/event/talks` (`event`, `at`, `talks` with `start`, `room`, `title`). Without
+upcoming talks there are only clips. If the server has not confirmed the schedule for two hours, the page tells how old it is.
+
 A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
 nothing without it) and shows the small donation code.
 
