@@ -14,9 +14,10 @@ jokeImage.id = "joke-image";
 jokeImage.alt = "";
 jokeImage.src = "media/afd.jpg";
 
+// Called with the drinks this guest may see. Surprise and wizard come before them, so after three drinks
+// it has the last of the six places on the first page.
 function addJokeDrink(json) {
-    if (json.drinks.some(function (d) { return d.id === JOKE_ID; })) return;   // the list is drawn again for every guest
-    json.drinks.push({name: "AfD", id: JOKE_ID, alcohol: false});
+    json.drinks.splice(3, 0, {name: "AfD", id: JOKE_ID, alcohol: false});
 }
 
 function startJoke() {

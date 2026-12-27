@@ -35,6 +35,8 @@ async function run() {
     const long = ["Orange Juice", "Pineapple Juice", "Lemon Juice", "Lime Juice", "Tonic Water", "Vodka"].map(name => ({code: name, name, ml: 40, alcohol: name === "Vodka"}));
     w.guestAdult = true;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks.concat({name: "Kolja Spezial Mischung X", id: 1001, own: true, alcohol: true, color: "#FF3070", ingredients: long})}));
+    const jokes = () => doc.querySelectorAll('.button[d_id="joke-afd"]').length === 1 && !!doc.querySelector('#id1 .button[d_id="joke-afd"]');
+    check(jokes(), "Joke on the first page");
     await doc.fonts.ready;
     const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
     check(["surprise", "wizard", "joke-afd", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
@@ -51,6 +53,8 @@ async function run() {
     w.applyLanguage("de");
     w.guestAdult = false;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
+    w.guestRedraw();
+    check(jokes(), "Joke on the first page without alcohol");
     // the very first question is the language, in the header menu's names; its answer leads to the alcohol
     const choices = [...element("guest-langs").children];
     check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
