@@ -963,6 +963,7 @@ function resetCM() {
 }
 
 function closeConfigModal() {
+    if (updateLocks()) return;
     if (MM_status === MM_State.RUNNING && DM_status === DM_State.CLOSED) {
         closeModal();
         setTimeout(function () {
