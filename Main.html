@@ -16,6 +16,7 @@
     <script src="js/guest.js"></script>
     <script src="js/wizard.js"></script>
     <script src="js/saver.js"></script>
+    <script src="js/recipes.js"></script>
     <script src="js/languages.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
@@ -217,10 +218,32 @@
                     <div class="CM_button" id="service-but" onclick="toggleOutOfService()">
                         <div id="service-label"></div>
                     </div>
+                    <div class="CM_button" id="alcohol-but" onclick="toggleNoAlcohol()">
+                        <div id="alcohol-label"></div>
+                    </div>
+                    <div class="CM_button" onclick="openRecipes()">
+                        <div data-text="amounts">Alkoholmengen</div>
+                    </div>
                     <div class="CM_button loud" id="CM_close" onclick="closeConfigModal()">
                         <div data-text="close">Schließen</div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <!-- "Order" for a drink with alcohol while alcohol is locked (js/recipes.js) -->
+        <div class="inv" id="mod-sorry">
+            <div id="sorry-title" data-text="sorry">Es tut mir leid!</div>
+            <div id="sorry-text" data-text="noAlcoholNow"></div>
+            <div class="CM_button loud" id="sorry-back" onclick="closeDrinkModal()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
+        <!-- How much alcohol is in a drink, filled by renderRecipes() -->
+        <div class="inv" id="mod-recipes">
+            <h1 id="recipe-title"></h1>
+            <div id="recipe-note"></div>
+            <div id="recipe-list"></div>
+            <div id="recipe-buttons">
+                <div class="CM_button" onclick="closeRecipes()"><div data-text="toSettings">Zurück</div></div>
+                <div class="inv" id="recipe-save" onclick="saveRecipe()"><div data-text="save">Speichern</div></div>
             </div>
         </div>
         <!-- Which bottle belongs on which position, filled by bottlesArrived(). Each has a button that opens it and pumps. -->

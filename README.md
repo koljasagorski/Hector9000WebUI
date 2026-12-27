@@ -115,6 +115,15 @@ order on the touch screen. Only the same button in the settings unlocks it. It i
 survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
 to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
 
+#### Settings: alcohol
+
+"Alkohol sperren" / "Lock alcohol": guests go through everything as usual, but "Order" for a drink with alcohol only says that
+there is none during the day and that they are welcome in the evening. Drinks without alcohol are made. Stored in the browser
+like the lock of the device, and like that one it belongs to this page: the backend still accepts orders from other clients.
+
+"Alkoholmengen" / "Alcohol amounts" lists the drinks with alcohol. Tap one, change its spirits with the arrows in steps of
+5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart. (`js/recipes.js`)
+
 #### LED strip
 
 "LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off). The lightning button in the header

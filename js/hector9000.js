@@ -43,6 +43,7 @@ const TopicPour = "Hector9000/Hardware/valve_dose/progress";
 const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
+const TopicAlcohol = "Hector9000/set_alcohol";
 const TopicFacts = "Hector9000/event/facts";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
@@ -70,7 +71,7 @@ var testDrinks = [
     let names = {gren: "Grenadine", rum: "Rum", vodka: "Vodka", gin: "Gin", tequila: "Tequila", lemon: "Lemon Juice",
         tonic: "Tonic Water", mate: "Mate", gga: "Ginger Ale", oj: "Orange Juice"};
     let ingredients = Object.keys(d[2]).map(function (code) {
-        return {code: code, name: names[code], ml: d[2][code], alcohol: ["rum", "vodka", "gin", "tequila"].includes(code)};
+        return {code: code, name: names[code], ml: d[2][code], recipe_ml: d[2][code], alcohol: ["rum", "vodka", "gin", "tequila"].includes(code)};
     });
     return {name: d[0], id: i + 1, alcohol: ingredients.some(function (e) { return e.alcohol; }), color: d[1], ingredients: ingredients};
 });
@@ -248,6 +249,7 @@ function applyLanguage(id) {
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
+    applyNoAlcohol(noAlcohol);
     renderWizard();
     renderLive();
 }
@@ -762,7 +764,7 @@ function openModal() {
 
 function hidePanels() {
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-sorry"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -890,7 +892,7 @@ function showIngredientsAndButton(json) {
 }
 
 function doseDrink(drinkinfo) {
-    if (DM_status !== DM_State.RUNNING || live) return;
+    if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
     if (testing) {
         if (testCase !== "silent") simulateDrink(drinkinfo);
     } else if (!publish(TopicDose, String(drinkinfo.id))) {
@@ -1875,6 +1877,9 @@ function handleMessage(topic, payload) {
     console.log("payload: " + payload);
     if (topic === TopicDrinkList + "/return") {
         DrinkSubscriber(payload);
+        recipesArrived(payload);
+    } else if (topic === TopicAlcohol + "/return") {
+        amountSaved(payload);
     } else if (topic === TopicIngredients + "/return") {
         showIngredientsAndButton(payload);
     } else if (topic === TopicStep) {
@@ -1911,6 +1916,7 @@ function onConnect() {
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicFacts);
+    mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
     mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away
     if (live && !liveOver()) {

@@ -143,7 +143,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock) {
+:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-sorry) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -174,7 +174,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-sorry {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -1058,6 +1058,145 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     flex: 1;
 }
 
+/* how much alcohol is in a drink (js/recipes.js) */
+#mod-recipes, #mod-sorry {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 2vh 3vh;
+    gap: 2vh;
+    line-height: 1;
+}
+
+#recipe-title {
+    margin: 0;
+    font-size: 6.5vh;
+}
+
+#recipe-note {
+    margin: auto 0;
+    font-size: 6vh;
+    text-align: center;
+}
+
+#recipe-list {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(10vh, 1fr);
+    gap: 1.2vh 3vh;
+    overflow-y: auto;
+}
+
+#recipe-list.edit {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(14vh, 26vh);
+    align-content: center;
+}
+
+.recipe, .amount {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 2vh;
+    border: var(--border) solid var(--accent);
+}
+
+.recipe {
+    padding: 0 2vh;
+    font-size: 6vh;
+}
+
+.recipe:active, .amount-but:active {
+    background-color: var(--muted);
+    color: var(--on-muted);
+}
+
+.recipe-name {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.15;
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recipe-ml {
+    flex: none;
+    font-size: 5vh;
+}
+
+.amount-name {
+    flex: 1;
+    min-width: 0;
+    padding-left: 3vh;
+    font-size: 8vh;
+}
+
+.amount-recipe {
+    margin-top: 1vh;
+    font-size: 4.5vh;
+}
+
+.amount-ml {
+    flex: none;
+    width: 34vh;
+    text-align: center;
+    font-size: 11vh;
+}
+
+.amount-but {
+    flex: none;
+    align-self: stretch;
+    width: 24vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15vh;
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.end {
+    opacity: 0.4;
+}
+
+#recipe-buttons {
+    flex: none;
+    display: flex;
+    gap: 3vh;
+    height: 12vh;
+}
+
+#recipe-buttons > .CM_button {
+    flex: 1;
+    font-size: 6vh;
+}
+
+/* "order" while alcohol is locked */
+#mod-sorry {
+    text-align: center;
+    justify-content: space-between;
+}
+
+#sorry-title {
+    margin-top: 3vh;
+    font-size: 11vh;
+}
+
+#sorry-text {
+    font-size: 7.5vh;
+    line-height: 1.15;
+}
+
+#sorry-back {
+    flex: none;
+    height: 14vh;
+    font-size: 6vh;
+}
+
 /* password for the settings: on-screen keyboard */
 #mod-lock {
     display: flex;
@@ -1479,10 +1618,6 @@ html.rot180 #secret-exit {
     background-color: var(--accent);
     color: var(--on-accent);
     font-size: 13vh;
-}
-
-#CM_close {
-    grid-column: 1 / -1;   /* the 13th button: fills the last row */
 }
 
 /* ---------- screen saver (js/saver.js) ---------- */

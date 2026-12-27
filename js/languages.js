@@ -44,6 +44,11 @@ TEXT.es = {
     wizAwake: "¿Que te despierte?", wizAwakeYes: "Con cafeína", wizAwakeNo: "Sin cafeína",
     wizSpirit: "¿Qué debe llevar?",
     factToday: "Hoy ya {n} bebidas mezcladas", factLiters: "Hoy {n} litros servidos",
+    lockAlcohol: "Bloquear alcohol", unlockAlcohol: "Permitir alcohol",
+    alcoholLocked: "Alcohol bloqueado", alcoholUnlocked: "Alcohol permitido", sorry: "¡Lo siento!",
+    noAlcoholNow: "Durante el día no podemos servir bebidas con alcohol. ¡Vuelve esta noche!",
+    amounts: "Cantidad de alcohol", amountsNone: "No hay cócteles con alcohol", asRecipe: "Receta: {n} ml", save: "Guardar", saved: "Guardado",
+    notSaved: "No guardado",
     factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}"
 };
 
@@ -90,6 +95,11 @@ TEXT.it = {
     wizAwake: "Deve svegliarti?", wizAwakeYes: "Con caffeina", wizAwakeNo: "Senza caffeina",
     wizSpirit: "Cosa ci deve essere?",
     factToday: "Oggi già {n} drink preparati", factLiters: "Oggi {n} litri versati",
+    lockAlcohol: "Blocca alcolici", unlockAlcohol: "Sblocca alcolici",
+    alcoholLocked: "Alcolici bloccati", alcoholUnlocked: "Alcolici sbloccati", sorry: "Mi dispiace!",
+    noAlcoholNow: "Di giorno non possiamo servire bevande alcoliche. Torna stasera!",
+    amounts: "Quantità di alcol", amountsNone: "Nessun cocktail alcolico", asRecipe: "Ricetta: {n} ml", save: "Salva", saved: "Salvato",
+    notSaved: "Non salvato",
     factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}"
 };
 
@@ -112,7 +122,7 @@ TEXT.tlh = {
 // Leetspeak is made from the last real language. These stay readable: nobody should have to decode them.
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
-const LEET_NOT = ["stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
+const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
     "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "pumpHint"];
 
 function leet(key, text) {
