@@ -4,7 +4,7 @@
 // right now for this guest. With or without alcohol was already asked by js/guest.js.
 
 Object.assign(TEXT.de, {
-    wizard: "Cocktail-Wizard", wizardOf: "Frage {n} von {all}", wizardAny: "Egal", wizardBack: "Zurück",
+    wizard: "Du weißt nicht, was du trinken möchtest?", wizardOf: "Frage {n} von {all}", wizardAny: "Egal", wizardBack: "Zurück",
     wizardMenu: "Alle Getränke", wizardAgain: "Nochmal", wizardResult: "Das passt zu dir", wizardBest: "Passt am besten",
     wizSweet: "Magst du es süß?", wizSweetYes: "Gern süß", wizSweetNo: "Lieber herb",
     wizFizzy: "Soll es prickeln?", wizFizzyYes: "Mit Sprudel", wizFizzyNo: "Ohne Sprudel",
@@ -13,7 +13,7 @@ Object.assign(TEXT.de, {
     wizSpirit: "Was soll drin sein?"
 });
 Object.assign(TEXT.en, {
-    wizard: "Cocktail wizard", wizardOf: "Question {n} of {all}", wizardAny: "Don't care", wizardBack: "Back",
+    wizard: "Don't know what you want to drink?", wizardOf: "Question {n} of {all}", wizardAny: "Don't care", wizardBack: "Back",
     wizardMenu: "All drinks", wizardAgain: "Again", wizardResult: "Made for you", wizardBest: "Best match",
     wizSweet: "Do you like it sweet?", wizSweetYes: "Sweet", wizSweetNo: "Rather not",
     wizFizzy: "Should it sparkle?", wizFizzyYes: "Sparkling", wizFizzyNo: "Still",

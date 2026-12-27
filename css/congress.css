@@ -392,6 +392,12 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     border-style: dashed;
 }
 
+/* a whole question instead of a name: smaller, and break only between words */
+.button[d_id="wizard"] > .name {
+    font-size: 5.6vh;
+    overflow-wrap: normal;
+}
+
 .button:active {
     background-color: var(--muted) !important;
     color: var(--on-muted) !important;
