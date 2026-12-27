@@ -50,6 +50,14 @@ crossed out and cannot be ordered; a tap tells what is empty. After the bottle w
 "Überrasch mich" / "Surprise me" opens a random drink that can be made: with alcohol for guests who asked for alcohol,
 without for everybody else. "Back" and another tap picks a different one.
 
+#### Cocktail wizard
+
+"Cocktail-Wizard" / "Cocktail wizard" on the first page asks a few questions (sweet, sparkling, strong, caffeine, which
+spirit) and then shows the three drinks that fit best (`js/wizard.js`). It asks only what makes a difference between the
+drinks that can be made right now: with the usual bottles five questions with alcohol and three without. "Egal" / "Don't care"
+skips one. It needs the ingredients in the answer to `Hector9000/get_drinks`; with an older backend there is no such button.
+How an ingredient tastes is in `WIZARD_TASTE`: add new ingredients there.
+
 #### Language
 
 The UI is German; the `DE`/`EN` button in the header switches to English and back (stored in the browser). All texts
@@ -116,7 +124,7 @@ Hector9000 backend does the rest (dosing progress, finish, cleaning).
 
 The UI tells the statistics of the backend what people do, as small JSON messages on `Hector9000/event/ui`, e.g.
 `{"action": "order", "detail": "Kiew Mule", "seconds": 4.2}`. Actions: `start`, `wake`, `open`, `back`, `order`, `abort`,
-`page`, `lang`, `theme`, `led`, `calm`, `settings`, `denied`, `bell`, `guest`, `saver`. A typed password is never sent, and nothing is sent
+`page`, `lang`, `theme`, `led`, `calm`, `settings`, `denied`, `bell`, `guest`, `saver`, `wizard`. A typed password is never sent, and nothing is sent
 in `?testing` mode.
 
 #### Doom easter egg

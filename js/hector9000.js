@@ -56,18 +56,30 @@ const TopicUiEvent = "Hector9000/event/ui";
 const testing = new URLSearchParams(window.location.search).has("testing");
 const testCase = new URLSearchParams(window.location.search).get("testing");
 
-var drinkjson = '{ "id": "123", "name": "Getränk","color": "#999999",' +
-    '"description": "Ein Getränk",' +
-    '"ingredients": [' +
-    '{"name": "Cola", "ammount": 150},' +
-    '{"name": "Club-Mate", "ammount": 100},' +
-    '{"name": "Rum", "ammount": 50},' +
-    '{"name": "Wasser", "ammount": 200},' +
-    '{"name": "O-Saft", "ammount": 10}' +
-    ']' +
-    '}';
-    
-var jsont = '{"drinks": [{"name": "Tequilla Sunrise","id": 122, "alcohol": true, "color": "#ff2000"},{"name": "bla2","id": 123, "alcohol": false},{"name": "bla3","id": 123, "alcohol": false},{"name": "bla4","id": 123, "alcohol": false},{"name": "bla5","id": 123, "alcohol": true},{"name": "bla6","id": 123, "alcohol": true},{"name": "bla7","id": 123, "alcohol": false}]}';
+// name, colour, ingredients: the menu of the machine
+var testDrinks = [
+    ["Extra Schuss Mate", "#FFC000", {mate: 50}], ["Kiew Mule", "#80FF20", {vodka: 60, lemon: 10, gga: 180}],
+    ["Gin & Tonic", "#60A0FF", {gin: 40, tonic: 120}], ["Screwdriver", "#FF7000", {vodka: 40, oj: 120}],
+    ["Virgin Sunrise", "#FF5010", {oj: 140, gren: 15}], ["Tequila Sunrise", "#FF2000", {tequila: 50, oj: 150, gren: 15}],
+    ["Tschunk", "#FF9000", {rum: 20, mate: 140}], ["Caipirinha", "#20FF20", {rum: 40, gga: 120}],
+    ["Gin and Sin", "#FF2050", {gin: 35, lemon: 20, gren: 5, oj: 40}], ["Horny Bull", "#FFD800", {tequila: 20, oj: 120}],
+    ["Monkey Gland", "#FF5A46", {gin: 30, oj: 40, gren: 5}], ["Margarita", "#B0FF30", {vodka: 20, oj: 120}],
+    ["Shirley Temple", "#FF1080", {gga: 100, gren: 5}], ["Raspberry Zero", "#FF0060", {oj: 200, lemon: 20, gren: 20}],
+    ["Raspberry Pi", "#E0004D", {oj: 180, lemon: 20, gren: 20, vodka: 20}]
+].map(function (d, i) {
+    let names = {gren: "Grenadine", rum: "Rum", vodka: "Vodka", gin: "Gin", tequila: "Tequila", lemon: "Lemon Juice",
+        tonic: "Tonic Water", mate: "Mate", gga: "Ginger Ale", oj: "Orange Juice"};
+    let ingredients = Object.keys(d[2]).map(function (code) {
+        return {code: code, name: names[code], ml: d[2][code], alcohol: ["rum", "vodka", "gin", "tequila"].includes(code)};
+    });
+    return {name: d[0], id: i + 1, alcohol: ingredients.some(function (e) { return e.alcohol; }), color: d[1], ingredients: ingredients};
+});
+
+// the answer to get_ingredientsForDrink
+function testDrink(id) {
+    let drink = testDrinks.find(function (d) { return String(d.id) === id; });
+    return JSON.stringify({id: drink.id, name: drink.name, ingredients: drink.ingredients.map(function (i) { return {name: i.name, ammount: i.ml}; })});
+}
 
 var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
     "Lemon Juice", "Tonic Water", "Mate", "Ginger Ale", "", "Orange Juice"].map(function (name, i) {
@@ -220,6 +232,7 @@ function applyLanguage(id) {
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
+    renderWizard();
     renderLive();
 }
 
@@ -599,7 +612,7 @@ function generateButton(name, id, alc, color) {
     if (alc) {
         shtml += 'alc';
     }
-    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name"' + (id === SURPRISE_ID ? ' data-text="surprise"' : "") + '>' + escapeHtml(name) + "</div></div>";
+    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name"' + ([SURPRISE_ID, WIZARD_ID].includes(id) ? ' data-text="' + id + '"' : "") + '>' + escapeHtml(name) + "</div></div>";
     return shtml;
 }
 
@@ -609,6 +622,7 @@ started = true;
     addDoomDrink(json);
     guestDrinks(json);
     addSurprise(json);
+    addWizard(json);
     jl = json.drinks.length;
     cont = document.getElementById("content");
     count = 0;
@@ -692,7 +706,7 @@ function addSurprise(json) {
 // only drinks without it on the page anyway. Opens the drink window: "back" and again for another one.
 function surprise() {
     let all = Array.from(document.querySelectorAll(".button:not(.gone)")).filter(function (b) {
-        return b.getAttribute("d_id") !== SURPRISE_ID && !isDoomDrink(b.getAttribute("d_name"));
+        return ![SURPRISE_ID, WIZARD_ID].includes(b.getAttribute("d_id")) && !isDoomDrink(b.getAttribute("d_name"));
     });
     let strong = all.filter(function (b) { return b.classList.contains("alc"); });
     let from = strong.length ? strong : all;
@@ -714,8 +728,8 @@ function startup() {
     applyLanguage(lang);
     if (testing) {
         started = true;
-        generateButtons(jsont);
-        if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"122": ["Rum"]}}');
+        generateButtons(JSON.stringify({drinks: testDrinks}));
+        if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"7": ["Rum"], "8": ["Rum"]}}');
         factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kiew Mule"}');
     } else {
         setUpMQTT();
@@ -811,6 +825,10 @@ function openDrinkModal(drinkinfo) {
             surprise();
             return;
         }
+        if (drinkinfo.getAttribute("d_id") === WIZARD_ID) {
+            startWizard();
+            return;
+        }
         let missing = missingFor(drinkinfo.getAttribute("d_id"));
         if (missing.length) {
             showToast(t("isEmpty") + " " + missing.map(ingredientName).join(", "), 3000);
@@ -836,7 +854,7 @@ function openDrinkModal(drinkinfo) {
         publish(TopicLED + "select", /^#[0-9a-f]{6}$/i.test(color) ? color : drinkinfo.getAttribute("d_id"));
         if (testing) {
             DM_status = DM_State.LOADING;
-            setTimeout(showIngredientsAndButton(drinkjson), 800);
+            setTimeout(showIngredientsAndButton(testDrink(drinkinfo.getAttribute("d_id"))), 800);
         } else {
             DM_status = DM_State.LOADING;
             publish(TopicIngredients, drinkinfo.getAttribute("d_id"));
@@ -1728,7 +1746,7 @@ function turnedPage() {
 function right() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
+    } else if (MM_status !== MM_State.CLOSED || guestBlocks() || wizard) {
     } else if (displaystate < displays.length - 1) {
         turnedPage();
         displaystate++;
@@ -1749,7 +1767,7 @@ function right() {
 function left() {
     if (MM_status === MM_State.RUNNING) {
         closeEitherModal();
-    } else if (MM_status !== MM_State.CLOSED || guestBlocks()) {
+    } else if (MM_status !== MM_State.CLOSED || guestBlocks() || wizard) {
     } else if (displaystate > 0) {
         turnedPage();
         displaystate--;
