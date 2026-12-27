@@ -40,7 +40,9 @@ async function run() {
     check(visible("taste") && doc.querySelectorAll("#taste meter").length === 5, "Recipe meters");
     check(element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top, "Profile overlaps order");
     w.planArrived(JSON.stringify({drink_id: 5, ingredients: w.testDrinks[4].ingredients}));
+    const suggested = () => element("live-cost-sum").textContent;
     step("arm_out");
+    check(suggested() === "1,00 €", "Donation starts at 1 €: " + suggested());
     step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 225});
     w.pourArrived('{"valve":12,"ml":70}');
     check(visible("glass") && element("glass-total").textContent === "70 / 250 ml", "Glass volume");
@@ -58,8 +60,10 @@ async function run() {
         check(box.bottom <= height && box.top >= element("glass").getBoundingClientRect().bottom, "Stop button " + width);
         check(element("live-abort").contains(doc.elementFromPoint(box.left + 20, box.top + 20)), "Stop covered");
     }
+    check(suggested() > "1,00 €" && suggested() < "2,00 €", "Donation in the middle: " + suggested());
     w.blueRemaining = 1;
     step("end", {status: "partial"});
+    check(suggested() === "2,00 €", "Donation without alcohol: " + suggested());
     check(!visible("bluescreen") && w.blueRemaining === 1, "Partial counted");
     step("arm_out");
     step("end", {status: "ok"});
@@ -68,6 +72,29 @@ async function run() {
     check(visible("bluescreen") && next >= 10 && next <= 40 && next === w.blueRemaining, "Countdown or duplicate");
     step("arm_out");
     check(!visible("bluescreen") && visible("live-abort"), "New order must take precedence");
+    step("aborted");
+    check(suggested() === "", "Donation for an empty glass: " + suggested());
+    step("end", {status: "aborted"});
+    for (const drink of w.testDrinks) {
+        const about = {drink_id: drink.id, drink: drink.name, steps: drink.ingredients.length};
+        const seen = [];
+        step("arm_out", about);
+        drink.ingredients.forEach((ing, i) => {
+            const at = {...about, step: i + 1, code: ing.code, name: ing.name, valve: i + 1, ml: ing.ml};
+            step("pour", at);
+            seen.push(suggested());
+            w.pourArrived(JSON.stringify({valve: i + 1, ml: ing.ml / 2}));
+            seen.push(suggested());
+            step("poured", {...at, poured_ml: ing.ml, result: "ok"});
+        });
+        step("arm_in", about);
+        seen.push(suggested());
+        w.blueRemaining = 100;
+        step("end", {...about, status: "ok"});
+        const price = drink.alcohol ? "4,00 €" : "2,00 €";
+        check(suggested() === price && seen.every((s, i) => s < price && (!i || s >= seen[i - 1])), "Donation " + drink.name + ": " + seen + ", " + suggested());
+    }
+    step("arm_out");
     w.blueRemaining = 1;
     step("end", {status: "ok"});
     await sleep(4900);

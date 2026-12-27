@@ -49,8 +49,8 @@ function flavourCode(item) {
     if (Object.prototype.hasOwnProperty.call(FLAVOURS, item.code)) return item.code;
     // Older detail messages have names only.
     let name = String(item.name || "").trim().toLowerCase();
-    let match = PRICES.find(function (p) { return p.names.includes(name); });
-    return match && match.names[0];
+    let match = INGREDIENT_NAMES.find(function (names) { return names.includes(name); });
+    return match && match[0];
 }
 
 function tasteProfile(items) {

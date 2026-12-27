@@ -117,10 +117,10 @@ ingredients as a checklist, the overall progress and a big red button until the 
 - The window closes itself after a result; a tap closes it earlier. If an ingredient is missing, it is named. If nothing is
   heard for 20 s after the order or for 120 s in the middle of a drink (20 s if the connection was lost meanwhile, because the
   end may have been missed), the UI shows an error that can be closed. The times are in `LIVE_MS`.
-- "Spendenvorschlag 2,50 €" next to the percentage is a suggested donation that counts up with the drink: 1 € (`DONATE_BASE`) plus what the ingredients
-  in the glass cost in the shop, times `DONATE_FACTOR` (1.5), rounded up to 10 cents while it counts and to 50 cents when
-  the drink is ready. The prices are in `PRICES` in `js/hector9000.js` (cents per litre, German shops, December 2026).
-  An ingredient without a price is not counted.
+- "Spendenvorschlag" next to the percentage is a suggested donation with fixed prices (`DONATE` in `js/hector9000.js`): it
+  starts at 1 €, counts up with the progress in steps of 10 cents and ends at 4 € for a drink with alcohol and at 2 € for one
+  without, whatever is in it. What counts as alcohol is the same as for the lock of alcohol. If a drink ends with nothing in the
+  glass there is no suggestion.
 - Next to the ingredients there is a donation code of the c3RE e.V. (`media/donate.svg`, a link to
   https://spenden.c3re.de), not while something is wrong or aborted. The window stays open for 15 s after the
   drink so that people can scan it. Other link: `tools/donate_qr.py`, and the text below the code in `Main.html`.
@@ -174,7 +174,7 @@ ingredients so that the glass stays as full. (`js/recipes.js`)
 amounts with the arrows (5 ml steps, faster while the finger stays), save. Tap one in the list to change or delete it. Only
 bottles that are connected are offered; at most 6 ingredients, 300 ml together and 100 ml of spirits. The backend keeps them
 (`Hector9000/save_own_drink`, `Hector9000/delete_own_drink`) and sends the new drink list, so the drink is on the menu at once
-and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise and prices. The amounts of own
+and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise and donation. The amounts of own
 cocktails are changed here, they are not in the list "Alcohol amounts". Spirits are poured first, then the largest amount.
 
 #### Settings: statistics
