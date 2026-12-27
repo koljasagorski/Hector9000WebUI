@@ -17,6 +17,7 @@
     <script src="js/wizard.js"></script>
     <script src="js/saver.js"></script>
     <script src="js/recipes.js"></script>
+    <script src="js/owndrinks.js"></script>
     <script src="js/stats.js"></script>
     <script src="js/languages.js"></script>
     <script src="js/away.js"></script>
@@ -227,6 +228,9 @@
                     <div class="CM_button" onclick="openRecipes()">
                         <div data-text="amounts">Alkoholmengen</div>
                     </div>
+                    <div class="CM_button" onclick="openOwn()">
+                        <div data-text="own">Eigene Cocktails</div>
+                    </div>
                     <div class="CM_button" onclick="openStats()">
                         <div data-text="stats">Statistik</div>
                     </div>
@@ -250,6 +254,20 @@
             <div id="recipe-buttons">
                 <div class="CM_button" onclick="closeRecipes()"><div data-text="toSettings">Zurück</div></div>
                 <div class="inv" id="recipe-save" onclick="saveRecipe()"><div data-text="save">Speichern</div></div>
+            </div>
+        </div>
+        <!-- Drinks made here: list, name and amounts, filled by renderOwn() (js/owndrinks.js) -->
+        <div class="inv" id="mod-own">
+            <div id="own-head"><h1 id="own-title"></h1><i id="own-rename"></i><div id="own-sum"></div></div>
+            <div id="own-note"></div>
+            <div id="own-list"></div>
+            <div id="own-type"><div id="own-input"></div><div id="own-keys"></div></div>
+            <div id="own-buttons">
+                <div class="CM_button" onclick="ownBack()"><div data-text="toSettings">Zurück</div></div>
+                <div id="own-delete" onclick="deleteOwn()"><div id="own-delete-text"></div></div>
+                <div id="own-new" onclick="newOwn()"><div data-text="ownNew">Neuer Cocktail</div></div>
+                <div id="own-ok" onclick="ownNameDone()"><div>OK</div></div>
+                <div id="own-save" onclick="saveOwn()"><div data-text="save">Speichern</div></div>
             </div>
         </div>
         <!-- What Hector has made so far, filled by renderStats() (js/stats.js) -->
