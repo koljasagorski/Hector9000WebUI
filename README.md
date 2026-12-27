@@ -34,7 +34,8 @@ check: nobody verifies the answer, the people at the bar still have to look.
 #### Screen saver
 
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
-60 s, then the page is back for three minutes, and so on (`js/saver.js`). A touch ends them and
+20 s (two clips, the next show goes on with the next two), then the page is back for three minutes,
+and so on (`js/saver.js`). A touch ends them and
 does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
 
