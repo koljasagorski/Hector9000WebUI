@@ -143,7 +143,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-sorry) {
+:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -174,7 +174,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-sorry {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -893,6 +893,19 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     gap: 1.6vh 2vh;
 }
 
+#CM_grid > .CM_button {
+    font-size: 4.2vh;      /* six rows */
+}
+
+/* "close" fills what is left of the last row */
+#CM_close:nth-child(3n + 1) {
+    grid-column: span 3;
+}
+
+#CM_close:nth-child(3n + 2) {
+    grid-column: span 2;
+}
+
 .CM_button {
     display: flex;
     align-items: center;
@@ -1059,7 +1072,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-sorry {
+#mod-recipes, #mod-own, #mod-sorry {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -1171,6 +1184,143 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 #recipe-buttons > .CM_button {
+    flex: 1;
+    font-size: 6vh;
+}
+
+/* drinks made on the display (js/owndrinks.js): a list like the one above, a keyboard like the one below */
+#own-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2vh;
+    min-height: 7vh;
+}
+
+#own-title {
+    margin: 0;
+    font-size: 6.5vh;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#own-rename {
+    font-size: 4.5vh;
+    color: var(--accent);
+}
+
+#own-sum {
+    flex: none;
+    margin-left: auto;
+    font-size: 4.2vh;
+}
+
+#own-note {
+    margin: auto 0;
+    font-size: 6vh;
+    text-align: center;
+}
+
+#own-list {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(10vh, 14vh);
+    gap: 1.2vh 3vh;
+    overflow-y: auto;
+}
+
+/* up to 12 bottles on one page */
+#own-list.edit {
+    grid-auto-rows: minmax(0, 14vh);
+}
+
+#own-list .amount {
+    min-height: 0;
+    gap: 0;
+}
+
+#own-list .amount.in {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+#own-list .amount.in > .amount-but {
+    border: solid var(--on-accent);
+    border-width: 0 0 0 var(--border);
+}
+
+#own-list .amount.in > .own-less {
+    border-width: 0 var(--border);
+}
+
+#own-list .amount-name {
+    padding: 0 0.5vh 0 1.2vh;
+    font-size: 5vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#own-list .amount-ml {
+    width: 16vh;
+    font-size: 5vh;
+}
+
+#own-list .amount-but {
+    width: 12vh;
+    font-size: 8vh;
+    touch-action: none;
+}
+
+#own-type {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+}
+
+#own-input {
+    height: 9vh;
+    flex: none;
+    font-size: 7vh;
+    line-height: 9.5vh;
+    padding-left: 1.5vh;
+    white-space: pre;
+    overflow: hidden;
+    border: var(--border) solid var(--accent);
+}
+
+#own-input::after {
+    content: "_";
+}
+
+#own-keys {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+}
+
+#own-keys .CM_button {
+    font-size: 6vh;
+}
+
+#own-keys .space {
+    flex: 6;
+}
+
+#own-buttons {
+    flex: none;
+    display: flex;
+    gap: 3vh;
+    height: 11vh;
+}
+
+#own-buttons > .CM_button {
     flex: 1;
     font-size: 6vh;
 }

@@ -101,7 +101,7 @@ function recipesArrived(payload) {
     let answer = parseObject(payload);
     if (!recipesVisible() || recipe || !answer || !Array.isArray(answer.drinks)) return;
     clearTimeout(recipesTimer);
-    recipes = answer.drinks.filter(function (d) { return spiritsOf(d).length; });
+    recipes = answer.drinks.filter(function (d) { return !d.own && spiritsOf(d).length; });   // own ones: js/owndrinks.js
     renderRecipes(recipes.length ? null : "amountsNone");
 }
 

@@ -44,4 +44,5 @@ jobs:
           grep -q 'js/languages.js' Main.html
           grep -q 'js/recipes.js' Main.html
           grep -q 'js/away.js' Main.html
+          grep -q 'js/owndrinks.js' Main.html
           test "$(git ls-files media/saver | wc -l)" -eq 6

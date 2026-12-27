@@ -44,6 +44,9 @@ const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
 const TopicAlcohol = "Hector9000/set_alcohol";
+const TopicOwnDrinks = "Hector9000/get_own_drinks";
+const TopicOwnSave = "Hector9000/save_own_drink";
+const TopicOwnDelete = "Hector9000/delete_own_drink";
 const TopicFacts = "Hector9000/event/facts";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
@@ -764,7 +767,7 @@ function openModal() {
 
 function hidePanels() {
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-sorry"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -786,7 +789,7 @@ function closeModal() {
 }
 
 function closeEitherModal() {
-    if (MM_status === MM_State.RUNNING) {
+    if (MM_status === MM_State.RUNNING && !ownUnsaved()) {
         if (DM_status !== DM_State.CLOSED) {
             closeDrinkModal();
         } else {
@@ -1744,6 +1747,10 @@ function keydown(e) {
         lockKey(e.key);
         return;
     }
+    if (ownTyping && ownVisible()) {    // the name of a new drink
+        ownKey(e.key);
+        return;
+    }
     if (e.code === "ArrowRight" || e.code === "KeyD") {
         right();
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
@@ -1813,8 +1820,16 @@ function connected() {
     return testing || !!(mqtt && mqtt.isConnected());
 }
 
+var drinksArrived = null;      // the last drink list, as it came
+
+// The first list, and every other one that is different: a drink was made, changed or deleted.
 function DrinkSubscriber(payload) {
-    if(!started){
+    let answer = parseObject(payload);
+    if (!answer || !Array.isArray(answer.drinks) || payload === drinksArrived) return;
+    drinksArrived = payload;
+    if (started) {
+        guestRedraw(payload);
+    } else {
         generateButtons(payload);
     }
 }
@@ -1880,6 +1895,12 @@ function handleMessage(topic, payload) {
         recipesArrived(payload);
     } else if (topic === TopicAlcohol + "/return") {
         amountSaved(payload);
+    } else if (topic === TopicOwnDrinks + "/return") {
+        ownArrived(payload);
+    } else if (topic === TopicOwnSave + "/return") {
+        ownSaved("save", payload);
+    } else if (topic === TopicOwnDelete + "/return") {
+        ownSaved("delete", payload);
     } else if (topic === TopicIngredients + "/return") {
         showIngredientsAndButton(payload);
     } else if (topic === TopicStep) {
@@ -1917,6 +1938,9 @@ function onConnect() {
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
+    mqtt.subscribe(TopicOwnDrinks + "/return");
+    mqtt.subscribe(TopicOwnSave + "/return", {qos: 1});
+    mqtt.subscribe(TopicOwnDelete + "/return", {qos: 1});
     mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away
     if (live && !liveOver()) {

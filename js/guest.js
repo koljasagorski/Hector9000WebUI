@@ -34,12 +34,15 @@ function guestDrinks(json) {
     }
 }
 
-function guestRedraw() {
-    if (!guestAll) return;   // no list yet, generateButtons() comes later
+// drinks: a new list from the backend, otherwise the same one for another guest
+function guestRedraw(drinks) {
+    let list = drinks || guestAll;
+    if (!list) return;       // no list yet, generateButtons() comes later
+    if (drinks) guestAll = null;
     displays.forEach(function (id) { document.getElementById(id).remove(); });
     displays = [];
     displaystate = 0;
-    generateButtons(guestAll);
+    generateButtons(list);
 }
 
 function guestBlocks() {
