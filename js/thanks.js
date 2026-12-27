@@ -11,6 +11,8 @@ Object.assign(TEXT.es, {thanks: "¡Gracias por tu donación!"});
 Object.assign(TEXT.it, {thanks: "Grazie per la tua donazione!"});
 Object.assign(TEXT.nl, {thanks: "Bedankt voor je donatie!"});
 Object.assign(TEXT.tr, {thanks: "Bağışın için teşekkürler!"});
+Object.assign(TEXT.hi, {thanks: "आपके दान के लिए धन्यवाद!"});
+Object.assign(TEXT.la, {thanks: "Gratias pro dono tuo!"});
 Object.assign(TEXT.tlh, {thanks: "qatlho'!"});
 
 const THANKS = {                // an object, so that tests can change the time

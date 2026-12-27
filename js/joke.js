@@ -9,6 +9,8 @@ Object.assign(TEXT.es, {jokeDare: "¿Te atreves?"});
 Object.assign(TEXT.it, {jokeDare: "Hai il coraggio?"});
 Object.assign(TEXT.nl, {jokeDare: "Durf je het aan?"});
 Object.assign(TEXT.tr, {jokeDare: "Cesaretin var mı?"});
+Object.assign(TEXT.hi, {jokeDare: "हिम्मत है?"});
+Object.assign(TEXT.la, {jokeDare: "Audesne?"});
 Object.assign(TEXT.tlh, {jokeDare: "bIyoH'a'?"});
 
 const JOKE_ID = "joke-afd";     // the backend counts its drinks with numbers

@@ -10,7 +10,7 @@ down (`?rotate=180`, see `HECTOR_ROTATE` in `kiosk.sh`). There could occur probl
 #### Congress design (40C3 "Model Citizens")
 
 The UI uses the [40C3 styleguide](https://events.ccc.de/congress/2026/infos/styleguide/)
-(CC0): colours, the 40C3 logo and the fonts Jersey 10 (SIL OFL 1.1) and Hack (MIT),
+(CC0): colours, the 40C3 logo and the fonts Jersey 10 (SIL OFL 1.1), Hack (MIT) and Teko (SIL OFL 1.1, for Hindi),
 bundled in `fonts/congress/` together with their licenses. All styling is in
 `css/congress.css`.
 
@@ -85,11 +85,11 @@ forces the joke after every successful simulated order. Serve the repository ove
 #### Language
 
 The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Dutch,
-Turkish, Klingon and Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
-scripts), the other real ones in `js/languages.js`: add new ones in all six (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
-`data-text="key"` on the element. The first six are stored in the browser. Klingon and Leetspeak are for fun: they end after
+Turkish, Hindi, Latin, Klingon and Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
+scripts), the other real ones in `js/languages.js`: add new ones in all eight (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
+`data-text="key"` on the element. The first eight are stored in the browser. Klingon and Leetspeak are for fun: they end after
 60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
-last of the first six. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+last of the first eight (Leetspeak after Hindi is made from English). Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
 #### Back to normal when nobody is there
 
