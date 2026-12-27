@@ -1,12 +1,12 @@
 // Screen saver: when nobody has used Hector for a while, silly AI generated clips of cocktail
-// glasses run for a minute, then the page is back for three minutes, and so on. A touch ends it at
+// glasses run for 20 seconds, then the page is back for three minutes, and so on. A touch ends it at
 // once and does nothing else. A quiet line at the bottom tells what Hector has made so far, with the
 // donation code next to it. Never while a drink is made, in Doom or with a window open.
 
 const SAVER = {             // an object, so that tests can shorten the times
     firstS: 30 + 180,       // idle starts 30 s after the last touch, the clips three minutes later
     againS: 180,            // pause between two shows
-    showS: 60
+    showS: 20               // two clips of ten seconds
 };
 Object.assign(TEXT.de, {
     factToday: "Heute schon {n} Drinks gemixt", factLiters: "Heute {n} Liter ausgeschenkt",
@@ -16,10 +16,12 @@ Object.assign(TEXT.en, {
     factToday: "{n} drinks mixed today", factLiters: "{n} litres poured today",
     factTotal: "{n} drinks mixed in total", factFavorite: "Most popular: {n}"
 });
-const FACT_S = 8;           // so long one fact stays
+const FACT_S = 10;          // so long one fact stays: two in a show
 const SAVER_CLIPS = [1, 2, 3, 4, 5, 6].map(function (n) { return "media/saver/" + n + ".mp4"; });
 
-var saver = null;           // {box, video, clips, errors, started} while the clips run
+var saver = null;           // {box, video, fact, firstFact, errors, started} while the clips run
+var saverClips = [];        // still to come, kept from show to show so that every clip gets its turn
+var saverNextFact = 0;      // the next show goes on with the facts here
 var saverEnded = 0;
 
 var facts = {};             // last Hector9000/event/facts of the statistics
@@ -42,7 +44,9 @@ function factTexts() {
 
 function showFact() {
     let texts = factTexts();
-    saver.fact.innerText = texts.length ? texts[Math.floor(secondsSince(saver.started) / FACT_S) % texts.length] : "";
+    let n = saver.firstFact + Math.floor(secondsSince(saver.started) / FACT_S);
+    saver.fact.innerText = texts.length ? texts[n % texts.length] : "";
+    saverNextFact = n + 1;
 }
 
 function saverMayRun() {
@@ -66,10 +70,12 @@ function startSaver() {
     line.append(fact, donate, code);
     box.appendChild(line);
     document.body.appendChild(box);
-    saver = {box: box, video: video, fact: fact, clips: [], errors: 0, started: Date.now()};
+    saver = {box: box, video: video, fact: fact, firstFact: saverNextFact, errors: 0, started: Date.now()};
     video.onended = function () {
-        if (saver) saver.errors = 0;
-        nextClip();
+        if (!saver) return;
+        saver.errors = 0;
+        if (secondsSince(saver.started) >= SAVER.showS) stopSaver();   // no glimpse of a third clip
+        else nextClip();
     };
     video.onerror = clipFailed;
     box.onpointerdown = wakeSaver;
@@ -80,10 +86,10 @@ function startSaver() {
 
 function nextClip() {
     if (!saver) return;
-    if (!saver.clips.length) {   // all of them once in random order, then again
-        saver.clips = SAVER_CLIPS.map(function (c) { return [Math.random(), c]; }).sort().map(function (c) { return c[1]; });
+    if (!saverClips.length) {   // all of them once in random order, then again
+        saverClips = SAVER_CLIPS.map(function (c) { return [Math.random(), c]; }).sort().map(function (c) { return c[1]; });
     }
-    saver.video.src = saver.clips.pop();
+    saver.video.src = saverClips.pop();
     saver.video.play().catch(function (e) {
         if (e.name === "NotAllowedError") stopSaver();   // everything else: onerror, or the clip was changed
     });
