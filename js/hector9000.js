@@ -681,8 +681,8 @@ function generateButtons(drinksjson) {
 started = true;
     var json = JSON.parse(drinksjson);
     addDoomDrink(json);
-    addJokeDrink(json);
     guestDrinks(json);
+    addJokeDrink(json);
     addSurprise(json);
     addWizard(json);
     jl = json.drinks.length;
