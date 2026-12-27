@@ -2,8 +2,8 @@
 // timer. Two taps, because the display goes away for a few minutes and the arm moves once. The updater
 // of the backend (deploy/hector-update --now) tells on Hector9000/system/update/state how it goes. The
 // message is retained: this page is restarted by the update and learns afterwards how it went.
-// The timer of the updater looks every minute and installs in a pause between two guests: it asks here
-// whether there is one. The answer "free" locks the display at once, so nobody can order in between.
+// The timer of the updater looks every minute and installs as soon as no drink is being made: it asks here
+// whether that is so. The answer "free" locks the display at once, so nobody can order in between.
 
 Object.assign(TEXT.de, {
     update: "Update einspielen", updateConfirm: "Nochmal tippen: Update", updateTitle: "Update",
@@ -43,8 +43,7 @@ const UPDATE = {            // an object, so that tests can shorten the times
     newsS: 10 * 60,         // after a restart of the page a result is still news for so long
     closeMs: 60000,         // then the window closes itself, guests want to order
     autoCloseMs: 10000,     // the same after an update nobody asked for
-    touchS: 30,             // a pause: nobody touched the display for so long,
-    workS: 10,              // and the last drink with its donation code and thanks is over for so long
+    editS: 60,              // an own cocktail that is not saved yet is safe for so long after the last touch
     offerMs: 30000          // said "free", but the updater does not begin: open again
 };
 var updateState = null;     // last {state, at} of the machine
@@ -150,17 +149,40 @@ function endUpdate() {
     }
 }
 
-// Somebody who is choosing has answered the first question; guestTick() asks it again when they are gone.
+// No drink is being made, and the last guest has seen the donation code and the thanks. Whoever is still
+// choosing has to wait for the update. A window that opens or closes takes a second: "free" next time.
 function updatePause() {
-    return MM_status === MM_State.CLOSED && !live && !machineBusy && !pump && !doomOverlay && !jokeOverlay && !thanksOverlay
-        && guestQuestion === GUEST_FIRST && secondsSince(lastTouch) >= UPDATE.touchS && secondsSince(awayBusy) >= UPDATE.workS;
+    return [MM_State.CLOSED, MM_State.RUNNING].includes(MM_status) && DM_status !== DM_State.OPENING && DM_status !== DM_State.CLOSING
+        && !live && !machineBusy && !pump && !thanksOverlay
+        && !(updateVisible() && ["ask"].concat(UPDATE_PENDING).includes(updateShown))
+        && !(ownUnsaved() && secondsSince(lastTouch) < UPDATE.editS);
+}
+
+// the update takes the place of whatever is on the display
+function takeOver() {
+    stopDoom("update");
+    stopJoke();
+    if (wizard) closeWizard();
+    if (MM_status === MM_State.CLOSED) {
+        openUpdate();
+        return;
+    }
+    if (DM_status !== DM_State.CLOSED) {
+        uiEvent("back", drinkName, secondsSince(drinkOpened));
+        publish(TopicLED + "deselect", "1");
+        resetDM();
+        DM_status = DM_State.CLOSED;
+    }
+    hidePanels();
+    resetCM();
+    showUpdate(updateState.state);
 }
 
 function pauseAsked() {
     let free = updatePause();
     if (!publish(TopicPause + "/return", free ? "free" : "busy") || !free) return;
     updateState = {state: "installing", at: Math.floor(Date.now() / 1000), auto: true};
-    openUpdate();
+    takeOver();
     updateOffer = setTimeout(endUpdate, UPDATE.offerMs);
 }
 
