@@ -415,6 +415,40 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     overflow-wrap: anywhere;
 }
 
+/* what is in the drink, below its name; the name gives way a little */
+.button.listed {
+    flex-direction: column;
+}
+
+.button.listed > .name {
+    box-sizing: border-box;
+    font-size: 6vh;
+    line-height: 0.95;
+}
+
+.ingredients {
+    flex: none;
+    padding: 0 0.5vw 0.8vh;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 2.9vh;
+    line-height: 1.15;
+}
+
+/* the name stays below the label "ALC" */
+.button.listed.alc {
+    padding-top: 3.4vh;
+}
+
+/* own drinks have up to six ingredients */
+.button.listed.many > .name {
+    font-size: 5vh;
+}
+
+.many > .ingredients {
+    font-size: 2.6vh;
+}
+
 /* ---------- side arrows ---------- */
 .side {
     width: 10%;

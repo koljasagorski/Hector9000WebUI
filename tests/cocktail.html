@@ -31,6 +31,26 @@ async function run() {
     check(list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
     w.langMenuSince = 0;
     w.toggleLanguageMenu(false);
+    // the menu says what is in the drinks, in every language and also with the longest own drink
+    const long = ["Orange Juice", "Pineapple Juice", "Lemon Juice", "Lime Juice", "Tonic Water", "Vodka"].map(name => ({code: name, name, ml: 40, alcohol: name === "Vodka"}));
+    w.guestAdult = true;
+    w.guestRedraw(JSON.stringify({drinks: w.testDrinks.concat({name: "Kolja Spezial Mischung X", id: 1001, own: true, alcohol: true, color: "#FF3070", ingredients: long})}));
+    await doc.fonts.ready;
+    const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
+    check(["surprise", "wizard", "joke-afd", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
+    for (const id of real) {
+        w.applyLanguage(id);
+        const oj = w.eval("INGREDIENTS").find(i => i.en === "Orange Juice")[id];
+        check(listed(5).textContent.startsWith(oj + ", "), "Ingredients in the menu " + id + ": " + listed(5).textContent);
+        for (const button of doc.querySelectorAll(".button.listed")) {
+            const list = button.querySelector(".ingredients"), name = button.querySelector(".name");
+            check(button.scrollHeight <= button.clientHeight && list.scrollWidth <= list.clientWidth &&
+                name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + id + " " + name.textContent);
+        }
+    }
+    w.applyLanguage("de");
+    w.guestAdult = false;
+    w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
     w.guestSince = 0;
     element("guest-quiet").click();
     w.guestSince = 0;

@@ -197,7 +197,7 @@ function wizardCard(drink, i) {
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '">' +
         '<div class="wizard-best">' + (i === 0 ? escapeHtml(t("wizardBest")) : "") + "</div>" +
         '<div class="wizard-name">' + escapeHtml(drink.name) + "</div>" +
-        '<div class="wizard-ingredients">' + drink.ingredients.map(function (e) { return escapeHtml(ingredientName(e.name)); }).join(", ") + "</div></div>";
+        '<div class="wizard-ingredients">' + escapeHtml(ingredientList(drink.ingredients)) + "</div></div>";
 }
 
 function renderWizard() {
