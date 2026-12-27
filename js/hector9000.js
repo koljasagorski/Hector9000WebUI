@@ -260,6 +260,7 @@ function applyLanguage(id) {
     document.documentElement.lang = lang === "leet" ? baseLang : lang;
     document.querySelectorAll("[data-text]").forEach(function (e) { e.innerText = t(e.dataset.text); });
     document.querySelectorAll("[data-title]").forEach(function (e) { e.title = t(e.dataset.title); });
+    document.querySelectorAll("[data-ingredients]").forEach(function (e) { e.innerText = ingredientList(JSON.parse(e.dataset.ingredients)); });
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
@@ -661,13 +662,19 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-function generateButton(name, id, alc, color) {
-    shtml = '<div onclick="openDrinkModal(this)" class="button ';
-    if (alc) {
-        shtml += 'alc';
-    }
-    shtml += '" d_id="' + escapeHtml(id) + '" d_color="' + escapeHtml(color) + '" d_name="' + escapeHtml(name) + '"><div class="name"' + ([SURPRISE_ID, WIZARD_ID].includes(id) ? ' data-text="' + id + '"' : "") + '>' + escapeHtml(name) + "</div></div>";
-    return shtml;
+// What is in the drink, as text in the language of the page. "" for buttons that are no drink (surprise,
+// joke, Doom) and for an old backend that does not tell.
+function ingredientList(ingredients) {
+    return Array.isArray(ingredients) ? ingredients.map(function (i) { return ingredientName(i.name); }).join(", ") : "";
+}
+
+function generateButton(drink) {
+    let list = ingredientList(drink.ingredients);
+    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + '" d_id="' + escapeHtml(drink.id) +
+        '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
+        ([SURPRISE_ID, WIZARD_ID].includes(drink.id) ? ' data-text="' + drink.id + '"' : "") + ">" + escapeHtml(drink.name) + "</div>" +
+        (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
+        "</div>";
 }
 
 function generateButtons(drinksjson) {
@@ -687,11 +694,11 @@ started = true;
         html = '<div class="buttons" id="id' + (i + 1) + '">';
         html += '<div class="row r1">';
         for (j = 0; j < 3; j++) {
-            html += generateButton(json.drinks[(6 * i + j)].name, json.drinks[(6 * i + j)].id, json.drinks[(6 * i + j)].alcohol, json.drinks[(6 * i + j)].color);
+            html += generateButton(json.drinks[6 * i + j]);
         }
         html += '</div><div class="row r2">';
         for (j = 0; j < 3; j++) {
-            html += generateButton(json.drinks[(6 * i + 3 + j)].name, json.drinks[(6 * i + 3 + j)].id, json.drinks[(6 * i + 3 + j)].alcohol, json.drinks[(6 * i + 3 + j)].color);
+            html += generateButton(json.drinks[6 * i + 3 + j]);
         }
         html += '</div></div>';
         cont.insertAdjacentHTML("beforeend", html);   // keeps an open window alive
@@ -704,13 +711,13 @@ started = true;
         html = '<div class="buttons" id="id' + (count + 1) + '"><div class="row r1">';
         if (rest >= 4) {
             for (i = 0; i < 3; i++) {
-                html += generateButton(json.drinks[(ammont + i)].name, json.drinks[(ammont + i)].id, json.drinks[(ammont + i)].alcohol, json.drinks[(ammont + i)].color);
+                html += generateButton(json.drinks[ammont + i]);
             }
             html += '</div><div class="row r2">';
             ct = 3;
         }
         do {
-            html += generateButton(json.drinks[(ammont + ct)].name, json.drinks[(ammont + ct)].id, json.drinks[(ammont + ct)].alcohol, json.drinks[(ammont + ct)].color);
+            html += generateButton(json.drinks[ammont + ct]);
             ct++;
         } while (ct < rest);
         html += '</div></div>';
