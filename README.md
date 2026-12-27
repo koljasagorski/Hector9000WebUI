@@ -209,7 +209,7 @@ serves the UI over `http://127.0.0.1`, so Chromium needs no special flag.
 
 #### Joke cocktail "AfD"
 
-Stands on the first page of the menu, for every guest (`js/joke.js`). A tap shows `media/afd.jpg` for 4 seconds while the LED
+Stands on the first page of the menu, for every guest (`js/joke.js`), with "Do you dare?" in place of the ingredients. A tap shows `media/afd.jpg` for 4 seconds while the LED
 strip blinks red (`Hector9000/LEDStrip/alarm`), then the page is back at its first question. Nothing is mixed or counted.
 With blinking switched off (lightning button) the strip is steadily red.
 
