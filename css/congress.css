@@ -388,7 +388,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     text-decoration-thickness: 0.08em;
 }
 
-.button[d_id="surprise"], .button[d_id="wizard"] {
+.button[d_id="wizard"] {
     border-style: dashed;
 }
 

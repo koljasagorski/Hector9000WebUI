@@ -51,7 +51,7 @@ var wizard = null;         // {questions, answers, best, since} while it is open
 // Called by generateButtons() with the drinks of this guest.
 function addWizard(json) {
     wizardDrinks = json.drinks.filter(function (d) {
-        return d.id !== SURPRISE_ID && !isDoomDrink(d.name) && Array.isArray(d.ingredients) && d.ingredients.length;
+        return !isDoomDrink(d.name) && Array.isArray(d.ingredients) && d.ingredients.length;
     });
     if (wizardDrinks.length > WIZARD_SHOW) {
         json.drinks.unshift({name: t("wizard"), id: WIZARD_ID, alcohol: false});
@@ -87,7 +87,7 @@ function wizardHas(drink, code) {
     return drink.ingredients.some(function (i) { return i.code === code; });
 }
 
-// Whoever asked for alcohol gets alcohol, as with the surprise. The others have only drinks without it.
+// Whoever asked for alcohol gets alcohol. The others have only drinks without it.
 function wizardAvailable() {
     let drinks = wizardDrinks.filter(function (d) { return !missingFor(d.id).length; });
     let strong = drinks.filter(function (d) { return d.alcohol; });
