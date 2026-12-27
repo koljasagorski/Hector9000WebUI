@@ -142,7 +142,8 @@ const TEXT = {
         deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei",
         noGlass: "Kein Glas erkannt", putGlass: "Bitte ein leeres Glas hinstellen, dann geht es von selbst los.",
         oldGlass: "Der letzte Drink steht noch da", swapGlass: "Bitte wegnehmen und ein leeres Glas hinstellen.",
-        mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus"
+        mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus",
+        askCup: "Steht ein Becher drunter?"
     },
     en: {
         langName: "English", langTitle: "Change language",
@@ -179,7 +180,8 @@ const TEXT = {
         deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked",
         noGlass: "No glass found", putGlass: "Please put an empty glass there, then it starts by itself.",
         oldGlass: "The last drink is still there", swapGlass: "Please take it away and put an empty glass there.",
-        mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off"
+        mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off",
+        askCup: "Is there a cup under it?"
     }
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
@@ -806,7 +808,7 @@ function openModal() {
 
 function hidePanels() {
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-stats", "mod-update"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-stats", "mod-update"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -928,13 +930,30 @@ function showIngredientsAndButton(json) {
     }
     document.getElementById("DM_ing_loader").className = "inv";
     document.getElementById("DM_zubereiten").onclick = function () {
-        doseDrink(drinkinfo);
+        askCup(drinkinfo);
     };
     showTaste(drinkinfo);
     for (let i = 0; i < drinkinfo.ingredients.length; i++) {
         document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
     }
     DM_status = DM_State.RUNNING;
+}
+
+// "Order" asks for the cup first, only "yes" starts the drink. Nobody answers: guestTick() closes the window.
+var cupSince = 0;
+
+function askCup(drinkinfo) {
+    if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
+    cupSince = Date.now();
+    document.getElementById("cup-yes").onclick = function () {
+        if (Date.now() - cupSince >= GUEST.tapMs) doseDrink(drinkinfo);   // not the second tap of a double tap on "order"
+    };
+    document.getElementById("mod-drink").className = "inv";
+    document.getElementById("mod-cup").className = "";
+}
+
+function cupBack() {
+    if (Date.now() - cupSince >= GUEST.tapMs) closeDrinkModal();
 }
 
 function doseDrink(drinkinfo) {

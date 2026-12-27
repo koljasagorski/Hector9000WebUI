@@ -42,6 +42,26 @@ async function run() {
     for (let i = 0; i < 30 && !(w.MM_status === 2 && visible("taste") && below()); i++) await sleep(100);
     check(visible("taste") && doc.querySelectorAll("#taste meter").length === 5, "Recipe meters");
     check(below(), "Profile overlaps order");
+    const orders = [];
+    const dose = w.doseDrink;
+    w.doseDrink = drink => orders.push(drink.id);
+    element("DM_zubereiten").click();
+    check(visible("cup-yes") && !visible("mod-drink") && !orders.length, "Question for the cup");
+    element("cup-yes").click();
+    check(!orders.length, "Double tap on order must not answer the question");
+    const window_ = element("mainModal").getBoundingClientRect();
+    for (const id of real) {
+        w.applyLanguage(id);
+        for (const part of ["cup-text", "cup-yes", "cup-back"]) {
+            const box = element(part).getBoundingClientRect();
+            check(box.top >= window_.top && box.bottom <= window_.bottom && element(part).scrollWidth <= element(part).clientWidth + 1, "Cup " + id + " " + part);
+        }
+    }
+    w.applyLanguage("de");
+    w.cupSince = 0;
+    element("cup-yes").click();
+    check(orders.join() === "5", "Yes starts the drink once: " + orders);
+    w.doseDrink = dose;
     w.planArrived(JSON.stringify({drink_id: 5, ingredients: w.testDrinks[4].ingredients}));
     const suggested = () => element("live-cost-sum").textContent;
     step("arm_out");

@@ -293,6 +293,12 @@
             <div id="sorry-text" data-text="noAlcoholNow"></div>
             <div class="CM_button loud" id="sorry-back" onclick="closeDrinkModal()"><div data-text="back">Zurück zur Auswahl</div></div>
         </div>
+        <!-- "Order" asks for a cup before the machine starts (askCup()) -->
+        <div class="inv" id="mod-cup">
+            <div id="cup-text" data-text="askCup">Steht ein Becher drunter?</div>
+            <div class="CM_button loud" id="cup-yes"><div data-text="yes">Ja</div></div>
+            <div class="CM_button" id="cup-back" onclick="cupBack()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
         <!-- How much alcohol is in a drink, filled by renderRecipes() -->
         <div class="inv" id="mod-recipes">
             <h1 id="recipe-title"></h1>
