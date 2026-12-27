@@ -60,9 +60,12 @@ How an ingredient tastes is in `WIZARD_TASTE`: add new ingredients there.
 
 #### Language
 
-The UI is German; the `DE`/`EN` button in the header switches to English and back (stored in the browser). All texts
-are in the `TEXT` table in `js/hector9000.js`: add new ones in both languages and read them with `t("key")`, or put
-`data-text="key"` on the element. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Klingon and
+Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
+scripts), Spanish and Italian in `js/languages.js`: add new ones in all four and read them with `t("key")`, or put
+`data-text="key"` on the element. The first four are stored in the browser. Klingon and Leetspeak are for fun: they end after
+60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
+last of the first four. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
 #### Live status and abort button
 
@@ -111,6 +114,15 @@ asks the backend with `Hector9000/get_positions`, again every 5 s until there is
 order on the touch screen. Only the same button in the settings unlocks it. It is stored in the browser (`localStorage`) and
 survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
 to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
+
+#### Settings: alcohol
+
+"Alkohol sperren" / "Lock alcohol": guests go through everything as usual, but "Order" for a drink with alcohol only says that
+there is none during the day and that they are welcome in the evening. Drinks without alcohol are made. Stored in the browser
+like the lock of the device, and like that one it belongs to this page: the backend still accepts orders from other clients.
+
+"Alkoholmengen" / "Alcohol amounts" lists the drinks with alcohol. Tap one, change its spirits with the arrows in steps of
+5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart. (`js/recipes.js`)
 
 #### LED strip
 
