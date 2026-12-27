@@ -1283,7 +1283,7 @@ const LIVE_MS = {           // an object, so that tests can shorten the times
     abortRepeat: 500, abortMax: 10000, abortHonest: 5000,
     doubleTap: 300,         // the red button is where "order" was: the second tap of a double tap is no abort
     settle: 700,            // no closing sooner after a result or the last tap: people hammer on the red button
-    done: 15000,            // long enough to scan the donation code
+    done: 20000,            // long enough to scan the donation code, 15 s after the thanks (js/thanks.js)
     partial: 30000, failed: 30000, aborted: 8000, silentClose: 60000   // window closes itself
 };
 const LIVE_KEY = "hector9000.running";   // survives a reload in the middle of a drink
@@ -1306,6 +1306,7 @@ function liveOver() {
 
 // Shows this drink from now on. A running abort goes on: it stops whatever the machine does.
 function trackDrink(id, name, items) {
+    stopThanks();   // the text would cover the red button
     document.getElementById("bluescreen").className = "inv";
     if (!live || liveOver()) {
         if (live) stopLiveTimers();
@@ -1319,6 +1320,7 @@ function trackDrink(id, name, items) {
 function stopLiveTimers() {
     clearTimeout(live.silenceTimer);
     clearTimeout(live.closeTimer);
+    clearTimeout(live.thanksTimer);
     clearInterval(live.abortTimer);
 }
 
@@ -1348,7 +1350,6 @@ function liveRuns() {
 function showLive() {
     if (!live) return;
     stopSaver();
-    stopThanks();
     if (MM_status === MM_State.CLOSING || DM_status === DM_State.CLOSING) {
         setTimeout(showLive, 100);
         return;
@@ -1374,6 +1375,7 @@ function finishLive(state) {
     live.overSince = clock();
     if (state === "done" || state === "partial") live.percent = 100;
     live.closeTimer = setTimeout(closeLive, live.blue ? 5000 : LIVE_MS[state]);
+    if (deservesThanks() && !live.blue) live.thanksTimer = setTimeout(showThanks, THANKS.afterMs);   // the blue screen first
     renderLive();
 }
 
@@ -1388,7 +1390,7 @@ function closeLive() {
     if (live.state !== "done" && live.state !== "partial") {
         publish(TopicLED + "deselect", "1");   // otherwise keep the finish animation running
     }
-    if (deservesThanks()) showThanks();
+    if (deservesThanks() && !live.thanked) showThanks();   // closed before it came
     let blue = live.blue;
     live = null;
     askGuest();   // the next guest

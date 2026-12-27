@@ -61,6 +61,6 @@ jobs:
           trap 'kill $!' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/Main.html -o /dev/null
           google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/hector-test" \
-            --virtual-time-budget=26000 --dump-dom http://127.0.0.1:8765/tests/cocktail.html > "$RUNNER_TEMP/result.html"
+            --virtual-time-budget=30000 --dump-dom http://127.0.0.1:8765/tests/cocktail.html > "$RUNNER_TEMP/result.html"
           head -10 "$RUNNER_TEMP/result.html"
           grep -q '<pre id="result">PASS</pre>' "$RUNNER_TEMP/result.html"
