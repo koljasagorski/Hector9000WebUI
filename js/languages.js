@@ -342,15 +342,26 @@ function leet(key, text) {
 
 //--------- The menu behind the language button ---------------
 
+// every language in its own name; also for the first question to a guest (js/guest.js)
+function languageButtons(action, current) {
+    return LANGUAGES.map(function (l) {
+        return '<div class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(TEXT[l.id].langName) + "</div>";
+    }).join("");
+}
+
+function changeLanguage(id) {
+    if (id === lang) return;
+    applyLanguage(id);
+    uiEvent("lang", id);
+}
+
 function toggleLanguageMenu(open) {
     let menu = document.getElementById("lang-menu"), shown = menu.className !== "inv";
     if (open === shown || Date.now() - langMenuSince < GUEST.tapMs) return;   // second tap of a double tap
     langMenuSince = Date.now();
     menu.className = open ? "" : "inv";
     if (open) {
-        document.getElementById("lang-list").innerHTML = LANGUAGES.map(function (l) {
-            return '<div class="' + (l.id === lang ? "loud" : "") + '" onclick="pickLanguage(\'' + l.id + '\')">' + escapeHtml(TEXT[l.id].langName) + "</div>";
-        }).join("");
+        document.getElementById("lang-list").innerHTML = languageButtons("pickLanguage", lang);
     } else {
         guestSince = Date.now();   // the second tap must not hit what is below the menu
         if (wizard) wizard.since = Date.now();
@@ -360,10 +371,7 @@ var langMenuSince = 0;
 
 function pickLanguage(id) {
     if (Date.now() - langMenuSince < GUEST.tapMs) return;
-    if (id !== lang) {
-        applyLanguage(id);
-        uiEvent("lang", id);
-    }
+    changeLanguage(id);
     toggleLanguageMenu(false);
 }
 

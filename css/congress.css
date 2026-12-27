@@ -1831,7 +1831,7 @@ html.rot180 #secret-exit {
     100% { transform: rotate(360deg); }
 }
 
-/* ---------- with or without alcohol, 18 or not (js/guest.js): covers the drinks, not the header ---------- */
+/* ---------- language, with or without alcohol, 18 or not (js/guest.js): covers the drinks, not the header ---------- */
 #guest {
     display: none;
     position: fixed;
@@ -1884,6 +1884,47 @@ html.rot180 #secret-exit {
 #guest-buttons > div:active {
     background-color: var(--muted);
     color: var(--on-muted);
+}
+
+/* the first question: all languages at once, so the language button in the header is not needed */
+#guest-lang-text {
+    font-size: 9vh;
+    margin-bottom: 4vh;
+}
+
+#guest-lang-text > small {
+    display: block;
+    margin-top: 1.5vh;
+    font-size: 6vh;
+}
+
+#guest-langs {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2vh 3vw;
+}
+
+#guest-langs > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--border) solid var(--accent);
+    font-size: 7vh;
+}
+
+#guest-langs > div:active {
+    background-color: var(--muted);
+    color: var(--on-muted);
+}
+
+body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
+.asking-lang :is(#guest-text, #guest-buttons) {
+    display: none;
+}
+
+.asking-lang:not(.closed) #lang-but {
+    visibility: hidden;
 }
 
 #guest-but {

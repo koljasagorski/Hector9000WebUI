@@ -153,7 +153,7 @@ function endUpdate() {
 // Somebody who is choosing has answered the first question; guestTick() asks it again when they are gone.
 function updatePause() {
     return MM_status === MM_State.CLOSED && !live && !machineBusy && !pump && !doomOverlay && !jokeOverlay && !thanksOverlay
-        && guestQuestion === "alcohol" && secondsSince(lastTouch) >= UPDATE.touchS && secondsSince(awayBusy) >= UPDATE.workS;
+        && guestQuestion === GUEST_FIRST && secondsSince(lastTouch) >= UPDATE.touchS && secondsSince(awayBusy) >= UPDATE.workS;
 }
 
 function pauseAsked() {
