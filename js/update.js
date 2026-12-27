@@ -36,12 +36,13 @@ const UPDATE_PENDING = ["checking", "loading", "installing"];
 const UPDATE = {            // an object, so that tests can shorten the times
     answerMs: 10000,        // no answer to the tap for so long: say so
     pendingS: 20 * 60,      // "installing" older than this: that update was cut off
+    lockS: 6 * 60,          // nobody can order while "installing" is younger than this
     newsS: 10 * 60,         // after a restart of the page a result is still news for so long
     closeMs: 60000          // then the window closes itself, guests want to order
 };
 var updateState = null;     // last {state, at} of the machine
 var updateShown = null;     // what the window says
-var updateTimer = null, updateArmTimer = null;
+var updateTimer = null, updateArmTimer = null, updateLockTimer = null;
 var updateArmed = false;
 
 function updateVisible() {
@@ -85,10 +86,24 @@ function updatePending() {
     return !!updateState && UPDATE_PENDING.includes(updateState.state) && updateAge() < UPDATE.pendingS;
 }
 
+// The display is back about a minute before the updater has checked the new version. It asks the controller
+// for the drinks then, who does not answer while a drink is made: the update would be taken for broken and
+// the old version would come back in the middle of the drink. So the window stays until the result is there.
+function updateLocks() {
+    return updateVisible() && updateShown === "installing" && !!updateState && updateAge() < UPDATE.lockS;
+}
+
+function lockUpdate() {
+    clearTimeout(updateLockTimer);
+    document.getElementById("update-close").className = updateLocks() ? "inv" : "CM_button loud";
+    if (updateLocks()) updateLockTimer = setTimeout(lockUpdate, 1000);
+}
+
 function showUpdate(state) {
     updateShown = state;
     document.getElementById("mod-update").className = "";
     renderUpdate();
+    lockUpdate();
     clearTimeout(updateTimer);
     if (state === "ask") {
         updateTimer = setTimeout(function () { if (updateVisible()) showUpdate("silent"); }, UPDATE.answerMs);
