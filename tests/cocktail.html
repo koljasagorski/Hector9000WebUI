@@ -209,6 +209,7 @@ async function run() {
     check(thanks(), "Thanks when somebody closes the window");
     await sleep(400);
     check(!thanks() && w.guestQuestion === "language", "First question after the thanks");
+    const ring = () => w.handleMessage("Hector9000/Hardware/ping", "3");
     await sleep(700);
     step("arm_out");
     w.blueRemaining = 100;
@@ -216,14 +217,34 @@ async function run() {
     await sleep(900);
     check(!thanks(), "Thanks too early");
     await sleep(200);
-    check(thanks() && w.live, "Thanks a second after the bell");
+    check(thanks() && w.live, "Thanks without a bell");
     await sleep(300);
     check(!thanks() && visible("live-donate") && w.live, "Donation code after the thanks");
     element("mod-live").dispatchEvent(new w.PointerEvent("pointerdown", {bubbles: true}));
     element("mod-live").click();
     check(w.live, "Double tap on the thanks must not close the donation code");
+    ring();
+    await sleep(200);
+    check(!thanks(), "Another ring brings no second thanks");
     w.closeLive();
     check(!w.live && !thanks(), "Thanks only once");
+    ring();
+    await sleep(200);
+    check(!thanks(), "Bell without a drink");
+    await sleep(900);
+    for (const early of [false, true]) {
+        step("arm_out");
+        ring();
+        step("arm_in");
+        if (early) ring();
+        step("end", {status: "ok"});
+        if (!early) ring();
+        await sleep(100);
+        check(!thanks(), "Thanks before the stroke");
+        await sleep(100);
+        check(thanks(), "Thanks with the bell");
+    }
+    w.closeLive();
     await sleep(1100);
     step("arm_out");
     step("end", {status: "ok"});

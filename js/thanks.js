@@ -1,8 +1,9 @@
-// "Thank you for your donation" in big letters over the whole page, once after every drink: a second after
+// "Thank you for your donation" in big letters over the whole page, once after every drink: together with
 // the bell. Then the result window with the donation code is back until it closes. If it is closed sooner,
 // or the blue screen was there instead, the text comes on the way to the first question.
-// The controller rings right after the "end" of the drink, so that message is the signal. It also comes
-// if the bell is silent.
+// The signal is the order that moves the finger of the bell: the display gets it at the same moment as the
+// machine. Other rings (settings, alarm, party) have no drink that has just ended. Without a ring the text
+// comes a little later by itself.
 
 Object.assign(TEXT.de, {thanks: "Danke für deine Spende!"});
 Object.assign(TEXT.en, {thanks: "Thank you for your donation!"});
@@ -13,7 +14,9 @@ Object.assign(TEXT.tr, {thanks: "Bağışın için teşekkürler!"});
 Object.assign(TEXT.tlh, {thanks: "qatlho'!"});
 
 const THANKS = {                // an object, so that tests can change the time
-    afterMs: 1000,              // after the bell
+    strikeMs: 150,              // from the order to the first stroke: the finger has to swing out
+    silentMs: 1000,             // no ring for so long after the end of the drink: without it
+    bellMs: 3000,               // a ring later than this after the end is not for the drink
     showMs: 4000
 };
 var thanksOverlay = null;
@@ -23,6 +26,22 @@ var thanksSince = 0;            // clock() when it came
 // Only for a drink that is there: not after an abort, an error or an empty glass.
 function deservesThanks() {
     return live.state === "done" || (live.state === "partial" && !glassEmpty());
+}
+
+// the blue screen comes first
+function planThanks(ms) {
+    clearTimeout(live.thanksTimer);
+    if (deservesThanks() && !live.blue && !live.thanked) live.thanksTimer = setTimeout(showThanks, ms);
+}
+
+function bellArrived() {
+    if (!live) return;
+    if (!liveOver()) {
+        live.bell = live.phase === "arm_in";    // on its way it may overtake the "end" of the drink
+    } else if (!live.bell && clock() - live.overSince < THANKS.bellMs) {
+        live.bell = true;
+        planThanks(THANKS.strikeMs);
+    }
 }
 
 function showThanks() {
