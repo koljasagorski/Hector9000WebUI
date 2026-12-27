@@ -96,7 +96,7 @@ function renderGlass() {
     let amounts = live.items.map(pouredMl);
     let visible = live.items.length && live.items.length <= 6 && live.items.every(function (item, i) {
         return item.ml > 0 && amounts[i] !== null;
-    }) && ["wait", "run", "done", "partial"].includes(live.state) && live.phase !== "refill";
+    }) && ["wait", "run", "done", "partial"].includes(live.state) && !LIVE_WAITS.includes(live.phase);
     box.className = visible ? "" : "inv";
     if (!visible) return;
 

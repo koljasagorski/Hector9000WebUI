@@ -72,6 +72,9 @@ TEXT.es = {
     statLast: "Última bebida hace {n}",
     factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}",
     factHour: "{n} bebidas en la última hora", factYesterday: "Ayer {n} bebidas mezcladas",
+    noGlass: "No veo ningún vaso", putGlass: "Pon un vaso vacío, por favor. Luego empieza solo.",
+    oldGlass: "La última bebida sigue ahí", swapGlass: "Retírala y pon un vaso vacío, por favor.",
+    mixAnyway: "Mezclar igual", glassOn: "Comprobar vaso: sí", glassOff: "Comprobar vaso: no",
     factTotalLiters: "En total {n} litros servidos", factIngredient: "Lo más usado: {name}, {n}"
 };
 
@@ -146,6 +149,9 @@ TEXT.it = {
     statLast: "Ultimo drink {n} fa",
     factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}",
     factHour: "{n} drink nell'ultima ora", factYesterday: "Ieri {n} drink preparati",
+    noGlass: "Nessun bicchiere", putGlass: "Metti un bicchiere vuoto, poi parte da solo.",
+    oldGlass: "L'ultimo drink è ancora lì", swapGlass: "Toglilo e metti un bicchiere vuoto, per favore.",
+    mixAnyway: "Mescola lo stesso", glassOn: "Controllo bicchiere: sì", glassOff: "Controllo bicchiere: no",
     factTotalLiters: "In totale {n} litri versati", factIngredient: "Il più usato: {name}, {n}"
 };
 
@@ -169,7 +175,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "pumpHint", "upd_installing"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "mixAnyway", "pumpHint", "upd_installing"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;

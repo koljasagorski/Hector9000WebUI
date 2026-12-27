@@ -48,6 +48,8 @@ const TopicOwnDrinks = "Hector9000/get_own_drinks";
 const TopicOwnSave = "Hector9000/save_own_drink";
 const TopicOwnDelete = "Hector9000/delete_own_drink";
 const TopicFacts = "Hector9000/event/facts";
+const TopicGlass = "Hector9000/event/glass";
+const TopicGlassCheck = "Hector9000/set_glass_check";
 const TopicTalks = "Hector9000/event/talks";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
@@ -136,7 +138,10 @@ const TEXT = {
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
-        deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei"
+        deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei",
+        noGlass: "Kein Glas erkannt", putGlass: "Bitte ein leeres Glas hinstellen, dann geht es von selbst los.",
+        oldGlass: "Der letzte Drink steht noch da", swapGlass: "Bitte wegnehmen und ein leeres Glas hinstellen.",
+        mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus"
     },
     en: {
         langName: "English", langTitle: "Change language",
@@ -170,7 +175,10 @@ const TEXT = {
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
-        deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked"
+        deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked",
+        noGlass: "No glass found", putGlass: "Please put an empty glass there, then it starts by itself.",
+        oldGlass: "The last drink is still there", swapGlass: "Please take it away and put an empty glass there.",
+        mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off"
     }
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
@@ -254,6 +262,7 @@ function applyLanguage(id) {
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
     applyNoAlcohol(noAlcohol);
+    renderGlassCheck();
     renderWizard();
     renderLive();
     renderUpdate();
@@ -304,6 +313,32 @@ function nextTheme() {
 
 // apply as early as possible (script runs in <head>) to avoid a colour flash
 applyTheme(loadThemeIndex());
+
+//--------- Check for an empty glass ---------------
+// The backend looks at the scale before a drink. It keeps the switch and tells it (retained);
+// an old backend tells nothing, then there is no button.
+
+var glassCheck = null;
+
+function renderGlassCheck() {
+    document.getElementById("glass-but").className = glassCheck === null ? "inv" : "CM_button";
+    document.getElementById("glass-label").innerText = t(glassCheck ? "glassOn" : "glassOff");
+}
+
+function glassArrived(payload) {
+    let e = parseObject(payload);
+    if (!e || typeof e.check !== "boolean") return;
+    glassCheck = e.check;
+    renderGlassCheck();
+}
+
+function toggleGlassCheck() {
+    if (testing) {
+        glassArrived(JSON.stringify({check: !glassCheck}));
+    } else if (!publish(TopicGlassCheck, glassCheck ? "0" : "1", false, 1)) {
+        showToast(t("offline"), 3000);
+    }
+}
 
 //--------- LED strip ---------------
 // Ambient LED mode; events (dosing, finish, cleaning) are handled by the LED server.
@@ -748,6 +783,7 @@ function startup() {
         started = true;
         generateButtons(JSON.stringify({drinks: testDrinks}));
         if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"7": ["Rum"], "8": ["Rum"]}}');
+        glassArrived('{"check": true}');
         factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kiew Mule"}');
     } else {
         setUpMQTT();
@@ -1245,6 +1281,7 @@ function closeModalBack() {
 //              done, partial, failed, aborted   it is over (LIVE_OVER)
 
 const LIVE_OVER = ["done", "partial", "failed", "aborted"];
+const LIVE_WAITS = ["refill", "glass"];   // the machine waits for people
 const LIVE_MS = {           // an object, so that tests can shorten the times
     answer: 20000,          // no sign of the machine after the order, or while it is unsure whether it still works
     silent: 120000,         // nothing heard in the middle of a drink; the backend itself gives up
@@ -1394,9 +1431,9 @@ function tapLive(button) {
     if (button ? !liveOver() && button.contains(live.tapOn) : liveOver() && live.tapped - live.overSince >= LIVE_MS.settle) closeLive();
 }
 
-// A bottle ran empty and the machine waits: "go" = changed, "skip" = without the rest of it.
+// The machine waits. A bottle ran empty: "go" = changed, "skip" = without the rest of it. No empty glass: "go" = anyway.
 function resumeDrink(answer) {
-    if (!live || live.state !== "run" || live.phase !== "refill" || live.answered) return;
+    if (!live || live.state !== "run" || !LIVE_WAITS.includes(live.phase) || live.answered) return;
     if (testing) {
         simulateResume(answer);
     } else if (!publish(TopicResume, answer, false, 1)) {
@@ -1461,7 +1498,7 @@ function planArrived(payload) {
 
 function stepArrived(payload) {
     let e = parseObject(payload);
-    if (!e || !["arm_out", "pour", "poured", "refill", "arm_in", "aborted", "end"].includes(e.phase)) return;
+    if (!e || !["arm_out", "pour", "glass", "poured", "refill", "arm_in", "aborted", "end"].includes(e.phase)) return;
     let starts = e.phase === "arm_out", id = e.drink_id === undefined && live ? live.id : String(e.drink_id);
     machineBusy = e.phase !== "end";
     dismissed = dismissed && machineBusy;
@@ -1487,10 +1524,12 @@ function stepArrived(payload) {
         if (MM_status !== MM_State.RUNNING || document.getElementById("mod-live").className === "inv") showLive();
     }
     dismissed = false;
-    if (e.phase !== "refill" || live.phase !== "refill") live.answered = false;   // it is repeated while the machine waits
+    if (e.phase !== live.phase || (e.phase === "glass" && e.glass !== live.glass)) live.answered = false;   // it is repeated while the machine waits
     live.unsure = false;
     live.steps = true;
     live.phase = e.phase;
+    live.glass = e.glass;   // "none" or "full"
+    live.waited = live.waited || e.phase === "glass";
     liveRuns();
 
     let count = Math.max(1, live.items.length), item = live.items[e.step - 1];
@@ -1614,13 +1653,17 @@ function liveView() {
         case "aborting": return ["fa-cog fa-spin", t("aborting"), "", ""];
         case "unconfirmed": return ["fa-exclamation-triangle", t(connected() ? "notConfirmed" : "offline"), "", t("unplug")];
         case "silent": return ["fa-exclamation-triangle", t(live.accepted ? "silent" : "noAnswer"), "", t(live.accepted ? "unplug" : "startsLate")];
-        case "aborted": return ["fa-hand-paper", t("aborted"), "", t("takeGlass")];
+        case "aborted": return ["fa-hand-paper", t("aborted"), "", live.step || !live.waited ? t("takeGlass") : ""];
         case "done": return ["fa-check", t("done"), "", t(live.abortWanted ? "abortLate" : "cheers")];
         case "partial": return ["fa-exclamation-triangle", t("partial"), "", missingText];
         case "failed": return ["fa-exclamation-triangle", t("failed"), "", missingText];
     }
     let hint = connected() ? "" : t("offline");
     if (live.phase === "arm_out") return ["fa-cog fa-spin", t("armOut"), "", hint];
+    if (live.phase === "glass") {
+        return live.answered ? ["fa-cog fa-spin", t("goingOn"), "", hint]
+            : ["fa-glass-martini-alt", t(live.glass === "full" ? "oldGlass" : "noGlass"), "", hint || t(live.glass === "full" ? "swapGlass" : "putGlass")];
+    }
     if (live.phase === "arm_in") return ["fa-cog fa-spin", t("armIn"), "", hint];
     if (live.phase === "refill" && item) {
         return live.answered ? ["fa-cog fa-spin", t("goingOn"), "", hint]
@@ -1692,8 +1735,9 @@ function renderLive() {
     list.innerHTML = live.items.map(liveRow).join("");
     renderGlass();
     // no begging while something is wrong
-    document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && live.phase !== "refill" ? "" : "inv";
+    document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && !LIVE_WAITS.includes(live.phase) ? "" : "inv";
     document.getElementById("live-refill").className = live.state === "run" && live.phase === "refill" && !live.answered ? "" : "inv";
+    document.getElementById("live-glass").className = live.state === "run" && live.phase === "glass" && !live.answered ? "" : "inv";
     document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
     set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
     document.getElementById("live-close").className = over ? "CM_button" : "inv";
@@ -1717,6 +1761,15 @@ function simulateDrink(drink) {
         });
     };
     step("arm_out");
+    if (testCase === "glass" || testCase === "full") {
+        step("glass", {glass: testCase === "full" ? "full" : "none"});
+        todo.push(function () {
+            let later = todo;
+            todo = [];
+            simulateResume = function () { todo = later; };
+        });
+        step("arm_out");
+    }
     drink.ingredients.forEach(function (ing, i) {
         let at = {step: i + 1, code: ing.code, name: ing.name, valve: i + 1, ml: ing.ammount};
         let empty = testCase === "fail" && i === 1;
@@ -1758,7 +1811,7 @@ function simulateDrink(drink) {
     let timer = setInterval(function () {
         if (todo.length) {
             todo.shift()();
-        } else if (live && live.phase === "refill" && !liveOver()) {
+        } else if (live && LIVE_WAITS.includes(live.phase) && !liveOver()) {
             return;   // waits for an answer
         } else {
             clearInterval(timer);
@@ -1949,6 +2002,8 @@ function handleMessage(topic, payload) {
         progressArrived(payload);
     } else if (topic === TopicBottles) {
         emptyArrived(payload);
+    } else if (topic === TopicGlass) {
+        glassArrived(payload);
     } else if (topic === TopicFacts) {
         factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
@@ -1978,6 +2033,7 @@ function onConnect() {
     mqtt.subscribe(TopicPour);
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
+    mqtt.subscribe(TopicGlass, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicStats + "/return");

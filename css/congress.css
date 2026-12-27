@@ -811,7 +811,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     white-space: nowrap;
 }
 
-#live-refill {
+#live-refill, #live-glass {
     flex: none;
     width: 44vh;
     display: flex;
@@ -820,7 +820,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 5vh;
 }
 
-#live-refill > .CM_button {
+#live-refill > .CM_button, #live-glass > .CM_button {
     flex: 1;
     font-size: inherit;
 }
