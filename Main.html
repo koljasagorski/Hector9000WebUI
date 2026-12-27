@@ -170,6 +170,10 @@
                     <div class="CM_button loud" onclick="resumeDrink('go')"><div data-text="goOn">Gewechselt, weiter</div></div>
                     <div class="CM_button" onclick="resumeDrink('skip')"><div data-text="goWithout">Ohne weiter</div></div>
                 </div>
+                <!-- no empty glass on the scale -->
+                <div id="live-glass" class="inv">
+                    <div class="CM_button" onclick="resumeDrink('go')"><div data-text="mixAnyway">Trotzdem mixen</div></div>
+                </div>
                 <div id="live-donate">
                     <div data-text="donate">Spende bar oder digital</div>
                     <img src="media/donate.svg" alt="https://spenden.c3re.de">
@@ -229,6 +233,9 @@
                     </div>
                     <div class="CM_button" id="alcohol-but" onclick="toggleNoAlcohol()">
                         <div id="alcohol-label"></div>
+                    </div>
+                    <div class="inv" id="glass-but" onclick="toggleGlassCheck()">
+                        <div id="glass-label"></div>
                     </div>
                     <div class="CM_button" onclick="openRecipes()">
                         <div data-text="amounts">Alkoholmengen</div>
