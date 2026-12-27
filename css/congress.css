@@ -318,12 +318,12 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 /* ---------- drink pages ---------- */
 .buttons {
-    width: 80%;
+    width: 76%;
     height: 90%;
     overflow-y: hidden;
     position: fixed;
     top: 15%;
-    right: 10%;
+    right: 12%;   /* also in showPage() */
     display: flex;
     flex-direction: column;
     transition-property: right;
@@ -347,7 +347,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 /* non-alcoholic: quiet (outlined) box */
 .button {
-    width: 28%;
+    width: 30%;
     height: 90%;
     margin-right: auto;
     margin-left: auto;
@@ -451,7 +451,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 /* ---------- side arrows ---------- */
 .side {
-    width: 10%;
+    width: 12%;
     height: 85%;
     position: fixed;
     top: 15%;
@@ -469,22 +469,64 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     left: 0;
 }
 
-#right-but, #left-but {
-    margin: auto;
-}
-
 .side-but {
+    width: 9vw;
+    height: 46vh;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: var(--border) solid var(--accent);
     color: var(--accent);
-    padding: 0 0.5vw;
 }
 
-.side-but:active {
+.side:active > .side-but {
     background-color: var(--accent);
     color: var(--on-accent);
 }
 
 .fas-s {
-    font-size: 20vh !important;
+    font-size: 24vh !important;
+}
+
+/* ---------- which page of the drinks ---------- */
+#pages {
+    position: fixed;
+    left: 12%;
+    bottom: 0;
+    width: 76%;
+    height: 8vh;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2vw;
+    font-family: var(--font-head);
+    font-size: 6.5vh;
+    line-height: 1;
+    pointer-events: none;
+}
+
+#page-dots {
+    display: flex;
+    gap: 1.2vw;
+}
+
+#page-dots > i {
+    width: 3vh;
+    height: 3vh;
+    box-sizing: border-box;
+    border: 0.5vh solid var(--accent);
+}
+
+#page-dots > .now {
+    background-color: var(--accent);
+}
+
+/* nothing to turn; the strips stay, a tap next to a window closes it */
+.one-page :is(#pages, .side-but) {
+    display: none;
 }
 
 /* ---------- modal ---------- */

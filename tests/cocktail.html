@@ -51,6 +51,22 @@ async function run() {
         }
     }
     w.applyLanguage("de");
+    // the pages: big arrows, the page number below the drinks, nothing of it with a single page
+    const pages = doc.querySelectorAll(".buttons").length, number = () => element("page-number").textContent;
+    w.guestShow(null);
+    w.guestSince = 0;
+    check(pages > 1 && number() === "1 / " + pages && element("page-dots").children.length === pages, "Page number " + number());
+    element("left-side").click();
+    check(number() === pages + " / " + pages, "Before the first page comes the last one");
+    element("right-side").click();
+    element("right-side").click();
+    check(number() === "2 / " + pages && [...element("page-dots").children].findIndex(d => d.className === "now") === 1, "Second page");
+    const bar = element("page-number").getBoundingClientRect(), arrow = element("right-but").getBoundingClientRect();
+    check([...doc.querySelectorAll(".button")].every(b => b.getBoundingClientRect().bottom <= bar.top) && bar.bottom <= 480, "Page number covers drinks");
+    check(arrow.width >= 70 && arrow.height >= 200, "Arrows are too small");
+    w.guestRedraw(JSON.stringify({drinks: w.testDrinks.slice(0, 2)}));
+    check(!visible("pages") && !visible("right-but"), "One page needs no arrows");
+    w.guestShow("language");
     w.guestAdult = false;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
     w.guestRedraw();
