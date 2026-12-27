@@ -1,0 +1,24 @@
+name: Cocktail screenshots
+on:
+  push:
+    branches: [preview/hector-cocktail-screens]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install playwright==1.56.0
+      - name: Capture the simulator at kiosk resolution
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          mkdir -p screens
+          python3 tests/cocktail_screens.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hector-screens
+          path: screens/*.png
+          retention-days: 1
