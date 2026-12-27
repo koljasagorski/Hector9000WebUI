@@ -62,6 +62,7 @@ function guestShow(question) {
 function askGuest() {
     let redraw = guestAdult;
     guestAdult = false;
+    closeWizard();
     guestShow("alcohol");
     if (redraw) guestRedraw();
 }

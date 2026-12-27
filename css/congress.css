@@ -345,7 +345,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     text-decoration-thickness: 0.08em;
 }
 
-.button[d_id="surprise"] {
+.button[d_id="surprise"], .button[d_id="wizard"] {
     border-style: dashed;
 }
 
@@ -1277,6 +1277,124 @@ html.rot180 #secret-exit {
 
 .asking #guest-but {
     display: none;
+}
+
+/* ---------- cocktail wizard (js/wizard.js): covers the drinks, not the header ---------- */
+#wizard {
+    display: none;
+    position: fixed;
+    top: 17%;
+    left: 0;
+    width: 100%;
+    height: 83%;
+    z-index: 91;
+    box-sizing: border-box;
+    padding: 1vh 6vw 4vh;
+    flex-direction: column;
+    background-color: var(--bg);
+    font-family: var(--font-head);
+    letter-spacing: 0.025em;
+    text-align: center;
+    line-height: 1;
+}
+
+.wizard #wizard {
+    display: flex;
+}
+
+#wizard-step {
+    font-size: 4.5vh;
+}
+
+#wizard-text {
+    margin: 1vh 0 3vh;
+    font-size: 10vh;
+}
+
+#wizard-choices {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 3vh 3vw;
+}
+
+#wizard-choices.many {
+    flex-wrap: wrap;
+}
+
+#wizard-choices > div {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-sizing: border-box;
+    padding: 1vh 1vw;
+    border: var(--border) solid var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-size: 9vh;
+}
+
+#wizard-choices.many > div {
+    flex-basis: 30%;
+}
+
+#wizard-choices.four > div {
+    flex-basis: 40%;
+}
+
+#wizard-choices > .wizard-drink {
+    justify-content: flex-start;
+    gap: 2vh;
+}
+
+#wizard-choices > .wizard-drink:not(.alc) {
+    background-color: transparent;
+    color: var(--fg);
+}
+
+.wizard-best {
+    height: 4.5vh;
+    align-self: flex-start;
+    font-size: 4.5vh;
+}
+
+.wizard-name {
+    margin: auto 0;
+    font-size: 8.5vh;
+    overflow-wrap: anywhere;
+}
+
+.wizard-ingredients {
+    font-family: var(--font-body);
+    font-size: 3.2vh;
+    line-height: 1.25;
+    letter-spacing: 0;
+}
+
+#wizard-buttons {
+    flex: none;
+    height: 12vh;
+    margin-top: 3vh;
+    display: flex;
+    gap: 3vw;
+}
+
+#wizard-buttons > div {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--border) solid var(--accent);
+    font-size: 6vh;
+}
+
+#wizard-choices > div:active, #wizard-buttons > div:active {
+    background-color: var(--muted) !important;
+    color: var(--on-muted) !important;
 }
 
 /* ---------- out of service: covers the drinks and the guest question, not the header ---------- */

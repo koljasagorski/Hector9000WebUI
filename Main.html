@@ -14,6 +14,7 @@
     <script src="js/mqtt.js"></script>
     <script src="js/hector9000.js"></script>
     <script src="js/guest.js"></script>
+    <script src="js/wizard.js"></script>
     <script src="js/saver.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
@@ -96,6 +97,13 @@
             <div onclick="guestAnswer(true)"><span id="guest-loud"></span></div>
             <div onclick="guestAnswer(false)"><span id="guest-quiet"></span></div>
         </div>
+    </div>
+    <!-- Cocktail wizard: questions, then the drinks that fit (js/wizard.js) -->
+    <div id="wizard">
+        <div id="wizard-step"></div>
+        <div id="wizard-text"></div>
+        <div id="wizard-choices"></div>
+        <div id="wizard-buttons"></div>
     </div>
     <!-- Switched off in the settings: covers the drinks, not the header (applyOutOfService()) -->
     <div id="closed">
