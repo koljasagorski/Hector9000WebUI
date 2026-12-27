@@ -54,6 +54,10 @@ TEXT.es = {
     ownDelete: "Eliminar", ownSure: "¿Eliminar de verdad?", ownDeleted: "Eliminado", space: "Espacio",
     amounts: "Cantidad de alcohol", amountsNone: "No hay cócteles con alcohol", asRecipe: "Receta: {n} ml", save: "Guardar", saved: "Guardado",
     notSaved: "No guardado",
+    stats: "Estadísticas", statToday: "Hoy", statHour: "Última hora", statYesterday: "Ayer", statTotal: "En total",
+    statDrinks: "Bebidas más populares", statIngredients: "Lo más usado", statNone: "Todavía no hay bebidas mezcladas",
+    statSilent: "El servicio de estadísticas no responde", statBest: "Día récord {date}: {n}", statAlcohol: "Con alcohol: {n} %",
+    statLast: "Última bebida hace {n}",
     factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}"
 };
 
@@ -110,6 +114,10 @@ TEXT.it = {
     ownDelete: "Elimina", ownSure: "Eliminare davvero?", ownDeleted: "Eliminato", space: "Spazio",
     amounts: "Quantità di alcol", amountsNone: "Nessun cocktail alcolico", asRecipe: "Ricetta: {n} ml", save: "Salva", saved: "Salvato",
     notSaved: "Non salvato",
+    stats: "Statistiche", statToday: "Oggi", statHour: "Ultima ora", statYesterday: "Ieri", statTotal: "In totale",
+    statDrinks: "Drink più amati", statIngredients: "Più usati", statNone: "Ancora nessun drink preparato",
+    statSilent: "Il servizio statistiche non risponde", statBest: "Giorno record {date}: {n}", statAlcohol: "Con alcol: {n} %",
+    statLast: "Ultimo drink {n} fa",
     factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}"
 };
 

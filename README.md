@@ -34,7 +34,8 @@ check: nobody verifies the answer, the people at the bar still have to look.
 #### Screen saver
 
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
-60 s, then the page is back for three minutes, and so on (`js/saver.js`). A touch ends them and
+20 s (two clips, the next show goes on with the next two), then the page is back for three minutes,
+and so on (`js/saver.js`). A touch ends them and
 does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
 
@@ -139,6 +140,13 @@ bottles that are connected are offered; at most 6 ingredients, 300 ml together a
 (`Hector9000/save_own_drink`, `Hector9000/delete_own_drink`) and sends the new drink list, so the drink is on the menu at once
 and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise and prices. The amounts of own
 cocktails are changed here, they are not in the list "Alcohol amounts". Spirits are poured first, then the largest amount.
+
+#### Settings: statistics
+
+"Statistik" / "Statistics" shows drinks and litres today and in total, the last hour, yesterday, the five most popular drinks and
+the five most used ingredients (both in total), the best day and how many drinks had alcohol. The statistics service of the backend
+answers `Hector9000/get_stats`; the page asks again every 10 s while the window is open and says so if there is no answer, for
+example from a backend that is too old. (`js/stats.js`)
 
 #### LED strip
 

@@ -18,6 +18,7 @@
     <script src="js/saver.js"></script>
     <script src="js/recipes.js"></script>
     <script src="js/owndrinks.js"></script>
+    <script src="js/stats.js"></script>
     <script src="js/languages.js"></script>
     <script src="js/away.js"></script>
     <script src="js/joke.js"></script>
@@ -230,6 +231,9 @@
                     <div class="CM_button" onclick="openOwn()">
                         <div data-text="own">Eigene Cocktails</div>
                     </div>
+                    <div class="CM_button" onclick="openStats()">
+                        <div data-text="stats">Statistik</div>
+                    </div>
                     <div class="CM_button loud" id="CM_close" onclick="closeConfigModal()">
                         <div data-text="close">Schließen</div>
                     </div>
@@ -265,6 +269,17 @@
                 <div id="own-ok" onclick="ownNameDone()"><div>OK</div></div>
                 <div id="own-save" onclick="saveOwn()"><div data-text="save">Speichern</div></div>
             </div>
+        </div>
+        <!-- What Hector has made so far, filled by renderStats() (js/stats.js) -->
+        <div class="inv" id="mod-stats">
+            <h1 data-text="stats">Statistik</h1>
+            <div id="stats-note"></div>
+            <div id="stats-body">
+                <div id="stats-tiles"></div>
+                <div id="stats-rankings"></div>
+                <div id="stats-more"></div>
+            </div>
+            <div class="CM_button loud" id="stats-back" onclick="closeStats()"><div data-text="toSettings">Zurück</div></div>
         </div>
         <!-- Which bottle belongs on which position, filled by bottlesArrived(). Each has a button that opens it and pumps. -->
         <div class="inv" id="mod-bottles">
