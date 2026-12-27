@@ -135,7 +135,7 @@ const TEXT = {
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
         goOn: "Gewechselt, weiter", goWithout: "Ohne weiter", goingOn: "Geht weiter …",
-        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", surprise: "Überrasch mich", allEmpty: "Gerade ist nichts verfügbar",
+        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", allEmpty: "Gerade ist nichts verfügbar",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
@@ -173,7 +173,7 @@ const TEXT = {
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
         goOn: "Changed, go on", goWithout: "Go on without", goingOn: "Going on …",
-        refilled: "Refilled", isEmpty: "Not available. Empty:", surprise: "Surprise me", allEmpty: "Nothing is available right now",
+        refilled: "Refilled", isEmpty: "Not available. Empty:", allEmpty: "Nothing is available right now",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
@@ -662,7 +662,7 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-// What is in the drink, as text in the language of the page. "" for buttons that are no drink (surprise,
+// What is in the drink, as text in the language of the page. "" for buttons that are no drink (wizard,
 // joke, Doom) and for an old backend that does not tell.
 function ingredientList(ingredients) {
     return Array.isArray(ingredients) ? ingredients.map(function (i) { return ingredientName(i.name); }).join(", ") : "";
@@ -672,7 +672,7 @@ function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
     return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
-        ([SURPRISE_ID, WIZARD_ID].includes(drink.id) ? ' data-text="' + drink.id + '"' : "") + ">" + escapeHtml(drink.name) + "</div>" +
+        (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '"' : "") + ">" + escapeHtml(drink.name) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         "</div>";
 }
@@ -683,7 +683,6 @@ started = true;
     addDoomDrink(json);
     guestDrinks(json);
     addJokeDrink(json);
-    addSurprise(json);
     addWizard(json);
     jl = json.drinks.length;
     cont = document.getElementById("content");
@@ -732,7 +731,7 @@ started = true;
     showMissing();
 }
 
-//--------- Empty bottles and the surprise ---------------
+//--------- Empty bottles ---------------
 
 var emptyBottles = {empty: [], drinks: {}};   // codes of the empty bottles, drink id -> what it misses
 
@@ -754,33 +753,6 @@ function showMissing() {
     document.querySelectorAll(".button").forEach(function (b) {
         b.classList.toggle("gone", missingFor(b.getAttribute("d_id")).length > 0);
     });
-}
-
-const SURPRISE_ID = "surprise";
-var lastSurprise = null;
-
-function addSurprise(json) {
-    if (json.drinks.filter(function (d) { return !isDoomDrink(d.name) && d.id !== JOKE_ID; }).length < 2) return;
-    json.drinks.unshift({name: t("surprise"), id: SURPRISE_ID, alcohol: false});
-}
-
-// One of the drinks on the page that can be made. Whoever wants alcohol gets alcohol, the others have
-// only drinks without it on the page anyway. Opens the drink window: "back" and again for another one.
-function surprise() {
-    let all = Array.from(document.querySelectorAll(".button:not(.gone)")).filter(function (b) {
-        return ![SURPRISE_ID, WIZARD_ID, JOKE_ID].includes(b.getAttribute("d_id")) && !isDoomDrink(b.getAttribute("d_name"));
-    });
-    let strong = all.filter(function (b) { return b.classList.contains("alc"); });
-    let from = strong.length ? strong : all;
-    let others = from.filter(function (b) { return b.getAttribute("d_name") !== lastSurprise; });
-    if (others.length) from = others;
-    if (!from.length) {
-        showToast(t("allEmpty"), 3000);
-        return;
-    }
-    let pick = from[Math.floor(Math.random() * from.length)];
-    lastSurprise = pick.getAttribute("d_name");
-    openDrinkModal(pick);
 }
 
 function startup() {
@@ -887,10 +859,6 @@ function openDrinkModal(drinkinfo) {
         }
         if (drinkinfo.getAttribute("d_id") === JOKE_ID) {
             startJoke();
-            return;
-        }
-        if (drinkinfo.getAttribute("d_id") === SURPRISE_ID) {
-            surprise();
             return;
         }
         if (drinkinfo.getAttribute("d_id") === WIZARD_ID) {

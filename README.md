@@ -50,14 +50,11 @@ upcoming talks there are only clips. If the server has not confirmed the schedul
 A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
 nothing without it) and shows the small donation code.
 
-#### Empty bottles and "surprise me"
+#### Empty bottles
 
 If nothing comes out of a bottle, the backend publishes `Hector9000/event/bottles` (retained). Every drink that needs it is
 crossed out and cannot be ordered; a tap tells what is empty. After the bottle was changed: settings, "Flaschen & Wartung" /
 "Bottles & service", "Aufgefüllt" / "Refilled" next to the bottle (`Hector9000/bottle_refilled`).
-
-"Überrasch mich" / "Surprise me" opens a random drink that can be made: with alcohol for guests who asked for alcohol,
-without for everybody else. "Back" and another tap picks a different one.
 
 #### Cocktail wizard
 
@@ -178,7 +175,7 @@ ingredients so that the glass stays as full. (`js/recipes.js`)
 amounts with the arrows (5 ml steps, faster while the finger stays), save. Tap one in the list to change or delete it. Only
 bottles that are connected are offered; at most 6 ingredients, 300 ml together and 100 ml of spirits. The backend keeps them
 (`Hector9000/save_own_drink`, `Hector9000/delete_own_drink`) and sends the new drink list, so the drink is on the menu at once
-and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise and donation. The amounts of own
+and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard and donation. The amounts of own
 cocktails are changed here, they are not in the list "Alcohol amounts". Spirits are poured first, then the largest amount.
 
 #### Settings: statistics

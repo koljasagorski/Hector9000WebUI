@@ -39,7 +39,7 @@ async function run() {
     check(jokes(), "Joke on the first page");
     await doc.fonts.ready;
     const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
-    check(["surprise", "wizard", "joke-afd", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
+    check(["wizard", "joke-afd", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
     for (const id of real) {
         w.applyLanguage(id);
         const oj = w.eval("INGREDIENTS").find(i => i.en === "Orange Juice")[id];
