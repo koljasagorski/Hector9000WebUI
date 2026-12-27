@@ -691,6 +691,10 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     margin-left: auto;   /* next to the percentage */
 }
 
+#live-cost-sum {
+    font-size: 9vh;
+}
+
 #live-cost, #live-percent, #live-ml, .live-ing-ml {
     flex: none;
     white-space: nowrap;

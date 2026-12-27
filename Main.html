@@ -170,7 +170,7 @@
         </div>
         <!-- Live status while a drink is made, filled by renderLive(). The red button works on touch, not on release. -->
         <div class="inv" id="mod-live" onpointerdown="touchLive(event)" onclick="tapLive()">
-            <div id="live-head"><div id="live-name"></div><div id="live-cost"></div><div id="live-percent"></div><div id="live-dismiss" onclick="tapLive(this)"><div data-text="close">Schließen</div></div></div>
+            <div id="live-head"><div id="live-name"></div><div id="live-cost"><span id="live-cost-label"></span> <span id="live-cost-sum"></span></div><div id="live-percent"></div><div id="live-dismiss" onclick="tapLive(this)"><div data-text="close">Schließen</div></div></div>
             <div id="live-status"><i id="live-icon"></i><div id="live-text"></div><div id="live-ml"></div></div>
             <div id="live-bar"><div id="live-fill"></div></div>
             <div id="live-body">

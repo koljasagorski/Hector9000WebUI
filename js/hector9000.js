@@ -129,7 +129,7 @@ const TEXT = {
         notConfirmed: "Die Maschine bestätigt den Abbruch nicht!", unplug: "Im Notfall sofort den Netzstecker ziehen!",
         noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
         silent: "Die Maschine meldet sich nicht mehr",
-        cost: "Einkauf aufgerundet", donate: "Spende bar oder digital",
+        cost: "Spendenvorschlag", donate: "Spende bar oder digital",
         bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
@@ -166,7 +166,7 @@ const TEXT = {
         notConfirmed: "The machine does not confirm the stop!", unplug: "In an emergency unplug the machine now!",
         noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
         silent: "The machine went silent",
-        cost: "Groceries rounded up", donate: "Donate: cash or digital",
+        cost: "Suggested donation", donate: "Donate: cash or digital",
         bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
@@ -1689,8 +1689,11 @@ function pouredMl(item, i) {
     return i < live.step - 1 || live.state === "done" ? item.ml || null : live.step ? 0 : null;
 }
 
-// What the ingredients in the glass cost in the shop, "" if we cannot tell. Generously rounded up
+// Suggested donation: what the ingredients in the glass cost in the shop plus half of it (DONATE_FACTOR),
+// "" if we cannot tell. It is more than the shop price, so the label must not call it that. Rounded up
 // for a donation: to 10 cents while it counts, to 50 cents when the drink is ready.
+const DONATE_FACTOR = 1.5;
+
 function costText() {
     let sum = 0;
     let priced = live.items.filter(function (item, i) {
@@ -1701,8 +1704,8 @@ function costText() {
     });
     if (!priced.length) return "";
     let step = live.state === "done" || live.state === "partial" ? 50 : 10;
-    let euro = (Math.ceil(sum / 1000 / step) * step / 100).toFixed(2);
-    return t("cost") + " " + (baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €");
+    let euro = (Math.ceil(sum * DONATE_FACTOR / 1000 / step) * step / 100).toFixed(2);
+    return baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €";
 }
 
 const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};
@@ -1722,7 +1725,9 @@ function renderLive() {
     let set = function (id, text) { document.getElementById(id).innerText = text; };
     document.getElementById("mod-live").dataset.state = live.state;
     set("live-name", live.name);
-    set("live-cost", costText());
+    let cost = costText();
+    set("live-cost-label", cost && t("cost"));
+    set("live-cost-sum", cost);
     set("live-percent", Math.round(live.percent) + " %");
     document.getElementById("live-fill").style.transform = "scaleX(" + live.percent / 100 + ")";
     let icon = "fas " + view[0], i = document.getElementById("live-icon");

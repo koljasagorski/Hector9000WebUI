@@ -117,9 +117,9 @@ ingredients as a checklist, the overall progress and a big red button until the 
 - The window closes itself after a result; a tap closes it earlier. If an ingredient is missing, it is named. If nothing is
   heard for 20 s after the order or for 120 s in the middle of a drink (20 s if the connection was lost meanwhile, because the
   end may have been missed), the UI shows an error that can be closed. The times are in `LIVE_MS`.
-- "Einkauf aufgerundet 1,00 €" next to the percentage counts up what the ingredients in the glass cost in the shop, a hint for
-  a donation. The prices are in `PRICES` in `js/hector9000.js` (cents per litre, German shops, December 2026, rounded
-  down): change them there. The sum is rounded up, to 10 cents while it counts and to 50 cents when the drink is ready.
+- "Spendenvorschlag 1,50 €" next to the percentage is a suggested donation that counts up with the drink: what the ingredients
+  in the glass cost in the shop, times `DONATE_FACTOR` (1.5), rounded up to 10 cents while it counts and to 50 cents when
+  the drink is ready. The prices are in `PRICES` in `js/hector9000.js` (cents per litre, German shops, December 2026).
   An ingredient without a price is not counted.
 - Next to the ingredients there is a donation code of the c3RE e.V. (`media/donate.svg`, a link to
   https://spenden.c3re.de), not while something is wrong or aborted. The window stays open for 15 s after the
