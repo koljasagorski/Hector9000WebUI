@@ -37,7 +37,9 @@ Three minutes after Hector went idle (30 s without a touch) the clips in `media/
 20 s (two clips, the next show goes on with the next two), then the page is back for three minutes,
 and so on (`js/saver.js`). A touch ends them and
 does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
-Raspberry Pi 3 can play them. Other clips: same names, or change `SAVER_CLIPS`.
+Raspberry Pi 3 can play them: ingredients in slow motion (1, 2), grenadine in juice (3), inside the machine (4, 5), a hacker
+bar at night (6) and a miniature world (7, 8). Other clips: same names, or change `SAVER_CLIPS`; keep the lower quarter calm
+and dark for the line below.
 
 A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
 nothing without it) and shows the small donation code.

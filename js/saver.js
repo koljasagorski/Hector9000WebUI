@@ -1,5 +1,5 @@
-// Screen saver: when nobody has used Hector for a while, silly AI generated clips of cocktail
-// glasses run for 20 seconds, then the page is back for three minutes, and so on. A touch ends it at
+// Screen saver: when nobody has used Hector for a while, calm AI generated clips of drinks
+// run for 20 seconds, then the page is back for three minutes, and so on. A touch ends it at
 // once and does nothing else. A quiet line at the bottom tells what Hector has made so far, with the
 // donation code next to it. Never while a drink is made, in Doom or with a window open.
 
@@ -17,7 +17,7 @@ Object.assign(TEXT.en, {
     factTotal: "{n} drinks mixed in total", factFavorite: "Most popular: {n}"
 });
 const FACT_S = 10;          // so long one fact stays: two in a show
-const SAVER_CLIPS = [1, 2, 3, 4, 5, 6].map(function (n) { return "media/saver/" + n + ".mp4"; });
+const SAVER_CLIPS = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return "media/saver/" + n + ".mp4"; });
 
 var saver = null;           // {box, video, fact, firstFact, errors, started} while the clips run
 var saverClips = [];        // still to come, kept from show to show so that every clip gets its turn

@@ -51,4 +51,4 @@ jobs:
           grep -q 'js/update.js' Main.html
           grep -q 'js/joke.js' Main.html
           test -s media/afd.jpg
-          test "$(git ls-files media/saver | wc -l)" -eq 6
+          test "$(git ls-files media/saver | wc -l)" -eq 8
