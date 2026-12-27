@@ -1,5 +1,8 @@
-// "Thank you for your donation" in big letters over the whole page, once after every drink: when the result
-// window closes, by itself or by a tap, and before the guest is back at the first question.
+// "Thank you for your donation" in big letters over the whole page, once after every drink: a second after
+// the bell. Then the result window with the donation code is back until it closes. If it is closed sooner,
+// or the blue screen was there instead, the text comes on the way to the first question.
+// The controller rings right after the "end" of the drink, so that message is the signal. It also comes
+// if the bell is silent.
 
 Object.assign(TEXT.de, {thanks: "Danke für deine Spende!"});
 Object.assign(TEXT.en, {thanks: "Thank you for your donation!"});
@@ -10,6 +13,7 @@ Object.assign(TEXT.tr, {thanks: "Bağışın için teşekkürler!"});
 Object.assign(TEXT.tlh, {thanks: "qatlho'!"});
 
 const THANKS = {                // an object, so that tests can change the time
+    afterMs: 1000,              // after the bell
     showMs: 4000
 };
 var thanksOverlay = null;
@@ -23,6 +27,7 @@ function deservesThanks() {
 
 function showThanks() {
     stopThanks();
+    if (live) live.thanked = true;
     thanksOverlay = document.createElement("div");
     thanksOverlay.id = "thanks-overlay";
     thanksOverlay.innerText = t("thanks");
@@ -34,11 +39,12 @@ function showThanks() {
     thanksTimer = setTimeout(stopThanks, THANKS.showMs);
 }
 
-// also called when a drink starts: the text would cover the red button
+// also called when a drink starts
 function stopThanks() {
     if (!thanksOverlay) return;
     clearTimeout(thanksTimer);
     thanksOverlay.remove();
     thanksOverlay = null;
     guestSince = Date.now();    // a tap meant for the text must not answer the question below
+    if (live) live.tapped = clock();   // or close the donation code
 }
