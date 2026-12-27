@@ -75,6 +75,7 @@ TEXT.es = {
     noGlass: "No veo ningún vaso", putGlass: "Pon un vaso vacío, por favor. Luego empieza solo.",
     oldGlass: "La última bebida sigue ahí", swapGlass: "Retírala y pon un vaso vacío, por favor.",
     mixAnyway: "Mezclar igual", glassOn: "Comprobar vaso: sí", glassOff: "Comprobar vaso: no",
+    askCup: "¿Hay un vaso debajo?",
     factTotalLiters: "En total {n} litros servidos", factIngredient: "Lo más usado: {name}, {n}"
 };
 
@@ -152,6 +153,7 @@ TEXT.it = {
     noGlass: "Nessun bicchiere", putGlass: "Metti un bicchiere vuoto, poi parte da solo.",
     oldGlass: "L'ultimo drink è ancora lì", swapGlass: "Toglilo e metti un bicchiere vuoto, per favore.",
     mixAnyway: "Mescola lo stesso", glassOn: "Controllo bicchiere: sì", glassOff: "Controllo bicchiere: no",
+    askCup: "C'è un bicchiere sotto?",
     factTotalLiters: "In totale {n} litri versati", factIngredient: "Il più usato: {name}, {n}"
 };
 
@@ -229,6 +231,7 @@ TEXT.nl = {
     noGlass: "Geen glas gevonden", putGlass: "Zet een leeg glas neer, dan begint het vanzelf.",
     oldGlass: "Het laatste drankje staat er nog", swapGlass: "Haal het weg en zet een leeg glas neer.",
     mixAnyway: "Toch mixen", glassOn: "Glascontrole: aan", glassOff: "Glascontrole: uit",
+    askCup: "Staat er een beker onder?",
     factTotalLiters: "In totaal {n} liter geschonken", factIngredient: "Meest gebruikt: {name}, {n}"
 };
 
@@ -306,6 +309,7 @@ TEXT.tr = {
     noGlass: "Bardak görünmüyor", putGlass: "Lütfen boş bir bardak koy, sonra kendiliğinden başlar.",
     oldGlass: "Son içecek hâlâ orada", swapGlass: "Lütfen onu al ve boş bir bardak koy.",
     mixAnyway: "Yine de karıştır", glassOn: "Bardak kontrolü: açık", glassOff: "Bardak kontrolü: kapalı",
+    askCup: "Altında bardak var mı?",
     factTotalLiters: "Toplam {n} litre dolduruldu", factIngredient: "En çok kullanılan: {name}, {n}"
 };
 
@@ -329,7 +333,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "mixAnyway", "pumpHint", "upd_installing"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "mixAnyway", "askCup", "pumpHint", "upd_installing"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;

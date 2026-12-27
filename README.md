@@ -101,7 +101,8 @@ locked the LED strip is left alone.
 
 #### Live status and abort button
 
-After a tap on "Bestellen" / "Order" the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
+After a tap on "Bestellen" / "Order" the page asks "Steht ein Becher drunter?" / "Is there a cup under it?"; only "Ja" / "Yes"
+starts the drink (without an answer the window closes after 60 s). From then on the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
 ingredients as a checklist, the overall progress and a big red button until the drink has ended.
 
 - The red button works as soon as it is touched, without a question. It publishes `Hector9000/abort` (QoS 1) and repeats
