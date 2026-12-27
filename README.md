@@ -197,7 +197,7 @@ Hector9000 backend does the rest (dosing progress, finish, cleaning).
 #### Usage statistics
 
 The UI tells the statistics of the backend what people do, as small JSON messages on `Hector9000/event/ui`, e.g.
-`{"action": "order", "detail": "Kiew Mule", "seconds": 4.2}`. Actions: `start`, `wake`, `open`, `back`, `order`, `abort`,
+`{"action": "order", "detail": "Kyjiw Mule", "seconds": 4.2}`. Actions: `start`, `wake`, `open`, `back`, `order`, `abort`,
 `page`, `lang`, `theme`, `led`, `calm`, `settings`, `denied`, `bell`, `guest`, `saver`, `wizard`. A typed password is never sent, and nothing is sent
 in `?testing` mode.
 

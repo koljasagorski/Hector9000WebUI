@@ -37,6 +37,8 @@ async function run() {
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks.concat({name: "Kolja Spezial Mischung X", id: 1001, own: true, alcohol: true, color: "#FF3070", ingredients: long})}));
     const jokes = () => doc.querySelectorAll('.button[d_id="joke-afd"]').length === 1 && !!doc.querySelector('#id1 .button[d_id="joke-afd"]');
     check(jokes(), "Joke on the first page");
+    const flags = [...doc.querySelectorAll(".button.flag-ua")];
+    check(flags.length === 1 && flags[0].getAttribute("d_name") === "Kyjiw Mule" && w.getComputedStyle(flags[0]).backgroundImage.includes("rgb(0, 87, 183)"), "Flag on Kyjiw Mule");
     await doc.fonts.ready;
     const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
     check(["wizard", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
