@@ -51,6 +51,21 @@ async function run() {
     w.applyLanguage("de");
     w.guestAdult = false;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
+    // the very first question is the language, in the header menu's names; its answer leads to the alcohol
+    const choices = [...element("guest-langs").children];
+    check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
+    check(choices.map(c => c.textContent).join() === w.eval("LANGUAGES").map(l => texts[l.id].langName).join(), "Languages of the first question");
+    check(choices.every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480), "First question does not fit");
+    w.guestSince = 0;
+    choices[1].click();
+    check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
+    element("guest-loud").click();
+    check(w.guestQuestion === "alcohol", "Double tap on the language must not answer the next question");
+    w.applyLanguage("de");
+    w.guestSince = 0;
+    element("guest-quiet").click();
+    w.guestButton();
+    check(w.guestQuestion === "alcohol", "The glass button does not ask for the language again");
     w.guestSince = 0;
     element("guest-quiet").click();
     w.guestSince = 0;
@@ -143,7 +158,7 @@ async function run() {
     await sleep(4900);
     check(visible("bluescreen"), "Too short");
     await sleep(200);
-    check(!visible("bluescreen") && !visible("mod-live") && w.guestQuestion === "alcohol", "Return to welcome screen");
+    check(!visible("bluescreen") && !visible("mod-live") && w.guestQuestion === "language", "Return to welcome screen");
     const thanks = () => element("thanks-overlay");
     check(thanks() && thanks().textContent === "Danke für deine Spende!", "Thanks after the drink");
     check(thanks().contains(doc.elementFromPoint(400, 240)), "Thanks covered");
@@ -170,7 +185,7 @@ async function run() {
     w.closeLive();
     check(thanks(), "Thanks when somebody closes the window");
     await sleep(400);
-    check(!thanks() && w.guestQuestion === "alcohol", "First question after the thanks");
+    check(!thanks() && w.guestQuestion === "language", "First question after the thanks");
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });

@@ -25,9 +25,11 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
 
 #### With or without alcohol
 
-Before every drink the page asks "with or without alcohol", and for alcohol "are you 18 or older"
+Before every drink the page asks first "Welche Sprache sprichst du?" / "Which language do you speak?" with every
+language in its own name, then "with or without alcohol", and for alcohol "are you 18 or older"
 (`js/guest.js`). Guests who say no see only drinks without alcohol. The question comes back after
-every drink, after 60 s without a touch and with the glass button in the header. Drinks the
+every drink and after 60 s without a touch, beginning with the language; the glass button in the header asks only about
+alcohol again. Drinks the
 backend does not clearly mark as alcohol-free count as alcoholic. It is a question, not an age
 check: nobody verifies the answer, the people at the bar still have to look.
 

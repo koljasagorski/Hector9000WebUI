@@ -1,6 +1,6 @@
-// Who is standing at the bar? Asked before every drink: with or without alcohol, and for alcohol
-// "are you 18". Until both are answered, and for guests under 18, only drinks without alcohol are
-// on the page at all. This is a question, not an age check: nobody verifies the answer.
+// Who is standing at the bar? Asked before every drink: which language, then with or without alcohol,
+// and for alcohol "are you 18". Until all are answered, and for guests under 18, only drinks without
+// alcohol are on the page at all. This is a question, not an age check: nobody verifies the answer.
 
 Object.assign(TEXT.de, {
     guestTitle: "Mit oder ohne Alkohol", askAlcohol: "Was darf es sein?", withAlcohol: "Mit Alkohol",
@@ -20,7 +20,9 @@ const GUEST_QUESTIONS = {
     age: {text: "askAge", loud: "yes", quiet: "no"}
 };
 
-var guestQuestion = "alcohol";   // null = answered
+const GUEST_FIRST = "language";  // its text is in Main.html, the same in every language
+
+var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
 var guestSince = 0;              // last change of the question
 var guestAll = null;             // the complete drink list as it came from the backend
@@ -53,7 +55,12 @@ function guestShow(question) {
     guestQuestion = question;
     guestSince = Date.now();
     document.body.classList.toggle("asking", question !== null);
+    document.body.classList.toggle("asking-lang", question === "language");
     if (!question) return;
+    if (question === "language") {
+        document.getElementById("guest-langs").innerHTML = languageButtons("guestLanguage");
+        return;
+    }
     let q = GUEST_QUESTIONS[question];
     [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet]].forEach(function (e) {
         document.getElementById(e[0]).dataset.text = e[1];   // applyLanguage() keeps it up to date
@@ -62,20 +69,27 @@ function guestShow(question) {
 }
 
 // the next guest: forget the answers and ask from the beginning
-function askGuest() {
+function askGuest(question) {
     let redraw = guestAdult;
     guestAdult = false;
     closeWizard();
-    guestShow("alcohol");
+    guestShow(question || GUEST_FIRST);
     if (redraw) guestRedraw();
 }
 
+// the glass button in the header: the same guest changes their mind, the language is known
 function guestButton() {
-    if (MM_status === MM_State.CLOSED) askGuest();
+    if (MM_status === MM_State.CLOSED) askGuest("alcohol");
+}
+
+function guestLanguage(id) {
+    if (guestQuestion !== "language" || Date.now() - guestSince < GUEST.tapMs) return;
+    changeLanguage(id);
+    guestShow("alcohol");
 }
 
 function guestAnswer(loud) {
-    if (!guestQuestion || Date.now() - guestSince < GUEST.tapMs) return;
+    if (!GUEST_QUESTIONS[guestQuestion] || Date.now() - guestSince < GUEST.tapMs) return;
     if (guestQuestion === "alcohol" && loud) {
         guestShow("age");
         return;
@@ -91,12 +105,12 @@ function guestTick() {
     if (secondsSince(lastTouch) < GUEST.awayS || live || doomOverlay) return;
     if (MM_status === MM_State.RUNNING && DM_status !== DM_State.CLOSED) {
         closeDrinkModal();
-    } else if (MM_status === MM_State.CLOSED && guestQuestion !== "alcohol") {
+    } else if (MM_status === MM_State.CLOSED && guestQuestion !== GUEST_FIRST) {
         askGuest();
     }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    guestShow("alcohol");
+    guestShow(GUEST_FIRST);
     setInterval(guestTick, 1000);
 });
