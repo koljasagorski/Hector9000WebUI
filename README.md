@@ -67,6 +67,13 @@ scripts), Spanish and Italian in `js/languages.js`: add new ones in all four and
 60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
 last of the first four. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
+#### Back to normal when nobody is there
+
+Five minutes after the last touch and the last drink (`js/away.js`) the page is German again, the LED modes "Idle" and "Off" go
+back to "Theme", and blinking (with the bell) is on again. Not while a drink is made or waits for a bottle, while an outlet is
+pumped or in Doom. The lock of the device, the lock of alcohol, the amounts and the colour theme stay; while the device is
+locked the LED strip is left alone.
+
 #### Live status and abort button
 
 After a tap on "Bestellen" / "Order" the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
