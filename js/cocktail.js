@@ -29,6 +29,16 @@ Object.assign(TEXT.tr, {
     strength: "Sertlik", caffeine: "Kafein", noProfile: "Profil bilinmiyor",
     blueMessage: "Kokteylin hazır. Hector'un biraz toparlanması gerekiyor."
 });
+Object.assign(TEXT.hi, {
+    tasteTitle: "स्वाद प्रोफ़ाइल", sweetness: "मिठास", acidity: "खटास", bitter: "कड़वाहट",
+    strength: "अल्कोहल", caffeine: "कैफ़ीन", noProfile: "स्वाद अज्ञात",
+    blueMessage: "आपका कॉकटेल तैयार है। Hector को सँभलने में थोड़ा समय लगेगा।"
+});
+Object.assign(TEXT.la, {
+    tasteTitle: "Index saporum", sweetness: "Dulcedo", acidity: "Acor", bitter: "Amaritudo",
+    strength: "Vis", caffeine: "Coffeinum", noProfile: "Sapor ignotus",
+    blueMessage: "Potio tua parata est. Hector se paulum colligere debet."
+});
 
 // Relative intensity, not lab values. Concentrated juice can flavour a whole glass.
 // Sweetness and caffeinated mixers use the same ingredient information as the wizard.

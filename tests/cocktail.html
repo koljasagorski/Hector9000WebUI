@@ -28,7 +28,7 @@ async function run() {
     }
     w.toggleLanguageMenu(true);
     const list = element("lang-list").getBoundingClientRect();
-    check(list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
+    check(element("lang-list").children[0].clientHeight >= 60 && list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
     w.langMenuSince = 0;
     w.toggleLanguageMenu(false);
     // the menu says what is in the drinks, in every language and also with the longest own drink
@@ -53,6 +53,11 @@ async function run() {
                 name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + id + " " + name.textContent);
         }
     }
+    await doc.fonts.load('20px "Teko"', "हिन्दी");
+    check([...doc.fonts].some(f => f.family.includes("Teko") && f.status === "loaded"), "Font for Hindi");
+    w.applyLanguage("hi");
+    w.applyLanguage("leet");
+    check(w.eval("baseLang") === "en" && w.t("order") !== texts.en.order, "Leetspeak after Hindi");
     w.applyLanguage("de");
     // the pages: big arrows, the page number below the drinks, nothing of it with a single page
     const pages = doc.querySelectorAll(".buttons").length, number = () => element("page-number").textContent;
@@ -78,7 +83,7 @@ async function run() {
     const choices = [...element("guest-langs").children];
     check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
     check(choices.map(c => c.textContent).join() === w.eval("LANGUAGES").map(l => texts[l.id].langName).join(), "Languages of the first question");
-    check(choices.every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480), "First question does not fit");
+    check(choices.every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480 && c.clientHeight >= 60), "First question does not fit");
     w.guestSince = 0;
     choices[1].click();
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");

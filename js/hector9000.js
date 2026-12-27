@@ -104,6 +104,7 @@ var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Te
 const LANGUAGES = [
     {id: "de", locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
     {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
+    {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
 
@@ -187,15 +188,15 @@ const TEXT = {
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
 const INGREDIENTS = [
-    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu"},
-    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu"},
-    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango", nl: "Mangosap", tr: "Mango suyu"},
-    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu"},
-    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu"},
-    {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu"},
-    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom"},
-    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik"},
-    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin"}
+    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu", hi: "संतरे का जूस", la: "Sucus aurantii"},
+    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu", hi: "अनानास का जूस", la: "Sucus ananasae"},
+    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango", nl: "Mangosap", tr: "Mango suyu", hi: "आम का जूस", la: "Sucus mangi"},
+    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu", hi: "लाइम का जूस", la: "Sucus limettae"},
+    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu", hi: "नींबू का जूस", la: "Sucus limonis"},
+    {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu", hi: "लाइम", la: "Limetta"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu", hi: "रास्पबेरी", la: "Rubum Idaeum"},
+    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi", hi: "नारियल", la: "Cocos"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom", hi: "रम", la: "Rhomium"},
+    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin", hi: "जिन", la: "Gin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik", hi: "टॉनिक वॉटर", la: "Aqua tonica"},
+    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin", hi: "ग्रेनाडीन", la: "Granatina"}
 ];
 // What the ingredients are called in the backend, lower case. The code comes first.
 const INGREDIENT_NAMES = [
@@ -254,6 +255,7 @@ function ingredientName(name) {
 
 function applyLanguage(id) {
     lang = id;
+    if (id === "leet" && baseLang === "hi") baseLang = "en";   // Leetspeak needs Latin letters
     if (!LANGUAGES.find(function (l) { return l.id === id; }).fun) {
         baseLang = id;
         saveSetting(LANG_KEY, id);
@@ -1709,7 +1711,7 @@ function costText() {
     if (liveOver() && glassEmpty()) return "";   // nothing to suggest
     let more = ((alcohol ? DONATE.alcohol : DONATE.free) - DONATE.start) * live.percent / 100;
     let euro = ((DONATE.start + Math.floor(more / DONATE.step) * DONATE.step) / 100).toFixed(2);
-    return baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €";
+    return ["en", "hi"].includes(baseLang) ? "€" + euro : euro.replace(".", ",") + " €";
 }
 
 const LIVE_ICONS = {wait: "far fa-circle", run: "fas fa-tint", done: "fas fa-check", failed: "fas fa-times", stopped: "fas fa-minus", unknown: ""};
