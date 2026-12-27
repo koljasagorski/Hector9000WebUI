@@ -247,8 +247,8 @@ with system actions.
 #### Settings: install update
 
 "Update einspielen" / "Install update" needs two taps as well. It sends `Hector9000/system/update`; the backend then runs its updater
-at once instead of waiting for the timer. The rules stay the same: only versions with a green CI, not within 3 minutes of a drink or
-cleaning, and back to the old version if something does not work. The window says what happens or why nothing happens. An update
+at once instead of waiting for the timer. The rules stay the same: only versions with a green CI, not during a drink or
+cleaning (the timer waits for 3 quiet minutes, the button does not), and back to the old version if something does not work. The window says what happens or why nothing happens. An update
 restarts the display; afterwards the window comes back by itself with the result (retained message
 `Hector9000/system/update/state`) and closes after a minute. Try it with `?testing`, or `?testing=busy`, `?testing=current` ...
 Requires a backend with `hector-update-now.service`. (`js/update.js`)
