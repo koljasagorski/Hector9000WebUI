@@ -268,7 +268,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     position: absolute;
     top: 14vh;
     right: 2vw;
-    min-width: 55vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     box-sizing: border-box;
     border: var(--border) solid var(--accent);
     background-color: var(--bg);

@@ -19,6 +19,16 @@ Object.assign(TEXT.it, {
     strength: "Alcol", caffeine: "Caffeina", noProfile: "Profilo sconosciuto",
     blueMessage: "Il tuo cocktail è pronto. Hector ha bisogno di un attimo per riprendersi."
 });
+Object.assign(TEXT.nl, {
+    tasteTitle: "Smaakprofiel", sweetness: "Zoet", acidity: "Zuur", bitter: "Bitter",
+    strength: "Sterkte", caffeine: "Cafeïne", noProfile: "Profiel onbekend",
+    blueMessage: "Je cocktail is klaar. Hector moet even bijkomen."
+});
+Object.assign(TEXT.tr, {
+    tasteTitle: "Tat profili", sweetness: "Tatlılık", acidity: "Ekşilik", bitter: "Acılık",
+    strength: "Sertlik", caffeine: "Kafein", noProfile: "Profil bilinmiyor",
+    blueMessage: "Kokteylin hazır. Hector'un biraz toparlanması gerekiyor."
+});
 
 // Relative intensity, not lab values. Concentrated juice can flavour a whole glass.
 // Sweetness and caffeinated mixers use the same ingredient information as the wizard.

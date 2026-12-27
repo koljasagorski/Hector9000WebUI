@@ -85,12 +85,12 @@ forces the joke after every successful simulated order. Serve the repository ove
 
 #### Language
 
-The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Klingon and
-Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
-scripts), Spanish and Italian in `js/languages.js`: add new ones in all four and read them with `t("key")`, or put
-`data-text="key"` on the element. The first four are stored in the browser. Klingon and Leetspeak are for fun: they end after
+The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Dutch,
+Turkish, Klingon and Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
+scripts), the other real ones in `js/languages.js`: add new ones in all six (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
+`data-text="key"` on the element. The first six are stored in the browser. Klingon and Leetspeak are for fun: they end after
 60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
-last of the first four. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+last of the first six. Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
 #### Back to normal when nobody is there
 

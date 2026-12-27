@@ -102,6 +102,7 @@ var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Te
 // fun: not remembered, and gone when the guest is gone
 const LANGUAGES = [
     {id: "de", locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
+    {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
 
@@ -183,15 +184,15 @@ const TEXT = {
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
 const INGREDIENTS = [
-    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia"},
-    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas"},
-    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango"},
-    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime"},
-    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone"},
-    {de: "Limette", en: "Lime", es: "Lima", it: "Lime"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone"},
-    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum"},
-    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica"},
-    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina"}
+    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu"},
+    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu"},
+    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango", nl: "Mangosap", tr: "Mango suyu"},
+    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu"},
+    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu"},
+    {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu"},
+    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom"},
+    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik"},
+    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin"}
 ];
 // Rough shop prices in cents per litre (Germany, December 2026, without deposit): cheap ordinary
 // goods, rounded down (ginger beer and mango are guesses). Only a hint for a donation. names: code and names in the backend, lower case.
