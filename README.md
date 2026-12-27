@@ -61,6 +61,24 @@ drinks that can be made right now: with the usual bottles five questions with al
 skips one. It needs the ingredients in the answer to `Hector9000/get_drinks`; with an older backend there is no such button.
 How an ingredient tastes is in `WIZARD_TASTE`: add new ingredients there.
 
+#### Flavour profile, live glass and blue screen
+
+Each recipe, including a custom cocktail, shows five bars for sweetness, acidity, bitterness, strength
+and caffeine. These are estimates based on proportions, not measured concentrations. For a new
+ingredient add its colour and intensity to `FLAVOURS` in `js/cocktail.js` and update `WIZARD_TASTE`.
+An unknown ingredient makes the profile unavailable.
+
+The glass fills in layers using the ml readings for each ingredient, including amounts before a
+bottle change. The number below it compares the volume with the planned recipe. The percentage above
+the glass covers the whole process including the arm. Refills and errors give priority to instructions.
+
+After a random 10–40 successful drinks (inclusive) the kiosk shows a pretend GLASS_OVERFLOW for
+five seconds instead of the usual result, then returns to the first guest question. Only a confirmed
+`end` with `status: "ok"` counts. A new drink instantly replaces the joke. Each kiosk saves its own
+countdown in localStorage. The simulator has a separate, temporary count. `Main.html?testing=blue`
+forces the joke after every successful simulated order. Serve the repository over HTTP and open
+`tests/cocktail.html` in a fresh Chrome profile to run the browser checks.
+
 #### Language
 
 The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Klingon and

@@ -82,7 +82,7 @@ var testDrinks = [
 // the answer to get_ingredientsForDrink
 function testDrink(id) {
     let drink = testDrinks.find(function (d) { return String(d.id) === id; });
-    return JSON.stringify({id: drink.id, name: drink.name, ingredients: drink.ingredients.map(function (i) { return {name: i.name, ammount: i.ml}; })});
+    return JSON.stringify({id: drink.id, name: drink.name, ingredients: drink.ingredients.map(function (i) { return {code: i.code, name: i.name, ammount: i.ml}; })});
 }
 
 var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
@@ -802,6 +802,7 @@ function closeEitherModal() {
 
 // Drinkmodal
 function resetDM() {
+    document.getElementById("taste").className = "inv";
     document.getElementById("DM_name").innerHTML = "";
     document.getElementById("DM_List").innerHTML = "<div id=\"DM_ing_loader\"><div><div class=\"lds-roller\"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div></div>";
     document.getElementById("DM_zubereiten").onclick = function () {
@@ -892,8 +893,7 @@ function showIngredientsAndButton(json) {
     document.getElementById("DM_zubereiten").onclick = function () {
         doseDrink(drinkinfo);
     };
-    // long recipes go on in a second column instead of running into the buttons
-    document.getElementById("DM_List").className = drinkinfo.ingredients.length > 6 ? "many" : "";
+    showTaste(drinkinfo);
     for (let i = 0; i < drinkinfo.ingredients.length; i++) {
         document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
     }
@@ -1274,6 +1274,7 @@ function liveOver() {
 
 // Shows this drink from now on. A running abort goes on: it stops whatever the machine does.
 function trackDrink(id, name, items) {
+    document.getElementById("bluescreen").className = "inv";
     if (!live || liveOver()) {
         if (live) stopLiveTimers();
         // ordered: null = not in this window. unsure: we may have missed the "end" of this drink
@@ -1339,7 +1340,7 @@ function finishLive(state) {
     live.state = state;
     live.overSince = clock();
     if (state === "done" || state === "partial") live.percent = 100;
-    live.closeTimer = setTimeout(closeLive, LIVE_MS[state]);
+    live.closeTimer = setTimeout(closeLive, live.blue ? 5000 : LIVE_MS[state]);
     renderLive();
 }
 
@@ -1354,8 +1355,21 @@ function closeLive() {
     if (live.state !== "done" && live.state !== "partial") {
         publish(TopicLED + "deselect", "1");   // otherwise keep the finish animation running
     }
+    let blue = live.blue;
     live = null;
     askGuest();   // the next guest
+    if (blue) {
+        // Reveal the welcome screen directly, without animating the result window behind it.
+        hidePanels();
+        document.getElementById("mainModal").className = "modal";
+        closeModalBack();
+        resetDM();
+        MM_status = MM_State.CLOSED;
+        DM_status = DM_State.CLOSED;
+        document.getElementById("bluescreen").className = "inv";
+        if (!started) document.getElementById("loading").className = "";
+        return;
+    }
     closeModal();
     DM_status = DM_State.CLOSING;
     setTimeout(function () {
@@ -1490,6 +1504,7 @@ function stepArrived(payload) {
         Object.assign(item, {code: e.code, name: e.name, ml: e.ml, state: "run", got: e.had || 0});
     } else if (e.phase === "poured" && item) {
         live.step = e.step;
+        item.code = e.code || item.code;
         item.name = e.name;
         item.state = e.result === "ok" ? "done" : e.result === "aborted" ? "stopped" : "failed";
         item.got = typeof e.poured_ml === "number" ? (e.had || 0) + Math.max(0, Math.round(e.poured_ml)) : null;
@@ -1502,6 +1517,8 @@ function stepArrived(payload) {
         finishLive("aborted");
     } else if (e.phase === "end") {
         let short = live.items.some(function (i) { return i.state === "failed"; });
+        // Only a confirmed, successful end counts. Duplicate end messages were dropped above.
+        if (e.status === "ok" && !short && !live.abortWanted) live.blue = countForBlueScreen();
         finishLive(e.status === "ok" ? "done" : LIVE_OVER.includes(e.status) ? e.status : short ? "partial" : "done");
     }
     renderLive();
@@ -1672,6 +1689,7 @@ function renderLive() {
     let list = document.getElementById("live-list");
     list.className = live.items.length > 6 ? "many" : live.items.length < 5 ? "few" : "";
     list.innerHTML = live.items.map(liveRow).join("");
+    renderGlass();
     // no begging while something is wrong
     document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && live.phase !== "refill" ? "" : "inv";
     document.getElementById("live-refill").className = live.state === "run" && live.phase === "refill" && !live.answered ? "" : "inv";
@@ -1699,7 +1717,7 @@ function simulateDrink(drink) {
     };
     step("arm_out");
     drink.ingredients.forEach(function (ing, i) {
-        let at = {step: i + 1, code: ing.name, name: ing.name, valve: i + 1, ml: ing.ammount};
+        let at = {step: i + 1, code: ing.code, name: ing.name, valve: i + 1, ml: ing.ammount};
         let empty = testCase === "fail" && i === 1;
         step("pour", at);
         [1, 2, 3, 4, 5].forEach(function (part) {
@@ -1750,7 +1768,7 @@ function simulateDrink(drink) {
 //Keyevents
 
 function keydown(e) {
-    if (doomOverlay || jokeOverlay) return;   // arrow keys belong to the game
+    if (doomOverlay || jokeOverlay || (live && live.blue)) return;   // arrow keys belong to the game
     if (lockVisible()) {       // typing a password, not turning pages
         lockKey(e.key);
         return;
