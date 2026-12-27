@@ -36,9 +36,12 @@ async function run() {
     w.guestSince = 0;
     doc.querySelector('.button[d_id="5"]').click();
     await sleep(1200);
+    // the window still grows and the fonts still load on a slow machine: measure when all of it is done
+    const below = () => element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top;
     await doc.fonts.ready;
+    for (let i = 0; i < 30 && !(w.MM_status === 2 && visible("taste") && below()); i++) await sleep(100);
     check(visible("taste") && doc.querySelectorAll("#taste meter").length === 5, "Recipe meters");
-    check(element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top, "Profile overlaps order");
+    check(below(), "Profile overlaps order");
     const orders = [];
     const dose = w.doseDrink;
     w.doseDrink = drink => orders.push(drink.id);
