@@ -44,6 +44,7 @@ jobs:
           grep -q 'js/languages.js' Main.html
           grep -q 'js/recipes.js' Main.html
           grep -q 'js/away.js' Main.html
+          grep -q 'js/owndrinks.js' Main.html
           grep -q 'js/stats.js' Main.html
           grep -q 'js/closed.js' Main.html
           grep -q 'js/joke.js' Main.html
