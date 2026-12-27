@@ -1689,9 +1689,10 @@ function pouredMl(item, i) {
     return i < live.step - 1 || live.state === "done" ? item.ml || null : live.step ? 0 : null;
 }
 
-// Suggested donation: what the ingredients in the glass cost in the shop plus half of it (DONATE_FACTOR),
+// Suggested donation: DONATE_BASE cents plus what the ingredients in the glass cost in the shop plus half of it (DONATE_FACTOR),
 // "" if we cannot tell. It is more than the shop price, so the label must not call it that. Rounded up
 // for a donation: to 10 cents while it counts, to 50 cents when the drink is ready.
+const DONATE_BASE = 100;
 const DONATE_FACTOR = 1.5;
 
 function costText() {
@@ -1702,9 +1703,9 @@ function costText() {
         sum += cents * ml;
         return true;
     });
-    if (!priced.length) return "";
+    if (!priced.length || (!sum && liveOver())) return "";   // nothing in the glass: nothing to suggest
     let step = live.state === "done" || live.state === "partial" ? 50 : 10;
-    let euro = (Math.ceil(sum * DONATE_FACTOR / 1000 / step) * step / 100).toFixed(2);
+    let euro = ((DONATE_BASE + Math.ceil(sum * DONATE_FACTOR / 1000 / step) * step) / 100).toFixed(2);
     return baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €";
 }
 
