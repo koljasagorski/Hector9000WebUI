@@ -1374,6 +1374,7 @@ function liveRuns() {
 function showLive() {
     if (!live) return;
     stopSaver();
+    stopThanks();
     if (MM_status === MM_State.CLOSING || DM_status === DM_State.CLOSING) {
         setTimeout(showLive, 100);
         return;
@@ -1413,6 +1414,7 @@ function closeLive() {
     if (live.state !== "done" && live.state !== "partial") {
         publish(TopicLED + "deselect", "1");   // otherwise keep the finish animation running
     }
+    if (deservesThanks()) showThanks();
     let blue = live.blue;
     live = null;
     askGuest();   // the next guest
@@ -1715,10 +1717,15 @@ function liveAlcohol() {
     return live.alcohol;
 }
 
+// nothing came out of any valve
+function glassEmpty() {
+    return live.items.every(function (item, i) { return pouredMl(item, i) === 0; });
+}
+
 function costText() {
     let alcohol = liveAlcohol();
     if (alcohol === undefined) return "";
-    if (liveOver() && live.items.every(function (item, i) { return pouredMl(item, i) === 0; })) return "";   // nothing in the glass: nothing to suggest
+    if (liveOver() && glassEmpty()) return "";   // nothing to suggest
     let more = ((alcohol ? DONATE.alcohol : DONATE.free) - DONATE.start) * live.percent / 100;
     let euro = ((DONATE.start + Math.floor(more / DONATE.step) * DONATE.step) / 100).toFixed(2);
     return baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €";

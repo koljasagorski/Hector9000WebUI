@@ -1733,6 +1733,24 @@ html.rot180 #secret-exit {
     object-fit: contain;
 }
 
+/* ---------- "Thank you for your donation" after a drink (js/thanks.js) ---------- */
+#thanks-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 4vh 4vw;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-head);
+    font-size: min(28vh, 16vw);
+    line-height: 1;
+    text-align: center;
+}
+
 /* ---------- spinner ---------- */
 .lds-roller {
     display: inline-block;

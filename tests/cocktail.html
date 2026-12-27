@@ -124,6 +124,33 @@ async function run() {
     check(visible("bluescreen"), "Too short");
     await sleep(200);
     check(!visible("bluescreen") && !visible("mod-live") && w.guestQuestion === "alcohol", "Return to welcome screen");
+    const thanks = () => element("thanks-overlay");
+    check(thanks() && thanks().textContent === "Danke für deine Spende!", "Thanks after the drink");
+    check(thanks().contains(doc.elementFromPoint(400, 240)), "Thanks covered");
+    thanks().click();
+    check(thanks(), "Double tap must not close the thanks");
+    for (const id of w.eval("LANGUAGES").map(l => l.id)) {
+        w.applyLanguage(id);
+        w.showThanks();
+        check(thanks().scrollWidth <= 800 && thanks().scrollHeight <= 480, "Thanks do not fit: " + id);
+    }
+    w.applyLanguage("de");
+    step("arm_out");
+    check(!thanks() && visible("live-abort"), "Thanks must not cover the red button");
+    step("aborted");
+    step("end", {status: "aborted"});
+    w.closeLive();
+    check(!w.live && !thanks(), "No thanks after an abort");
+    await sleep(1100);
+    w.eval("THANKS").showMs = 300;
+    step("arm_out");
+    w.blueRemaining = 100;
+    step("end", {status: "ok"});
+    check(!thanks(), "Donation code first");
+    w.closeLive();
+    check(thanks(), "Thanks when somebody closes the window");
+    await sleep(400);
+    check(!thanks() && w.guestQuestion === "alcohol", "First question after the thanks");
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });
