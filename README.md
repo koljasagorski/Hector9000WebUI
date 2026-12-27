@@ -157,6 +157,10 @@ Whoever taps twice within 5 s on the locked display sets off an alarm (`js/alarm
 (`Hector9000/LEDStrip/alarm`, payload `once`) and the bell rings, also with the strip or its blinking switched off. At most
 once in 3 s, not while the machine works. The settings button, everything in the settings and the secret corner do not count.
 
+A box on the locked display tells guests to ask the team right behind the robot (`closedAsk`, `closedWhere` in `TEXT`), in the
+language of the display and in English (German below English). It also stands on top of the screen saver; the schedule then
+shows three talks instead of five.
+
 While it is locked, a line at the bottom always shows a fact about what Hector has made, a new one every 8 s
 (`js/closed.js`): the ones of the screen saver plus numbers from `Hector9000/get_stats`, asked again every 30 s. The screen saver
 runs on the locked display as well and tells the same facts. Without the statistics service the line stays empty.

@@ -2,14 +2,17 @@
 // has made so far, one fact after the other. It uses the facts of the screen saver (js/saver.js) and more
 // numbers of the statistics service, asked again and again as long as the display is locked. The screen
 // saver tells the same ones meanwhile, so there is always a fact at the bottom.
+// Above it, and on top of the screen saver, stands where guests find the team.
 
 Object.assign(TEXT.de, {
     factHour: "{n} Drinks in der letzten Stunde", factYesterday: "Gestern {n} Drinks gemixt",
-    factTotalLiters: "Insgesamt {n} Liter ausgeschenkt", factIngredient: "Am meisten verbraucht: {name}, {n}"
+    factTotalLiters: "Insgesamt {n} Liter ausgeschenkt", factIngredient: "Am meisten verbraucht: {name}, {n}",
+    closedAsk: "Du möchtest einen Cocktail?", closedWhere: "Sprich uns an, direkt hier hinter dem Barroboter."
 });
 Object.assign(TEXT.en, {
     factHour: "{n} drinks in the last hour", factYesterday: "{n} drinks mixed yesterday",
-    factTotalLiters: "{n} litres poured in total", factIngredient: "Most used: {name}, {n}"
+    factTotalLiters: "{n} litres poured in total", factIngredient: "Most used: {name}, {n}",
+    closedAsk: "Would you like a cocktail?", closedWhere: "Talk to us, right here behind the bar robot."
 });
 
 const CLOSED_FACTS = {      // an object, so that tests can shorten the times
@@ -59,6 +62,25 @@ function askClosedStats() {
     } else {
         publish(TopicStats, "true");
     }
+}
+
+// Whom to ask for a cocktail, in the language of the display and in English (German below English):
+// nobody chooses a language on a locked display. Also for the screen saver.
+function renderClosedHint(box) {
+    let second = baseLang === "en" ? "de" : "en";
+    let add = function (name, text) {
+        let e = document.createElement("div");
+        e.className = name;
+        e.innerText = text;
+        box.appendChild(e);
+        return e;
+    };
+    box.innerHTML = "";
+    box.classList.add("closed-hint");
+    add("hint-ask", t("closedAsk"));
+    add("hint-where", t("closedWhere"));
+    add("hint-club", "c3RE e.V.");
+    add("hint-second", TEXT[second].closedAsk + " " + TEXT[second].closedWhere).lang = second;
 }
 
 function closedTick() {
