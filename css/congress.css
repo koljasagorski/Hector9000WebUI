@@ -143,7 +143,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-sorry) {
+:root[data-theme="pink"] :is(#mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-sorry, #mod-stats) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -174,7 +174,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-sorry {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-sorry, #mod-stats {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -893,6 +893,19 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     gap: 1.6vh 2vh;
 }
 
+#CM_grid > .CM_button {
+    font-size: 4.2vh;      /* six rows */
+}
+
+/* "close" fills what is left of the last row */
+#CM_close:nth-child(3n + 1) {
+    grid-column: span 3;
+}
+
+#CM_close:nth-child(3n + 2) {
+    grid-column: span 2;
+}
+
 .CM_button {
     display: flex;
     align-items: center;
@@ -1059,7 +1072,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-sorry {
+#mod-recipes, #mod-sorry, #mod-stats {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -1172,6 +1185,111 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 #recipe-buttons > .CM_button {
     flex: 1;
+    font-size: 6vh;
+}
+
+/* statistics (js/stats.js) */
+#mod-stats > h1 {
+    margin: 0;
+    font-size: 6vh;
+    text-transform: uppercase;
+}
+
+#stats-note {
+    margin: auto 0;
+    font-size: 6vh;
+    text-align: center;
+}
+
+#stats-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
+}
+
+#stats-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2vh;
+}
+
+.stats-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1vh;
+    border: var(--border) solid var(--accent);
+    font-size: 4vh;
+    white-space: nowrap;
+}
+
+.stats-tile > div:last-child {
+    min-height: 1em;       /* same height with and without litres */
+}
+
+.stats-count {
+    font-size: 9vh;
+}
+
+#stats-rankings {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vh;
+}
+
+.stats-ranking {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8vh;
+}
+
+.stats-ranking > h2 {
+    margin: 0;
+    font-size: 4.5vh;
+    font-weight: 400;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    font-size: 4vh;
+}
+
+.stats-name {
+    min-width: 0;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stats-value {
+    margin-left: 2vh;
+}
+
+.stats-bar {
+    grid-column: 1 / -1;
+    height: 1vh;
+    background-color: var(--accent);
+}
+
+#stats-more {
+    display: flex;
+    justify-content: space-between;
+    gap: 3vh;
+    font-size: 4vh;
+    white-space: nowrap;
+}
+
+#stats-back {
+    flex: none;
+    height: 11vh;
     font-size: 6vh;
 }
 

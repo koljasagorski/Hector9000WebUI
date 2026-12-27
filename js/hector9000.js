@@ -764,7 +764,7 @@ function openModal() {
 
 function hidePanels() {
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-sorry"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-sorry", "mod-stats"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -1872,6 +1872,10 @@ function handleMessage(topic, payload) {
         pourArrived(payload);
         return;
     }
+    if (topic === TopicStats + "/return") {   // every few seconds while the window is open
+        statsArrived(payload);
+        return;
+    }
     publish("logging", topic + " - " + payload);
     console.log("topic: " + topic);
     console.log("payload: " + payload);
@@ -1916,6 +1920,7 @@ function onConnect() {
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicFacts);
+    mqtt.subscribe(TopicStats + "/return");
     mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
     mqtt.subscribe(TopicPump + "/return", {qos: 1});
     machineBusy = false;   // unknown: an "end" may have been lost while we were away

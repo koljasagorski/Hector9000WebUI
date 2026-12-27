@@ -131,6 +131,13 @@ like the lock of the device, and like that one it belongs to this page: the back
 "Alkoholmengen" / "Alcohol amounts" lists the drinks with alcohol. Tap one, change its spirits with the arrows in steps of
 5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart. (`js/recipes.js`)
 
+#### Settings: statistics
+
+"Statistik" / "Statistics" shows drinks and litres today and in total, the last hour, yesterday, the five most popular drinks and
+the five most used ingredients (both in total), the best day and how many drinks had alcohol. The statistics service of the backend
+answers `Hector9000/get_stats`; the page asks again every 10 s while the window is open and says so if there is no answer, for
+example from a backend that is too old. (`js/stats.js`)
+
 #### LED strip
 
 "LED: …" in the settings switches the ambient LED mode (Theme, Random, Idle, Off). The lightning button in the header
