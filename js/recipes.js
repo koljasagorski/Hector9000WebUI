@@ -35,12 +35,15 @@ function toggleNoAlcohol() {
     showToast(t(noAlcohol ? "alcoholLocked" : "alcoholUnlocked"), 3000);
 }
 
-// Called by "order". True: this drink is not made now, the window says why. As in js/guest.js a
-// drink without a clear "no alcohol" counts as alcoholic.
+// As in js/guest.js a drink without a clear "no alcohol" counts as alcoholic. undefined: not in the list.
+function drinkAlcohol(id) {
+    let drink = guestAll && JSON.parse(guestAll).drinks.find(function (d) { return String(d.id) === String(id); });
+    return drink ? drink.alcohol !== false : undefined;
+}
+
+// Called by "order". True: this drink is not made now, the window says why.
 function refuseAlcohol(id) {
-    if (!noAlcohol) return false;
-    let drink = JSON.parse(guestAll).drinks.find(function (d) { return String(d.id) === String(id); });
-    if (drink && drink.alcohol === false) return false;
+    if (!noAlcohol || drinkAlcohol(id) === false) return false;
     document.getElementById("mod-drink").className = "inv";
     document.getElementById("mod-sorry").className = "";
     return true;

@@ -1,6 +1,6 @@
 // New drinks without code: name, ingredients and amounts in the settings. The machine keeps them
 // (Hector9000/save_own_drink) and sends the new drink list, so they are on the menu at once and count
-// everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise, prices.
+// everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise, donation.
 
 Object.assign(TEXT.de, {
     own: "Eigene Cocktails", ownNew: "Neuer Cocktail", ownNone: "Noch keine eigenen Cocktails", ownName: "Name des Cocktails",

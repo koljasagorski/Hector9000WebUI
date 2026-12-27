@@ -194,30 +194,29 @@ const INGREDIENTS = [
     {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik"},
     {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin"}
 ];
-// Rough shop prices in cents per litre (Germany, December 2026, without deposit): cheap ordinary
-// goods, rounded down (ginger beer and mango are guesses). Only a hint for a donation. names: code and names in the backend, lower case.
-const PRICES = [
-    {cents: 900, names: ["gin"]},
-    {cents: 900, names: ["rum"]},
-    {cents: 850, names: ["vodka", "wodka"]},
-    {cents: 1200, names: ["tequila"]},
-    {cents: 2000, names: ["coin", "cointreau"]},
-    {cents: 1600, names: ["cachaca", "cachaça"]},
-    {cents: 900, names: ["mmix", "margarita mix"]},
-    {cents: 35, names: ["tonic", "tonic water"]},
-    {cents: 35, names: ["gga", "ginger ale"]},
-    {cents: 150, names: ["gibe", "ginger beer"]},
-    {cents: 35, names: ["coke", "cola"]},
-    {cents: 140, names: ["mate", "club-mate"]},
-    {cents: 130, names: ["oj", "orange juice", "orangensaft", "o-saft"]},
-    {cents: 150, names: ["pine", "pineapple juice", "ananassaft"]},
-    {cents: 150, names: ["mango", "mango juice", "mangosaft"]},
-    {cents: 130, names: ["lemon", "lemon juice", "zitronensaft"]},
-    {cents: 550, names: ["lms", "lime", "lime juice", "limettensaft", "limette"]},
-    {cents: 650, names: ["gren", "grenadine"]},
-    {cents: 340, names: ["raspberry", "himbeere"]},
-    {cents: 1200, names: ["cocos", "kokos"]},
-    {cents: 0, names: ["wasser", "water"]}
+// What the ingredients are called in the backend, lower case. The code comes first.
+const INGREDIENT_NAMES = [
+    ["gin"],
+    ["rum"],
+    ["vodka", "wodka"],
+    ["tequila"],
+    ["coin", "cointreau"],
+    ["cachaca", "cachaça"],
+    ["mmix", "margarita mix"],
+    ["tonic", "tonic water"],
+    ["gga", "ginger ale"],
+    ["gibe", "ginger beer"],
+    ["coke", "cola"],
+    ["mate", "club-mate"],
+    ["oj", "orange juice", "orangensaft", "o-saft"],
+    ["pine", "pineapple juice", "ananassaft"],
+    ["mango", "mango juice", "mangosaft"],
+    ["lemon", "lemon juice", "zitronensaft"],
+    ["lms", "lime", "lime juice", "limettensaft", "limette"],
+    ["gren", "grenadine"],
+    ["raspberry", "himbeere"],
+    ["cocos", "kokos"],
+    ["wasser", "water"]
 ];
 const LANG_KEY = "hector9000.lang";
 var baseLang = (LANGUAGES.find(function (l) { return !l.fun && l.id === readSetting(LANG_KEY); }) || LANGUAGES[0]).id;   // the last real one
@@ -1321,7 +1320,7 @@ function trackDrink(id, name, items) {
         live = {state: "wait", ordered: null, queued: false, accepted: false, unsure: false, abortWanted: false, tapped: -Infinity, tapOn: null};
         liveHeard();
     }
-    Object.assign(live, {id: String(id), name: name, items: items, phase: "", step: 0, valve: 0, percent: 0, steps: false});
+    Object.assign(live, {id: String(id), name: name, alcohol: undefined, items: items, phase: "", step: 0, valve: 0, percent: 0, steps: false});
 }
 
 function stopLiveTimers() {
@@ -1675,14 +1674,6 @@ function liveView() {
     return ["fa-tint", ingredientName(item.name) + ": ", (item.got || 0) + " " + t("of") + " " + item.ml + " ml", hint];
 }
 
-// cents per litre, undefined if nobody knows
-function priceOf(item) {
-    let known = PRICES.find(function (p) {
-        return [item.code, item.name].some(function (n) { return p.names.includes(String(n || "").trim().toLowerCase()); });
-    });
-    return known && known.cents;
-}
-
 // ml of this ingredient in the glass, null if we cannot know (its steps were missed)
 function pouredMl(item, i) {
     if (item.got !== null) return item.got;
@@ -1691,23 +1682,26 @@ function pouredMl(item, i) {
     return i < live.step - 1 || live.state === "done" ? item.ml || null : live.step ? 0 : null;
 }
 
-// Suggested donation: DONATE_BASE cents plus what the ingredients in the glass cost in the shop plus half of it (DONATE_FACTOR),
-// "" if we cannot tell. It is more than the shop price, so the label must not call it that. Rounded up
-// for a donation: to 10 cents while it counts, to 50 cents when the drink is ready.
-const DONATE_BASE = 100;
-const DONATE_FACTOR = 1.5;
+// Suggested donation in cents: a fixed price, whatever is in the drink. It counts up from "start" with the
+// progress and gets there when the drink is ready.
+const DONATE = {start: 100, alcohol: 400, free: 200, step: 10};
+
+// Is there alcohol in the drink of the live window? The same mark as for the lock of alcohol, undefined
+// if nobody knows (page reloaded and no drink list yet).
+function liveAlcohol() {
+    if (live.alcohol === undefined) {
+        live.alcohol = drinkAlcohol(live.id);
+        if (live.alcohol === undefined && dosePlan && String(dosePlan.drink_id) === live.id) live.alcohol = dosePlan.alcohol;
+    }
+    return live.alcohol;
+}
 
 function costText() {
-    let sum = 0;
-    let priced = live.items.filter(function (item, i) {
-        let cents = priceOf(item), ml = pouredMl(item, i);
-        if (cents === undefined || ml === null) return false;
-        sum += cents * ml;
-        return true;
-    });
-    if (!priced.length || (!sum && liveOver())) return "";   // nothing in the glass: nothing to suggest
-    let step = live.state === "done" || live.state === "partial" ? 50 : 10;
-    let euro = ((DONATE_BASE + Math.ceil(sum * DONATE_FACTOR / 1000 / step) * step) / 100).toFixed(2);
+    let alcohol = liveAlcohol();
+    if (alcohol === undefined) return "";
+    if (liveOver() && live.items.every(function (item, i) { return pouredMl(item, i) === 0; })) return "";   // nothing in the glass: nothing to suggest
+    let more = ((alcohol ? DONATE.alcohol : DONATE.free) - DONATE.start) * live.percent / 100;
+    let euro = ((DONATE.start + Math.floor(more / DONATE.step) * DONATE.step) / 100).toFixed(2);
     return baseLang === "en" ? "€" + euro : euro.replace(".", ",") + " €";
 }
 
