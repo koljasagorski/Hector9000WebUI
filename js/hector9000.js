@@ -2004,6 +2004,10 @@ function handleMessage(topic, payload) {
         talksArrived(payload);
         return;
     }
+    if (topic === TopicPause) {   // every few seconds while an update waits
+        pauseAsked();
+        return;
+    }
     publish("logging", topic + " - " + payload);
     console.log("topic: " + topic);
     console.log("payload: " + payload);
@@ -2056,6 +2060,7 @@ function onConnect() {
     mqtt.subscribe(TopicKioskExit + "/return");
     mqtt.subscribe(TopicUpdate + "/return");
     mqtt.subscribe(TopicUpdate + "/state", {qos: 1});
+    mqtt.subscribe(TopicPause);
     mqtt.subscribe(TopicStep, {qos: 1});
     mqtt.subscribe(TopicPlan, {qos: 1});
     mqtt.subscribe(TopicPour);
