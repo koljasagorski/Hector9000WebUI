@@ -58,7 +58,9 @@ TEXT.es = {
     statDrinks: "Bebidas más populares", statIngredients: "Lo más usado", statNone: "Todavía no hay bebidas mezcladas",
     statSilent: "El servicio de estadísticas no responde", statBest: "Día récord {date}: {n}", statAlcohol: "Con alcohol: {n} %",
     statLast: "Última bebida hace {n}",
-    factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}"
+    factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}",
+    factHour: "{n} bebidas en la última hora", factYesterday: "Ayer {n} bebidas mezcladas",
+    factTotalLiters: "En total {n} litros servidos", factIngredient: "Lo más usado: {name}, {n}"
 };
 
 TEXT.it = {
@@ -118,7 +120,9 @@ TEXT.it = {
     statDrinks: "Drink più amati", statIngredients: "Più usati", statNone: "Ancora nessun drink preparato",
     statSilent: "Il servizio statistiche non risponde", statBest: "Giorno record {date}: {n}", statAlcohol: "Con alcol: {n} %",
     statLast: "Ultimo drink {n} fa",
-    factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}"
+    factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}",
+    factHour: "{n} drink nell'ultima ora", factYesterday: "Ieri {n} drink preparati",
+    factTotalLiters: "In totale {n} litri versati", factIngredient: "Il più usato: {name}, {n}"
 };
 
 // Klingon in the usual Latin transcription, where upper and lower case are different letters. Only

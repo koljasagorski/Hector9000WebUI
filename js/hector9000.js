@@ -1893,8 +1893,9 @@ function handleMessage(topic, payload) {
         pourArrived(payload);
         return;
     }
-    if (topic === TopicStats + "/return") {   // every few seconds while the window is open
+    if (topic === TopicStats + "/return") {   // every few seconds while the window is open or the display is locked
         statsArrived(payload);
+        closedStatsArrived(payload);
         return;
     }
     publish("logging", topic + " - " + payload);

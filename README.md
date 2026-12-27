@@ -123,6 +123,10 @@ order on the touch screen. Only the same button in the settings unlocks it. It i
 survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
 to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
 
+While it is locked, a line at the bottom always shows a fact about what Hector has made, a new one every 8 s
+(`js/closed.js`): the ones of the screen saver plus numbers from `Hector9000/get_stats`, asked again every 30 s. The screen saver
+runs on the locked display as well and tells the same facts. Without the statistics service the line stays empty.
+
 #### Settings: alcohol
 
 "Alkohol sperren" / "Lock alcohol": guests go through everything as usual, but "Order" for a drink with alcohol only says that
