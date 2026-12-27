@@ -127,6 +127,10 @@ Whoever taps twice within 5 s on the locked display sets off an alarm (`js/alarm
 (`Hector9000/LEDStrip/alarm`, payload `once`) and the bell rings, also with the strip or its blinking switched off. At most
 once in 3 s, not while the machine works. The settings button, everything in the settings and the secret corner do not count.
 
+While it is locked, a line at the bottom always shows a fact about what Hector has made, a new one every 8 s
+(`js/closed.js`): the ones of the screen saver plus numbers from `Hector9000/get_stats`, asked again every 30 s. The screen saver
+runs on the locked display as well and tells the same facts. Without the statistics service the line stays empty.
+
 #### Settings: alcohol
 
 "Alkohol sperren" / "Lock alcohol": guests go through everything as usual, but "Order" for a drink with alcohol only says that
@@ -135,6 +139,15 @@ like the lock of the device, and like that one it belongs to this page: the back
 
 "Alkoholmengen" / "Alcohol amounts" lists the drinks with alcohol. Tap one, change its spirits with the arrows in steps of
 5 ml (5 to 100 ml) and save. The backend keeps it (`Hector9000/set_alcohol`), also after a restart. (`js/recipes.js`)
+
+#### Settings: own cocktails
+
+"Eigene Cocktails" / "Own cocktails" makes new drinks without code (`js/owndrinks.js`): "New cocktail", type the name, set the
+amounts with the arrows (5 ml steps, faster while the finger stays), save. Tap one in the list to change or delete it. Only
+bottles that are connected are offered; at most 6 ingredients, 300 ml together and 100 ml of spirits. The backend keeps them
+(`Hector9000/save_own_drink`, `Hector9000/delete_own_drink`) and sends the new drink list, so the drink is on the menu at once
+and counts everywhere: question about alcohol, lock of alcohol, empty bottles, wizard, surprise and prices. The amounts of own
+cocktails are changed here, they are not in the list "Alcohol amounts". Spirits are poured first, then the largest amount.
 
 #### Settings: statistics
 

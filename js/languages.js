@@ -47,13 +47,20 @@ TEXT.es = {
     lockAlcohol: "Bloquear alcohol", unlockAlcohol: "Permitir alcohol",
     alcoholLocked: "Alcohol bloqueado", alcoholUnlocked: "Alcohol permitido", sorry: "¡Lo siento!",
     noAlcoholNow: "Durante el día no podemos servir bebidas con alcohol. ¡Vuelve esta noche!",
+    own: "Cócteles propios", ownNew: "Nuevo cóctel", ownNone: "Aún no hay cócteles propios", ownName: "Nombre del cóctel",
+    ownSum: "En total {n} de máx. {max} ml", ownFull: "No cabe más en el vaso: máx. {max} ml",
+    ownStrong: "Máximo {max} ml de alcohol por vaso", ownMany: "Máximo {max} ingredientes", ownGone: "falta ingrediente",
+    ownTaken: "Este nombre ya existe", ownEnough: "Máximo {max} cócteles propios", ownEmpty: "Primero elige ingredientes",
+    ownDelete: "Eliminar", ownSure: "¿Eliminar de verdad?", ownDeleted: "Eliminado", space: "Espacio",
     amounts: "Cantidad de alcohol", amountsNone: "No hay cócteles con alcohol", asRecipe: "Receta: {n} ml", save: "Guardar", saved: "Guardado",
     notSaved: "No guardado",
     stats: "Estadísticas", statToday: "Hoy", statHour: "Última hora", statYesterday: "Ayer", statTotal: "En total",
     statDrinks: "Bebidas más populares", statIngredients: "Lo más usado", statNone: "Todavía no hay bebidas mezcladas",
     statSilent: "El servicio de estadísticas no responde", statBest: "Día récord {date}: {n}", statAlcohol: "Con alcohol: {n} %",
     statLast: "Última bebida hace {n}",
-    factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}"
+    factTotal: "En total {n} bebidas mezcladas", factFavorite: "La más popular: {n}",
+    factHour: "{n} bebidas en la última hora", factYesterday: "Ayer {n} bebidas mezcladas",
+    factTotalLiters: "En total {n} litros servidos", factIngredient: "Lo más usado: {name}, {n}"
 };
 
 TEXT.it = {
@@ -102,13 +109,20 @@ TEXT.it = {
     lockAlcohol: "Blocca alcolici", unlockAlcohol: "Sblocca alcolici",
     alcoholLocked: "Alcolici bloccati", alcoholUnlocked: "Alcolici sbloccati", sorry: "Mi dispiace!",
     noAlcoholNow: "Di giorno non possiamo servire bevande alcoliche. Torna stasera!",
+    own: "Cocktail propri", ownNew: "Nuovo cocktail", ownNone: "Ancora nessun cocktail proprio", ownName: "Nome del cocktail",
+    ownSum: "In totale {n} di max. {max} ml", ownFull: "Nel bicchiere non ci sta di più: max. {max} ml",
+    ownStrong: "Massimo {max} ml di alcol per bicchiere", ownMany: "Massimo {max} ingredienti", ownGone: "manca ingrediente",
+    ownTaken: "Questo nome esiste già", ownEnough: "Massimo {max} cocktail propri", ownEmpty: "Prima scegli gli ingredienti",
+    ownDelete: "Elimina", ownSure: "Eliminare davvero?", ownDeleted: "Eliminato", space: "Spazio",
     amounts: "Quantità di alcol", amountsNone: "Nessun cocktail alcolico", asRecipe: "Ricetta: {n} ml", save: "Salva", saved: "Salvato",
     notSaved: "Non salvato",
     stats: "Statistiche", statToday: "Oggi", statHour: "Ultima ora", statYesterday: "Ieri", statTotal: "In totale",
     statDrinks: "Drink più amati", statIngredients: "Più usati", statNone: "Ancora nessun drink preparato",
     statSilent: "Il servizio statistiche non risponde", statBest: "Giorno record {date}: {n}", statAlcohol: "Con alcol: {n} %",
     statLast: "Ultimo drink {n} fa",
-    factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}"
+    factTotal: "In totale {n} drink preparati", factFavorite: "Il più amato: {n}",
+    factHour: "{n} drink nell'ultima ora", factYesterday: "Ieri {n} drink preparati",
+    factTotalLiters: "In totale {n} litri versati", factIngredient: "Il più usato: {name}, {n}"
 };
 
 // Klingon in the usual Latin transcription, where upper and lower case are different letters. Only

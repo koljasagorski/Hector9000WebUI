@@ -100,6 +100,11 @@ function statsSince(seconds) {
     return minutes < 1 ? "< 1 min" : minutes < 60 ? minutes + " min" : minutes < 48 * 60 ? Math.floor(minutes / 60) + " h" : statsNumber(Math.floor(minutes / 1440)) + " d";
 }
 
+function statsBestDay(best) {
+    let date = new Date(best.date + "T12:00:00").toLocaleDateString(statsLocale(), {day: "numeric", month: "numeric"});
+    return t("statBest").replace("{date}", date).replace("{n}", statsNumber(best.count));
+}
+
 function statsTile(key, count, ml) {
     return '<div class="stats-tile"><div>' + escapeHtml(t(key)) + '</div><div class="stats-count">' + escapeHtml(statsNumber(count)) +
         "</div><div>" + (ml === undefined ? "" : escapeHtml(statsLiters(ml))) + "</div></div>";
@@ -122,10 +127,7 @@ function renderStats(s) {
         statsRanking("statIngredients", s.ingredients.map(function (i) { return [ingredientName(i.name), i.ml, statsLiters(i.ml)]; }));
     let more = [];
     if (typeof s.since_last_s === "number") more.push(t("statLast").replace("{n}", statsSince(s.since_last_s)));
-    if (s.best_day) {
-        let date = new Date(s.best_day.date + "T12:00:00").toLocaleDateString(statsLocale(), {day: "numeric", month: "numeric"});
-        more.push(t("statBest").replace("{date}", date).replace("{n}", statsNumber(s.best_day.count)));
-    }
+    if (s.best_day) more.push(statsBestDay(s.best_day));
     more.push(t("statAlcohol").replace("{n}", statsNumber(Math.round(100 * s.alcoholic / s.total))));
     document.getElementById("stats-more").innerHTML = more.map(function (m) { return "<div>" + escapeHtml(m) + "</div>"; }).join("");
 }

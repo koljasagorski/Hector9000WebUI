@@ -39,7 +39,7 @@ function factTexts() {
     if (facts.today_ml >= 1500) add("factLiters", number(facts.today_ml / 1000));
     if (facts.total > 1 && facts.total !== facts.today) add("factTotal", number(facts.total));
     if (typeof facts.favorite === "string" && facts.favorite) add("factFavorite", facts.favorite);
-    return texts;
+    return texts.concat(closedFactTexts());   // more of them while the display is locked
 }
 
 function showFact() {
