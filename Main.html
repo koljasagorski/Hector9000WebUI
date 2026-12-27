@@ -19,6 +19,7 @@
     <script src="js/recipes.js"></script>
     <script src="js/owndrinks.js"></script>
     <script src="js/stats.js"></script>
+    <script src="js/update.js"></script>
     <script src="js/closed.js"></script>
     <script src="js/languages.js"></script>
     <script src="js/away.js"></script>
@@ -237,6 +238,9 @@
                     <div class="CM_button" onclick="openStats()">
                         <div data-text="stats">Statistik</div>
                     </div>
+                    <div class="CM_button" id="update-but" onclick="updateTap()">
+                        <div id="update-label" data-text="update">Update einspielen</div>
+                    </div>
                     <div class="CM_button loud" id="CM_close" onclick="closeConfigModal()">
                         <div data-text="close">Schließen</div>
                     </div>
@@ -283,6 +287,12 @@
                 <div id="stats-more"></div>
             </div>
             <div class="CM_button loud" id="stats-back" onclick="closeStats()"><div data-text="toSettings">Zurück</div></div>
+        </div>
+        <!-- How the update goes (js/update.js) -->
+        <div class="inv" id="mod-update">
+            <h1 data-text="updateTitle">Update</h1>
+            <div id="update-text"></div>
+            <div class="CM_button loud" id="update-close" onclick="closeConfigModal()"><div data-text="close">Schließen</div></div>
         </div>
         <!-- Which bottle belongs on which position, filled by bottlesArrived(). Each has a button that opens it and pumps. -->
         <div class="inv" id="mod-bottles">

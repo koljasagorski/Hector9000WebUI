@@ -255,6 +255,7 @@ function applyLanguage(id) {
     applyNoAlcohol(noAlcohol);
     renderWizard();
     renderLive();
+    renderUpdate();
 }
 
 //--------- Congress themes ---------------
@@ -768,7 +769,7 @@ function openModal() {
 
 function hidePanels() {
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-stats"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-stats", "mod-update"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -920,6 +921,7 @@ function doseDrink(drinkinfo) {
 // Configmodal
 function resetCM() {
     resetReboot();
+    resetUpdate();
 }
 
 function closeConfigModal() {
@@ -1930,6 +1932,10 @@ function handleMessage(topic, payload) {
         bottlesArrived(payload);
     } else if (topic === TopicPump + "/return") {
         pumpArrived(payload);
+    } else if (topic === TopicUpdate + "/return") {
+        updateAnswered(payload);
+    } else if (topic === TopicUpdate + "/state") {
+        updateArrived(payload);
     } else if (topic === TopicReboot + "/return" || topic === TopicKioskExit + "/return") {
         SystemReturnSubscriber(topic, payload);
     }
@@ -1942,6 +1948,8 @@ function onConnect() {
     mqtt.subscribe(TopicDose + "/return");
     mqtt.subscribe(TopicReboot + "/return");
     mqtt.subscribe(TopicKioskExit + "/return");
+    mqtt.subscribe(TopicUpdate + "/return");
+    mqtt.subscribe(TopicUpdate + "/state", {qos: 1});
     mqtt.subscribe(TopicStep, {qos: 1});
     mqtt.subscribe(TopicPlan, {qos: 1});
     mqtt.subscribe(TopicPour);

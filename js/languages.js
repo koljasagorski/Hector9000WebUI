@@ -54,6 +54,17 @@ TEXT.es = {
     ownDelete: "Eliminar", ownSure: "¿Eliminar de verdad?", ownDeleted: "Eliminado", space: "Espacio",
     amounts: "Cantidad de alcohol", amountsNone: "No hay cócteles con alcohol", asRecipe: "Receta: {n} ml", save: "Guardar", saved: "Guardado",
     notSaved: "No guardado",
+    update: "Instalar actualización", updateConfirm: "Toca otra vez: actualizar", updateTitle: "Actualización",
+    upd_ask: "Preguntando a la máquina …", upd_checking: "Buscando una actualización …", upd_loading: "Actualización encontrada, descargando …",
+    upd_installing: "Instalando la actualización. Tarda unos minutos, la pantalla se reinicia y el brazo se mueve. ¡No pidas nada todavía!",
+    upd_updated: "¡Actualización instalada!", upd_current: "Todo está al día.",
+    upd_busy: "Hay una actualización, pero Hector acaba de trabajar. No mezcles nada durante 3 minutos y toca otra vez.",
+    upd_ci: "La nueva versión aún se está comprobando. Toca otra vez en unos minutos.",
+    upd_offline: "No se puede acceder a GitHub. ¿Tiene Hector internet?",
+    upd_rejected: "La nueva versión no funcionó en este equipo y se omite. Hace falta una más nueva.",
+    upd_readonly: "La protección contra escritura está activa, no se puede actualizar.", upd_space: "No hay espacio suficiente para la actualización.",
+    upd_running: "Ya hay una actualización en curso.", upd_failed: "La actualización ha fallado. Se queda la versión anterior.",
+    upd_refused: "La máquina no puede iniciar la actualización.", upd_silent: "La máquina no responde.",
     stats: "Estadísticas", statToday: "Hoy", statHour: "Última hora", statYesterday: "Ayer", statTotal: "En total",
     statDrinks: "Bebidas más populares", statIngredients: "Lo más usado", statNone: "Todavía no hay bebidas mezcladas",
     statSilent: "El servicio de estadísticas no responde", statBest: "Día récord {date}: {n}", statAlcohol: "Con alcohol: {n} %",
@@ -116,6 +127,17 @@ TEXT.it = {
     ownDelete: "Elimina", ownSure: "Eliminare davvero?", ownDeleted: "Eliminato", space: "Spazio",
     amounts: "Quantità di alcol", amountsNone: "Nessun cocktail alcolico", asRecipe: "Ricetta: {n} ml", save: "Salva", saved: "Salvato",
     notSaved: "Non salvato",
+    update: "Installa aggiornamento", updateConfirm: "Tocca ancora: aggiorna", updateTitle: "Aggiornamento",
+    upd_ask: "Chiedo alla macchina …", upd_checking: "Cerco un aggiornamento …", upd_loading: "Aggiornamento trovato, scarico …",
+    upd_installing: "Installazione in corso. Ci vogliono alcuni minuti, lo schermo si riavvia e il braccio si muove. Non ordinare ancora!",
+    upd_updated: "Aggiornamento installato!", upd_current: "È già tutto aggiornato.",
+    upd_busy: "C'è un aggiornamento, ma Hector ha appena lavorato. Non preparare nulla per 3 minuti, poi tocca ancora.",
+    upd_ci: "La nuova versione è ancora in fase di verifica. Tocca ancora tra qualche minuto.",
+    upd_offline: "GitHub non è raggiungibile. Hector è online?",
+    upd_rejected: "La nuova versione non ha funzionato su questo dispositivo e viene saltata. Ne serve una più recente.",
+    upd_readonly: "La protezione da scrittura è attiva, impossibile aggiornare.", upd_space: "Spazio insufficiente per l'aggiornamento.",
+    upd_running: "Un aggiornamento è già in corso.", upd_failed: "L'aggiornamento non è riuscito. Resta la versione precedente.",
+    upd_refused: "La macchina non può avviare l'aggiornamento.", upd_silent: "Nessuna risposta dalla macchina.",
     stats: "Statistiche", statToday: "Oggi", statHour: "Ultima ora", statYesterday: "Ieri", statTotal: "In totale",
     statDrinks: "Drink più amati", statIngredients: "Più usati", statNone: "Ancora nessun drink preparato",
     statSilent: "Il servizio statistiche non risponde", statBest: "Giorno record {date}: {n}", statAlcohol: "Con alcol: {n} %",
@@ -145,7 +167,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "pumpHint"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "pumpHint", "upd_installing"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;
