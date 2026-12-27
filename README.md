@@ -153,6 +153,12 @@ levels) on the touch screen; see [`doom/README.md`](doom/README.md) for controls
 licences (GPL-2.0 engine, BSD Freedoom data) and how the engine was built. `kiosk.sh`
 serves the UI over `http://127.0.0.1`, so Chromium needs no special flag.
 
+#### Joke cocktail "AfD"
+
+Stands in the menu with the drinks without alcohol (`js/joke.js`). A tap shows `media/afd.jpg` for 4 seconds while the LED
+strip blinks red (`Hector9000/LEDStrip/alarm`), then the page is back at its first question. Nothing is mixed or counted.
+With blinking switched off (lightning button) the strip is steadily red.
+
 #### Fullscreen on boot
 
     ./install.sh        # as the desktop user, not root
