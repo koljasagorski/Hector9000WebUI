@@ -68,14 +68,14 @@ const testCase = new URLSearchParams(window.location.search).get("testing");
 
 // name, colour, ingredients: the menu of the machine
 var testDrinks = [
-    ["Extra Schuss Mate", "#FFC000", {mate: 50}], ["Kyjiw Mule", "#80FF20", {vodka: 46, lemon: 12, gga: 142}],
-    ["Gin & Tonic", "#60A0FF", {gin: 45, tonic: 155}], ["Screwdriver", "#FF7000", {vodka: 51, oj: 149}],
-    ["Virgin Sunrise", "#FF5010", {oj: 185, gren: 15}], ["Tequila Sunrise", "#FF2000", {tequila: 54, oj: 125, gren: 21}],
-    ["Tschunk", "#FF9000", {rum: 30, mate: 170}], ["Caipirinha", "#20FF20", {rum: 45, gga: 155}],
-    ["Gin and Sin", "#FF2050", {gin: 32, lemon: 27, gren: 14, oj: 127}], ["Horny Bull", "#FFD800", {tequila: 51, oj: 149}],
-    ["Monkey Gland", "#FF5A46", {gin: 27, oj: 144, gren: 29}], ["Margarita", "#B0FF30", {tequila: 18, lemon: 35, oj: 147}],
-    ["Shirley Temple", "#FF1080", {gga: 167, gren: 33}], ["Raspberry Zero", "#FF0060", {oj: 163, lemon: 20, gren: 17}],
-    ["Raspberry Pi", "#E0004D", {oj: 148, lemon: 20, gren: 17, vodka: 15}]
+    ["Extra Schuss Mate", "#FFC000", {mate: 50}], ["Kyjiw Mule", "#80FF20", {vodka: 46, lemon: 12, gga: 121}],
+    ["Gin & Tonic", "#60A0FF", {gin: 41, tonic: 155}], ["Screwdriver", "#FF7000", {vodka: 46, oj: 127}],
+    ["Virgin Sunrise", "#FF5010", {oj: 157, gren: 15}], ["Tequila Sunrise", "#FF2000", {tequila: 49, oj: 106, gren: 21}],
+    ["Tschunk", "#FF9000", {rum: 27, mate: 145}], ["Caipirinha", "#20FF20", {rum: 41, gga: 132}],
+    ["Gin and Sin", "#FF2050", {gin: 32, lemon: 27, gren: 14, oj: 108}], ["Horny Bull", "#FFD800", {tequila: 46, oj: 127}],
+    ["Monkey Gland", "#FF5A46", {gin: 27, oj: 122, gren: 29}], ["Margarita", "#B0FF30", {tequila: 18, lemon: 35, oj: 125}],
+    ["Shirley Temple", "#FF1080", {gga: 142, gren: 33}], ["Raspberry Zero", "#FF0060", {oj: 139, lemon: 20, gren: 17}],
+    ["Raspberry Pi", "#E0004D", {oj: 126, lemon: 20, gren: 17, vodka: 15}]
 ].map(function (d, i) {
     let names = {gren: "Grenadine", rum: "Rum", vodka: "Vodka", gin: "Gin", tequila: "Tequila", lemon: "Lemon Juice",
         tonic: "Tonic Water", mate: "Mate", gga: "Ginger Ale", oj: "Orange Juice"};
