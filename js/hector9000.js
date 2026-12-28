@@ -52,6 +52,7 @@ const TopicOwnDelete = "Hector9000/delete_own_drink";
 const TopicFacts = "Hector9000/event/facts";
 const TopicGlass = "Hector9000/event/glass";
 const TopicGlassCheck = "Hector9000/set_glass_check";
+const TopicCupStop = "Hector9000/set_cup_stop";
 const TopicTalks = "Hector9000/event/talks";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
@@ -162,7 +163,9 @@ const TEXT = {
         noGlass: "Kein Glas erkannt", putGlass: "Bitte ein leeres Glas hinstellen, dann geht es von selbst los.",
         oldGlass: "Der letzte Drink steht noch da", swapGlass: "Bitte wegnehmen und ein leeres Glas hinstellen.",
         mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus",
-        askCup: "Steht ein Becher drunter?"
+        askCup: "Steht ein Becher drunter?",
+        cupRight: "Steht der Becher richtig?", cupMoved: "Ich habe angehalten. Bitte den Becher unter den Auslass stellen.",
+        cupGo: "Ja, weiter", cupStop: "Becher-Stopp: {n}", cupStopOff: "Becher-Stopp: aus"
     },
     en: {
         langName: "English", langTitle: "Change language",
@@ -200,7 +203,9 @@ const TEXT = {
         noGlass: "No glass found", putGlass: "Please put an empty glass there, then it starts by itself.",
         oldGlass: "The last drink is still there", swapGlass: "Please take it away and put an empty glass there.",
         mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off",
-        askCup: "Is there a cup under it?"
+        askCup: "Is there a cup under it?",
+        cupRight: "Is the cup in the right place?", cupMoved: "I have stopped. Please put the cup under the outlet.",
+        cupGo: "Yes, go on", cupStop: "Cup stop: {n}", cupStopOff: "Cup stop: off"
     }
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
@@ -352,22 +357,38 @@ applyTheme(loadThemeIndex());
 
 var glassCheck = null;
 
+// The same for the pump that stops when the weight jumps while a drink is poured: so many grams are too much.
+const CUP_STOPS = [10, 20, 40, 0];     // as in the backend, 0 = off
+var cupStop = null;
+
 function renderGlassCheck() {
     document.getElementById("glass-but").className = glassCheck === null ? "inv" : "CM_button";
     document.getElementById("glass-label").innerText = t(glassCheck ? "glassOn" : "glassOff");
+    document.getElementById("cup-stop-but").className = cupStop === null ? "inv" : "CM_button";
+    document.getElementById("cup-stop-label").innerText = t(cupStop ? "cupStop" : "cupStopOff").replace("{n}", cupStop + " g");
 }
 
 function glassArrived(payload) {
     let e = parseObject(payload);
     if (!e || typeof e.check !== "boolean") return;
     glassCheck = e.check;
+    cupStop = typeof e.jump === "number" ? e.jump : null;
     renderGlassCheck();
 }
 
 function toggleGlassCheck() {
     if (testing) {
-        glassArrived(JSON.stringify({check: !glassCheck}));
+        glassArrived(JSON.stringify({check: !glassCheck, jump: cupStop}));
     } else if (!publish(TopicGlassCheck, glassCheck ? "0" : "1", false, 1)) {
+        showToast(t("offline"), 3000);
+    }
+}
+
+function nextCupStop() {
+    let next = CUP_STOPS[(CUP_STOPS.indexOf(cupStop) + 1) % CUP_STOPS.length];
+    if (testing) {
+        glassArrived(JSON.stringify({check: glassCheck, jump: next}));
+    } else if (!publish(TopicCupStop, String(next), false, 1)) {
         showToast(t("offline"), 3000);
     }
 }
@@ -791,7 +812,7 @@ function startup() {
         started = true;
         generateButtons(JSON.stringify({drinks: testDrinks}));
         if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"7": ["Rum"], "8": ["Rum"]}}');
-        glassArrived('{"check": true}');
+        glassArrived('{"check": true, "jump": 20}');
         factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kyjiw Mule"}');
     } else {
         setUpMQTT();
@@ -1374,7 +1395,7 @@ function closeModalBack() {
 //              done, partial, failed, aborted   it is over (LIVE_OVER)
 
 const LIVE_OVER = ["done", "partial", "failed", "aborted"];
-const LIVE_WAITS = ["refill", "glass"];   // the machine waits for people
+const LIVE_WAITS = ["refill", "glass", "cup"];   // the machine waits for people
 const LIVE_MS = {           // an object, so that tests can shorten the times
     answer: 20000,          // no sign of the machine after the order, or while it is unsure whether it still works
     silent: 120000,         // nothing heard in the middle of a drink; the backend itself gives up
@@ -1530,6 +1551,7 @@ function tapLive(button) {
 }
 
 // The machine waits. A bottle ran empty: "go" = changed, "skip" = without the rest of it. No empty glass: "go" = anyway.
+// The weight has jumped: "go" = the cup stands right.
 function resumeDrink(answer) {
     if (!live || live.state !== "run" || !LIVE_WAITS.includes(live.phase) || live.answered) return;
     if (testing) {
@@ -1596,7 +1618,7 @@ function planArrived(payload) {
 
 function stepArrived(payload) {
     let e = parseObject(payload);
-    if (!e || !["arm_out", "pour", "glass", "poured", "refill", "arm_in", "aborted", "end"].includes(e.phase)) return;
+    if (!e || !["arm_out", "pour", "glass", "poured", "refill", "cup", "arm_in", "aborted", "end"].includes(e.phase)) return;
     let starts = e.phase === "arm_out", id = e.drink_id === undefined && live ? live.id : String(e.drink_id);
     machineBusy = e.phase !== "end";
     dismissed = dismissed && machineBusy;
@@ -1634,9 +1656,10 @@ function stepArrived(payload) {
     if (e.phase === "pour" && item) {
         live.step = e.step;
         live.valve = e.valve;
-        item.had = e.had || 0;   // from the bottle that ran empty
+        item.had = e.had || 0;   // from the bottle that ran empty, or before the cup was moved
         Object.assign(item, {code: e.code, name: e.name, ml: item.had + e.ml, state: "run", got: item.had});
-    } else if (e.phase === "refill" && item) {
+        live.items.slice(0, e.step - 1).forEach(function (i) { if (i.state === "run") i.state = "done"; });   // the cup was moved with its last drops
+    } else if (["refill", "cup"].includes(e.phase) && item) {
         live.step = e.step;
         live.valve = e.valve;
         Object.assign(item, {code: e.code, name: e.name, ml: e.ml, state: "run", got: e.had || 0});
@@ -1644,9 +1667,9 @@ function stepArrived(payload) {
         live.step = e.step;
         item.code = e.code || item.code;
         item.name = e.name;
-        item.state = e.result === "ok" ? "done" : e.result === "aborted" ? "stopped" : "failed";
+        item.state = e.result === "ok" ? "done" : e.result === "aborted" ? "stopped" : e.result === "jump" ? "run" : "failed";
         item.got = typeof e.poured_ml === "number" ? (e.had || 0) + Math.max(0, Math.round(e.poured_ml)) : null;
-        if (e.result !== "timeout") livePercent(4 + 92 * e.step / count);
+        if (!["timeout", "jump"].includes(e.result)) livePercent(4 + 92 * e.step / count);
     } else if (starts) {
         livePercent(3);
     } else if (e.phase === "arm_in") {
@@ -1767,6 +1790,7 @@ function liveView() {
         return live.answered ? ["fa-cog fa-spin", t("goingOn"), "", hint]
             : ["fa-wine-bottle", t("bottleEmpty") + ": " + ingredientName(item.name), "", hint || t("changeBottle")];
     }
+    if (live.phase === "cup") return ["fa-cog fa-spin", t("goingOn"), "", hint];   // before the answer: #live-cup
     if (!item) return ["fa-cog fa-spin", t("mixing"), "", hint];
     return ["fa-tint", ingredientName(item.name) + ": ", (item.got || 0) + " " + t("of") + " " + item.ml + " ml", hint];
 }
@@ -1842,11 +1866,29 @@ function renderLive() {
     document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && !LIVE_WAITS.includes(live.phase) ? "" : "inv";
     document.getElementById("live-refill").className = live.state === "run" && live.phase === "refill" && !live.answered ? "" : "inv";
     document.getElementById("live-glass").className = live.state === "run" && live.phase === "glass" && !live.answered ? "" : "inv";
+    let ask = live.state === "run" && live.phase === "cup" && !live.answered, box = document.getElementById("live-cup");
+    let fresh = ask && box.className === "inv";
+    box.className = ask ? "" : "inv";
+    document.getElementById("mod-live").classList.toggle("ask", ask);
+    if (fresh || (ask && box.dataset.lang !== lang)) fitCupText();
     document.getElementById("live-abort").className = over ? "inv" : live.state === "aborting" ? "pressed" : "";
     set("live-abort-text", t(live.state === "aborting" ? "aborting" : live.state === "unconfirmed" ? "abortAgain" : "abort"));
     document.getElementById("live-close").className = over ? "CM_button" : "inv";
     document.getElementById("live-dismiss").className = again ? "CM_button" : "inv";   // never where the red button is
     document.getElementById("live-percent").className = again ? "inv" : "";
+}
+
+// "Is the cup in the right place?" as big as the window allows, without breaking a word
+function fitCupText() {
+    let box = document.getElementById("live-cup"), text = document.getElementById("live-cup-text");
+    let room = document.getElementById("live-cup-ask"), small = 10, big = window.innerHeight;
+    box.dataset.lang = lang;
+    while (big - small > 1) {
+        let size = Math.floor((small + big) / 2);
+        text.style.fontSize = size + "px";
+        if (text.scrollWidth <= text.clientWidth && room.scrollHeight <= room.clientHeight) small = size; else big = size;
+    }
+    text.style.fontSize = small + "px";
 }
 
 //--------- Simulated drink for ?testing ---------------
@@ -1885,11 +1927,11 @@ function simulateDrink(drink) {
             });
         });
         step("poured", Object.assign({}, at, {poured_ml: empty ? 0 : ing.ammount, result: empty ? "timeout" : "ok"}));
-        if (testCase === "refill" && i === 1) {   // half of it comes, the rest from the new bottle
+        if (["refill", "cup"].includes(testCase) && i === 1) {   // half of it comes, the rest from the new bottle or after "go"
             let half = Math.round(ing.ammount / 2), rest = Object.assign({}, at, {ml: ing.ammount - half, had: half});
             todo.splice(-1);
-            step("poured", Object.assign({}, at, {poured_ml: half, result: "timeout"}));
-            step("refill", Object.assign({}, at, {had: half}));
+            step("poured", Object.assign({}, at, {poured_ml: half, result: testCase === "cup" ? "jump" : "timeout"}));
+            step(testCase, Object.assign({}, at, {had: half}));
             todo.push(function () {
                 let later = todo;
                 todo = [];

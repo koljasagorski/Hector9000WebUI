@@ -77,6 +77,8 @@ TEXT.es = {
     oldGlass: "La última bebida sigue ahí", swapGlass: "Retírala y pon un vaso vacío, por favor.",
     mixAnyway: "Mezclar igual", glassOn: "Comprobar vaso: sí", glassOff: "Comprobar vaso: no",
     askCup: "¿Hay un vaso debajo?",
+    cupRight: "¿Está bien puesto el vaso?", cupMoved: "He parado. Pon el vaso debajo de la salida, por favor.",
+    cupGo: "Sí, seguir", cupStop: "Parada vaso: {n}", cupStopOff: "Parada vaso: no",
     factTotalLiters: "En total {n} litros servidos", factIngredient: "Lo más usado: {name}, {n}"
 };
 
@@ -156,6 +158,8 @@ TEXT.it = {
     oldGlass: "L'ultimo drink è ancora lì", swapGlass: "Toglilo e metti un bicchiere vuoto, per favore.",
     mixAnyway: "Mescola lo stesso", glassOn: "Controllo bicchiere: sì", glassOff: "Controllo bicchiere: no",
     askCup: "C'è un bicchiere sotto?",
+    cupRight: "Il bicchiere è al posto giusto?", cupMoved: "Mi sono fermato. Metti il bicchiere sotto l'uscita, per favore.",
+    cupGo: "Sì, continua", cupStop: "Stop bicchiere: {n}", cupStopOff: "Stop bicchiere: no",
     factTotalLiters: "In totale {n} litri versati", factIngredient: "Il più usato: {name}, {n}"
 };
 
@@ -235,6 +239,8 @@ TEXT.nl = {
     oldGlass: "Het laatste drankje staat er nog", swapGlass: "Haal het weg en zet een leeg glas neer.",
     mixAnyway: "Toch mixen", glassOn: "Glascontrole: aan", glassOff: "Glascontrole: uit",
     askCup: "Staat er een beker onder?",
+    cupRight: "Staat de beker goed?", cupMoved: "Ik ben gestopt. Zet de beker onder de uitloop.",
+    cupGo: "Ja, verder", cupStop: "Bekerstop: {n}", cupStopOff: "Bekerstop: uit",
     factTotalLiters: "In totaal {n} liter geschonken", factIngredient: "Meest gebruikt: {name}, {n}"
 };
 
@@ -314,6 +320,8 @@ TEXT.tr = {
     oldGlass: "Son içecek hâlâ orada", swapGlass: "Lütfen onu al ve boş bir bardak koy.",
     mixAnyway: "Yine de karıştır", glassOn: "Bardak kontrolü: açık", glassOff: "Bardak kontrolü: kapalı",
     askCup: "Altında bardak var mı?",
+    cupRight: "Bardak doğru duruyor mu?", cupMoved: "Durdum. Lütfen bardağı çıkışın altına koy.",
+    cupGo: "Evet, devam", cupStop: "Bardak stopu: {n}", cupStopOff: "Bardak stopu: kapalı",
     factTotalLiters: "Toplam {n} litre dolduruldu", factIngredient: "En çok kullanılan: {name}, {n}"
 };
 
@@ -396,6 +404,8 @@ TEXT.hi = {
     oldGlass: "पिछला ड्रिंक अब भी वहीं है", swapGlass: "कृपया उसे हटाएँ और खाली गिलास रखें।",
     mixAnyway: "फिर भी मिक्स करें", glassOn: "गिलास जाँच: चालू", glassOff: "गिलास जाँच: बंद",
     askCup: "क्या नीचे गिलास रखा है?",
+    cupRight: "क्या गिलास सही जगह पर है?", cupMoved: "मशीन रुक गई है। कृपया गिलास को नली के नीचे रखें।",
+    cupGo: "हाँ, आगे", cupStop: "गिलास स्टॉप: {n}", cupStopOff: "गिलास स्टॉप: बंद",
     factTotalLiters: "कुल {n} लीटर परोसा गया", factIngredient: "सबसे ज़्यादा इस्तेमाल: {name}, {n}"
 };
 TEXT.la = {
@@ -474,6 +484,8 @@ TEXT.la = {
     oldGlass: "Potio ultima adhuc adest", swapGlass: "Quaeso, aufer eam et pone poculum vacuum.",
     mixAnyway: "Misce tamen", glassOn: "Proba poculum: ita", glassOff: "Proba poculum: non",
     askCup: "Estne poculum infra?",
+    cupRight: "Statne poculum recte?", cupMoved: "Constiti. Pone, quaeso, poculum sub ostio.",
+    cupGo: "Ita, perge", cupStop: "Mora poculi: {n}", cupStopOff: "Mora poculi: non",
     factTotalLiters: "Omnino {n} litra fusa", factIngredient: "Maxime consumptum: {name}, {n}"
 };
 TEXT.eo = {
@@ -552,6 +564,8 @@ TEXT.eo = {
     oldGlass: "La lasta trinkaĵo ankoraŭ staras", swapGlass: "Bonvolu forpreni ĝin kaj meti malplenan glason.",
     mixAnyway: "Tamen miksi", glassOn: "Kontroli glason: jes", glassOff: "Kontroli glason: ne",
     askCup: "Ĉu glaso staras sube?",
+    cupRight: "Ĉu la glaso staras ĝuste?", cupMoved: "Mi haltis. Bonvolu meti la glason sub la elfluejon.",
+    cupGo: "Jes, plu", cupStop: "Glas-halto: {n}", cupStopOff: "Glas-halto: ne",
     factTotalLiters: "Entute {n} litroj verŝitaj", factIngredient: "Plej uzata: {name}, {n}"
 };
 
@@ -573,7 +587,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "mixAnyway", "askCup", "pumpHint", "upd_installing"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "mixAnyway", "askCup", "cupRight", "cupMoved", "cupGo", "pumpHint", "upd_installing"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;
