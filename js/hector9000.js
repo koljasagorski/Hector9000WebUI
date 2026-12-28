@@ -813,6 +813,7 @@ function openModal() {
 }
 
 function hidePanels() {
+    stopWander();
     if (pump) stopPump();   // nothing may flow without its stop button
     ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-stats", "mod-update"].forEach(function (id) {
         document.getElementById(id).className = "inv";
@@ -836,6 +837,7 @@ function closeModal() {
 }
 
 function closeEitherModal() {
+    if (wanderTimer !== null) return;   // somebody tried to catch the button and missed it
     if (MM_status === MM_State.RUNNING && !ownUnsaved()) {
         if (DM_status !== DM_State.CLOSED) {
             closeDrinkModal();
@@ -864,6 +866,7 @@ function closeDrinkModal() {
     }
     if (DM_status === DM_State.RUNNING || DM_status === DM_State.LOADING) {
         DM_status = DM_State.CLOSING;
+        stopWander();
         uiEvent("back", drinkName, secondsSince(drinkOpened));
         publish(TopicLED + "deselect", "1");
         closeModal();
@@ -932,13 +935,14 @@ function showIngredientsAndButton(json) {
     }
     document.getElementById("DM_ing_loader").className = "inv";
     document.getElementById("DM_zubereiten").onclick = function () {
-        askCup(drinkinfo);
+        if (wanderTimer === null) askCup(drinkinfo);
     };
     showTaste(drinkinfo);
     for (let i = 0; i < drinkinfo.ingredients.length; i++) {
         document.getElementById("DM_List").innerHTML += '<div class="DM_ing"><div class="DM_ing_amm">' + escapeHtml(drinkinfo.ingredients[i].ammount) + 'ml</div><div class="DM_ing_name">' + escapeHtml(ingredientName(drinkinfo.ingredients[i].name)) + '</div></div>';
     }
     DM_status = DM_State.RUNNING;
+    startWander();
 }
 
 // "Order" asks for the cup first, only "yes" starts the drink. Nobody answers: guestTick() closes the window.
@@ -1469,6 +1473,7 @@ function finishLive(state) {
     live.state = state;
     live.overSince = clock();
     if (state === "done" || state === "partial") live.percent = 100;
+    countForWander();
     live.closeTimer = setTimeout(closeLive, live.blue ? 5000 : LIVE_MS[state]);
     planThanks(live.bell ? THANKS.strikeMs : THANKS.silentMs);
     renderLive();

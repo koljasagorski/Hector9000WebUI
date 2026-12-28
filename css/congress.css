@@ -836,6 +836,14 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-muted) !important;
 }
 
+/* every seventh drink: on its way across the screen, no sign of being pressed (js/wander.js) */
+#DM_zubereiten.wander {
+    position: relative;
+    z-index: 1;
+    background-color: var(--accent) !important;
+    color: var(--on-accent) !important;
+}
+
 /* live status while a drink is made */
 #mod-live {
     display: flex;
