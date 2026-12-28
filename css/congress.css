@@ -171,7 +171,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -202,7 +202,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -1441,7 +1441,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update {
+#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -1553,6 +1553,52 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 #recipe-buttons > .CM_button {
+    flex: 1;
+    font-size: 6vh;
+}
+
+/* calibrate the scale (js/scale.js) */
+#mod-scale > h1 {
+    margin: 0;
+    font-size: 6.5vh;
+}
+
+#scale-text {
+    margin: auto 0;
+    font-size: 7vh;
+    line-height: 1.2;
+    text-align: center;
+}
+
+#scale-set {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.5vh;
+    height: 18vh;
+}
+
+#scale-set > .CM_button {
+    flex: 1;
+    height: 100%;
+    font-size: 5.5vh;
+}
+
+#scale-grams {
+    flex: none;
+    width: 34vh;
+    text-align: center;
+    font-size: 9vh;
+}
+
+#scale-buttons {
+    flex: none;
+    display: flex;
+    gap: 3vh;
+    height: 14vh;
+}
+
+#scale-buttons > .CM_button {
     flex: 1;
     font-size: 6vh;
 }

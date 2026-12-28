@@ -361,12 +361,14 @@ var glassCheck = null;
 // The same for the pump that stops when the weight jumps while a drink is poured: so many grams are too much.
 const CUP_STOPS = [10, 20, 40, 0];     // as in the backend, 0 = off
 var cupStop = null;
+var calibrated;             // the scale; undefined: the backend cannot do that
 
 function renderGlassCheck() {
     document.getElementById("glass-but").className = glassCheck === null ? "inv" : "CM_button";
     document.getElementById("glass-label").innerText = t(glassCheck ? "glassOn" : "glassOff");
     document.getElementById("cup-stop-but").className = cupStop === null ? "inv" : "CM_button";
     document.getElementById("cup-stop-label").innerText = t(cupStop ? "cupStop" : "cupStopOff").replace("{n}", cupStop + " g");
+    renderScaleButton();
 }
 
 function glassArrived(payload) {
@@ -374,12 +376,13 @@ function glassArrived(payload) {
     if (!e || typeof e.check !== "boolean") return;
     glassCheck = e.check;
     cupStop = typeof e.jump === "number" ? e.jump : null;
+    calibrated = e.calibrated;
     renderGlassCheck();
 }
 
 function toggleGlassCheck() {
     if (testing) {
-        glassArrived(JSON.stringify({check: !glassCheck, jump: cupStop}));
+        glassArrived(JSON.stringify({check: !glassCheck, jump: cupStop, calibrated: calibrated}));
     } else if (!publish(TopicGlassCheck, glassCheck ? "0" : "1", false, 1)) {
         showToast(t("offline"), 3000);
     }
@@ -388,7 +391,7 @@ function toggleGlassCheck() {
 function nextCupStop() {
     let next = CUP_STOPS[(CUP_STOPS.indexOf(cupStop) + 1) % CUP_STOPS.length];
     if (testing) {
-        glassArrived(JSON.stringify({check: glassCheck, jump: next}));
+        glassArrived(JSON.stringify({check: glassCheck, jump: next, calibrated: calibrated}));
     } else if (!publish(TopicCupStop, String(next), false, 1)) {
         showToast(t("offline"), 3000);
     }
@@ -819,7 +822,7 @@ function startup() {
         started = true;
         generateButtons(JSON.stringify({drinks: testDrinks}));
         if (testCase === "empty") emptyArrived('{"empty": ["rum"], "drinks": {"7": ["Rum"], "8": ["Rum"]}}');
-        glassArrived('{"check": true, "jump": 20}');
+        glassArrived('{"check": true, "jump": 20, "calibrated": false}');
         factsArrived('{"today": 84, "today_ml": 25200, "total": 512, "favorite": "Kyjiw Mule"}');
     } else {
         setUpMQTT();
@@ -843,7 +846,7 @@ function openModal() {
 function hidePanels() {
     stopWander();
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-update"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-update", "mod-scale"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -2152,6 +2155,8 @@ function handleMessage(topic, payload) {
         emptyArrived(payload);
     } else if (topic === TopicGlass) {
         glassArrived(payload);
+    } else if (topic === TopicScale + "/return") {
+        scaleArrived(payload);
     } else if (topic === TopicService) {
         serviceArrived(payload);
     } else if (topic === TopicFacts) {
@@ -2189,6 +2194,7 @@ function onConnect() {
     mqtt.subscribe(TopicSetPosition + "/return", {qos: 1});
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicGlass, {qos: 1});
+    mqtt.subscribe(TopicScale + "/return", {qos: 1});
     mqtt.subscribe(TopicService, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
