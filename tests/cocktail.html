@@ -69,12 +69,12 @@ async function run() {
                 name.getBoundingClientRect().top >= button.getBoundingClientRect().top && name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + where + name.textContent);
         }
         check(new Set(titles).size === titles.length, "Two drinks with one name: " + where);
-        for (const question of ["alcohol", "age"]) {
+        for (const question of ["alcohol", "age"].concat(id === "pirate" ? "downloads" : [])) {
             w.guestShow(question);
             const parts = ["guest-text", "guest-loud", "guest-quiet"].map(element);
             check(parts.every(p => p.getBoundingClientRect().bottom <= 480 && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= 800 && p.scrollWidth <= p.clientWidth + 1 || p.tagName === "SPAN") &&
                 parts.slice(1).every(p => p.offsetWidth <= p.parentNode.clientWidth && p.offsetHeight <= p.parentNode.clientHeight), "Question " + where + question);
-            check(question === "alcohol" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[base][k]).join(), "Age is not readable " + where);
+            check(question !== "age" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[base][k]).join(), "Age is not readable " + where);
         }
         w.guestShow(null);
         w.startWizard();
@@ -212,7 +212,32 @@ async function run() {
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
     element("guest-loud").click();
     check(w.guestQuestion === "alcohol", "Double tap on the language must not answer the next question");
+    // only pirates get a joke question after their age: it changes nothing, a yes makes the LEDs blue and white
+    const realPublish = w.publish, pirateSent = [];
+    w.publish = (...message) => { pirateSent.push(message); return realPublish(...message); };
+    const heard = part => pirateSent.filter(m => m.join().includes(part)).length;
+    for (const [id, adult, yes] of [["pirate", true, true], ["pirate", true, false], ["pirate", false, true], ["pirate", false, false], ["de", true]]) {
+        const where = " " + [id, adult, yes];
+        pirateSent.length = 0;
+        w.applyLanguage(id);
+        w.askGuest("alcohol");
+        for (const [question, answer] of [["alcohol", true], ["age", adult]].concat(id === "pirate" ? [["downloads", yes]] : [])) {
+            check(w.guestQuestion === question && w.guestBlocks(), "Expected " + question + where);
+            element(answer ? "guest-loud" : "guest-quiet").click();
+            check(w.guestQuestion === question, "Double tap answers " + question + where);
+            w.guestSince = 0;
+            element(answer ? "guest-loud" : "guest-quiet").click();
+        }
+        check(w.guestQuestion === null && w.guestAdult === adult, "The joke must not change the age" + where);
+        check((drinksOnly().split(",").length === w.testDrinks.length) === adult, "Drinks after the joke" + where);
+        check(heard("LEDStrip/police") === (yes ? 1 : 0) && heard('"guest"') === 1 && heard("downloads") === 0, "Messages of the joke" + where + JSON.stringify(pirateSent));
+    }
+    w.applyLanguage("pirate");
+    w.guestShow("downloads");
     w.applyLanguage("de");
+    check(w.guestQuestion === null, "The joke ends with its language");
+    w.publish = realPublish;
+    w.askGuest("alcohol");
     w.guestSince = 0;
     element("guest-quiet").click();
     w.guestButton();

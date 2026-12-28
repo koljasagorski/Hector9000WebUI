@@ -54,6 +54,8 @@ TEXT.pirate = {
     done: ["Land in Sicht!", "Land ho!"], cheers: ["Arrr, runter damit!", "Arrr, down the hatch!"],
     askAlcohol: ["Arrr, watt willste saufen, Landratte?", "Arrr, what be ye drinkin', landlubber?"],
     withAlcohol: ["Mit Feuerwasser", "With firewater"], withoutAlcohol: ["Ohne Feuerwasser", "Without firewater"],
+    askDownloads: ["Arrr! Schon mal illegal was runtergeladen?", "Arrr! Ever downloaded somethin' illegally?"],
+    downloadsYes: ["Aye, klar!", "Aye, sure!"], downloadsNo: ["Nee, niemals!", "Nay, never!"],
     wizard: ["Keinen Kurs, Landratte?", "Lost yer course, landlubber?"], wizardOf: ["Frage {n} von {all}, arrr", "Question {n} of {all}, arrr"],
     wizardAny: ["Schietegal", "Don't care, arrr"], wizardBack: ["Kehrtwende", "Turn about"], wizardMenu: ["Ganze Ladung", "All the cargo"],
     wizardAgain: ["Nochmal entern", "Board again"], wizardResult: ["Deine Beute", "Yer treasure"], wizardBest: ["Fetteste Beute", "Finest loot"],
