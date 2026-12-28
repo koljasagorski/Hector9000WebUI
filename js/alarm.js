@@ -11,7 +11,7 @@ var alarmLast = -ALARM.pauseMs;
 
 function alarmTap(e) {
     if (!e.isPrimary) return;                       // a second finger is no second touch
-    if (!outOfService || MM_status !== MM_State.CLOSED || live || machineBusy || pump || doomOverlay
+    if (!outOfService || poweredOff || MM_status !== MM_State.CLOSED || live || machineBusy || pump || doomOverlay
         || e.target.closest("#config-but, #secret-exit")) {
         alarmTouch = null;
         return;

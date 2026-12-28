@@ -402,6 +402,7 @@ function toggleCalm() {
 //--------- Out of service ---------------
 // Locked in the settings: guests see "please come back later" instead of the drinks and cannot
 // order, until somebody unlocks it in the settings. Stays that way after a reload or a reboot.
+// Who decides about it: js/service.js.
 
 const OUT_OF_SERVICE_KEY = "hector9000.outofservice";
 var outOfService = readSetting(OUT_OF_SERVICE_KEY) === "1";
@@ -412,13 +413,6 @@ function applyOutOfService(on) {
     document.getElementById("service-but").classList.toggle("armed", on);
     renderClosedHint(document.getElementById("closed-hint"));
     document.getElementById("service-label").innerText = t(on ? "unlockDevice" : "lockDevice");
-}
-
-function toggleOutOfService() {
-    applyOutOfService(!outOfService);
-    saveSetting(OUT_OF_SERVICE_KEY, outOfService ? "1" : "0");
-    askGuest();   // whoever comes after this is a new guest
-    showToast(t(outOfService ? "deviceLocked" : "deviceUnlocked"), 3000);
 }
 
 // tell the LED server someone is using Hector (ends the idle animation)
@@ -2023,6 +2017,8 @@ function handleMessage(topic, payload) {
         emptyArrived(payload);
     } else if (topic === TopicGlass) {
         glassArrived(payload);
+    } else if (topic === TopicService) {
+        serviceArrived(payload);
     } else if (topic === TopicFacts) {
         factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
@@ -2055,6 +2051,7 @@ function onConnect() {
     mqtt.subscribe(TopicPositions + "/return");
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicGlass, {qos: 1});
+    mqtt.subscribe(TopicService, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicStats + "/return");

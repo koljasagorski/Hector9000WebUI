@@ -2365,6 +2365,14 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     object-fit: cover;
 }
 
+/* switched off (js/service.js): over everything */
+#power-off {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: #000;
+}
+
 /* next talks, above the line with the donation code */
 #saver-talks {
     position: absolute;

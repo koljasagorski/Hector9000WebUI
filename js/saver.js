@@ -52,7 +52,7 @@ function showFact() {
 }
 
 function saverMayRun() {
-    return started && MM_status === MM_State.CLOSED && !live && !doomOverlay;
+    return started && MM_status === MM_State.CLOSED && !live && !doomOverlay && !poweredOff;
 }
 
 function startSaver() {

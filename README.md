@@ -156,9 +156,13 @@ asks the backend with `Hector9000/get_positions`, again every 5 s until there is
 #### Settings: lock the device
 
 "Gerät sperren" / "Lock device" replaces the drinks with "Bitte später wiederkommen!" / "Please come back later!": nobody can
-order on the touch screen. Only the same button in the settings unlocks it. It is stored in the browser (`localStorage`) and
-survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it. The lock belongs
-to this page: the backend still accepts `Hector9000/doseDrink` from other MQTT clients.
+order on the touch screen. The same button in the settings unlocks it, or a moderator in the Matrix chat. It
+survives reloads and reboots. Set a password for the settings (below), otherwise every guest can unlock it.
+
+The backend keeps the state (`js/service.js`): the button sends `Hector9000/set_service`, and `Hector9000/event/service` tells
+everybody `open`, `locked` or `off`; orders are refused by the backend as well. "Off" comes from the chat (`!aus`): locked, and
+the display is black. A touch shows the locked page for 30 s, there "Gerät entsperren" switches Hector on again. With an older
+backend the lock is only a setting of this page (`localStorage`), as it was before.
 
 Whoever taps twice within 5 s on the locked display sets off an alarm (`js/alarm.js`): the whole LED strip flashes red once
 (`Hector9000/LEDStrip/alarm`, payload `once`) and the bell rings, also with the strip or its blinking switched off. At most

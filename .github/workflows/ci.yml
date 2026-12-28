@@ -51,6 +51,7 @@ jobs:
           grep -q 'js/owndrinks.js' Main.html
           grep -q 'js/stats.js' Main.html
           grep -q 'js/closed.js' Main.html
+          grep -q 'js/service.js' Main.html
           grep -q 'js/update.js' Main.html
           grep -q 'js/joke.js' Main.html
           grep -q 'js/thanks.js' Main.html
