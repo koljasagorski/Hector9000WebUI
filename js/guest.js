@@ -24,8 +24,19 @@ const GUEST_FIRST = "language";  // its text is in Main.html, the same in every 
 
 var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
+var guestLanguages = [];         // the real languages in the order of the first question
 var guestSince = 0;              // last change of the question
 var guestAll = null;             // the complete drink list as it came from the backend
+
+// Another order for every guest, so that no language is always the first. Only a new question shuffles:
+// the buttons must not move under a finger, also not on the way back from the languages for fun.
+function shuffleLanguages() {
+    guestLanguages = LANGUAGES.filter(function (l) { return !l.fun; });
+    for (let i = guestLanguages.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [guestLanguages[i], guestLanguages[j]] = [guestLanguages[j], guestLanguages[i]];
+    }
+}
 
 // Called by generateButtons(): leaves only the drinks this guest may see. A drink without a clear
 // "no alcohol" from the backend counts as alcoholic.
@@ -58,6 +69,7 @@ function guestShow(question) {
     document.body.classList.toggle("asking-lang", question === "language");
     if (!question) return;
     if (question === "language") {
+        shuffleLanguages();
         fillLanguages("guestLanguage", false);
         return;
     }

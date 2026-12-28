@@ -585,7 +585,8 @@ function leet(key, text) {
 // every language in its own name; also for the first question to a guest (js/guest.js)
 // nerds: the languages for fun and the way back, otherwise the real ones and the way there (js/nerds.js)
 function languageButtons(action, current, nerds) {
-    let here = LANGUAGES.filter(function (l) { return !!l.fun === nerds; });
+    let here = action === "guestLanguage" && !nerds ? guestLanguages :     // shuffled for every guest
+        LANGUAGES.filter(function (l) { return !!l.fun === nerds; });
     return here.map(function (l) {
         return '<div lang="' + (l.fun && l.id !== "tlh" ? baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(funText(l.id, "langName")) + "</div>";
     }).join("") + '<div class="other' + (current && !here.some(function (l) { return l.id === current; }) ? " loud" : "") + '" onclick="nerdPage(\'' + action + "', " + !nerds + ')">' +
