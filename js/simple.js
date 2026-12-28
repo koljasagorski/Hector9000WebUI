@@ -23,7 +23,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     // the cup
     askCup: "Steht dein Becher unter der Maschine?", noGlass: "Der Becher fehlt",
     putGlass: "Stell bitte einen leeren Becher hin. Dann geht es los.",
-    oldGlass: "Da steht noch ein Getränk", swapGlass: "Nimm es bitte weg. Stell dann einen leeren Becher hin.", mixAnyway: "Trotzdem starten",
+    oldGlass: "Da steht noch ein Getränk", swapGlass: "Nimm es bitte weg. Stell dann einen leeren Becher hin.", liftGlass: "Steht schon einer da? Heb ihn kurz hoch.", mixAnyway: "Trotzdem starten",
     cupRight: "Steht dein Becher richtig?", cupMoved: "Die Maschine wartet. Stell den Becher bitte unter die Maschine.", cupGo: "Ja, weiter",
     // the machine works
     waiting: "Bitte warte kurz …", mixing: "Dein Getränk kommt …", armOut: "Der Arm bewegt sich", armIn: "Der Arm bewegt sich",

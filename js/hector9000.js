@@ -162,7 +162,7 @@ const TEXT = {
         deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei",
         noGlass: "Kein Glas erkannt", putGlass: "Bitte ein leeres Glas hinstellen, dann geht es von selbst los.",
         oldGlass: "Der letzte Drink steht noch da", swapGlass: "Bitte wegnehmen und ein leeres Glas hinstellen.",
-        mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus",
+        liftGlass: "Steht schon eins da? Kurz hochheben.", mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus",
         askCup: "Steht ein Becher drunter?",
         cupRight: "Steht der Becher richtig?", cupMoved: "Ich habe angehalten. Bitte den Becher unter den Auslass stellen.",
         cupGo: "Ja, weiter", cupStop: "Becher-Stopp: {n}", cupStopOff: "Becher-Stopp: aus"
@@ -202,7 +202,7 @@ const TEXT = {
         deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked",
         noGlass: "No glass found", putGlass: "Please put an empty glass there, then it starts by itself.",
         oldGlass: "The last drink is still there", swapGlass: "Please take it away and put an empty glass there.",
-        mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off",
+        liftGlass: "Already there? Lift it for a moment.", mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off",
         askCup: "Is there a cup under it?",
         cupRight: "Is the cup in the right place?", cupMoved: "I have stopped. Please put the cup under the outlet.",
         cupGo: "Yes, go on", cupStop: "Cup stop: {n}", cupStopOff: "Cup stop: off"
@@ -1873,6 +1873,7 @@ function renderLive() {
     document.getElementById("live-donate").className = ["wait", "run", "done", "partial"].includes(live.state) && !LIVE_WAITS.includes(live.phase) ? "" : "inv";
     document.getElementById("live-refill").className = live.state === "run" && live.phase === "refill" && !live.answered ? "" : "inv";
     document.getElementById("live-glass").className = live.state === "run" && live.phase === "glass" && !live.answered ? "" : "inv";
+    document.getElementById("live-glass").dataset.glass = live.glass;   // without a glass nobody can start it
     let ask = live.state === "run" && live.phase === "cup" && !live.answered, box = document.getElementById("live-cup");
     let fresh = ask && box.className === "inv";
     box.className = ask ? "" : "inv";
