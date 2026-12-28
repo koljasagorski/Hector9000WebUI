@@ -1,11 +1,15 @@
-// "Calibrate the scale" in the settings: first nothing on it, then something whose weight is known.
-// The machine works out the counts per gram and keeps them (Hector9000/scale_calibrate).
+// "Scale" in the settings: what it weighs right now, set that to zero (tare), and calibrate it: first nothing
+// on it, then something whose weight is known. The machine works out the counts per gram and keeps them
+// (Hector9000/scale_calibrate). The weight is asked from the hardware service once a second, only while
+// this menu is open: every question is a line in its log, and hector-update takes that for work.
 
 const TopicScale = "Hector9000/scale_calibrate";
-const SCALE = {min: 100, max: 2000, start: 200, answerMs: 15000};
+const TopicWeight = "Hector9000/Hardware/scale_readout";
+const TopicTare = "Hector9000/Hardware/scale_tare";
+const SCALE = {min: 100, max: 2000, start: 200, answerMs: 15000, askMs: 1000, silentMs: 4000, openMs: 300000};
 
 Object.assign(TEXT.de, {
-    scale: "Waage eichen", scaleNew: "Waage eichen (fehlt)", scaleNext: "Weiter", scaleDo: "Eichen", scaleAgain: "Nochmal",
+    scale: "Waage", scaleNew: "Waage (nicht geeicht)", scaleTare: "Auf null (Tara)", scaleCal: "Waage eichen", scaleNext: "Weiter", scaleDo: "Eichen", scaleAgain: "Nochmal",
     scaleEmpty: "Nimm alles von der Waage. Auch den Becher.",
     scalePut: "Stell etwas drauf, dessen Gewicht du kennst. Wie schwer ist es?",
     scaleBusy: "Bitte nicht berühren …",
@@ -15,7 +19,7 @@ Object.assign(TEXT.de, {
     scale_offline: "Die Maschine antwortet nicht.", scale_order: "Bitte von vorn anfangen."
 });
 Object.assign(TEXT.en, {
-    scale: "Calibrate scale", scaleNew: "Calibrate scale (missing)", scaleNext: "Next", scaleDo: "Calibrate", scaleAgain: "Again",
+    scale: "Scale", scaleNew: "Scale (not calibrated)", scaleTare: "Set to zero (tare)", scaleCal: "Calibrate scale", scaleNext: "Next", scaleDo: "Calibrate", scaleAgain: "Again",
     scaleEmpty: "Take everything off the scale. The cup, too.",
     scalePut: "Put something on it whose weight you know. How heavy is it?",
     scaleBusy: "Please do not touch …",
@@ -26,7 +30,9 @@ Object.assign(TEXT.en, {
 });
 
 var scaleGrams = SCALE.start;
-var scaleStep = "empty";        // empty, put, done, failed
+var scaleStep = "menu";         // menu, then the calibration: empty, put, done, failed
+var scaleLive = null;           // timer of the questions for the weight
+var scaleOpened = 0, scaleHeard = 0;
 var scaleAsked = null;          // what was sent last, as long as there is no answer
 var scaleAnswer = {};
 var scaleTimer = null;
@@ -40,19 +46,54 @@ function openScale() {
     document.getElementById("mod-config").className = "inv";
     document.getElementById("mod-scale").className = "";
     document.getElementById("mainModal").classList.add("large");
-    startScale();
+    scaleOpened = scaleHeard = clock();
+    clearInterval(scaleLive);
+    scaleLive = setInterval(askWeight, SCALE.askMs);
+    startScale("menu");
+    showWeight(null);
+    askWeight();
 }
 
-function startScale() {
+function startScale(step) {
     clearTimeout(scaleTimer);
-    scaleStep = "empty";
+    scaleStep = step;
     scaleAsked = null;
     renderScale();
 }
 
-function closeScale() {
+function askWeight() {
+    if (document.getElementById("mod-scale").className === "inv") {      // closed by somebody else (idle, a drink)
+        clearInterval(scaleLive);
+    } else if (clock() - scaleOpened > SCALE.openMs) {
+        closeScale(true);
+    } else if (testing) {
+        weightArrived(String(scaleStep === "menu" ? 212.4 + Math.random() : NaN));
+    } else {
+        if (clock() - scaleHeard > SCALE.silentMs) showWeight(null);
+        publish(TopicWeight, "true");
+    }
+}
+
+function showWeight(grams) {
+    document.getElementById("scale-live").innerText = grams === null ? "– g" : Math.round(grams) + " g";
+}
+
+function weightArrived(payload) {
+    let grams = Number(payload);
+    scaleHeard = clock();
+    showWeight(payload !== "" && Number.isFinite(grams) ? grams : null);
+}
+
+function tareScale() {
+    if (testing) return showWeight(0);
+    if (!publish(TopicTare, "true")) showToast(t("offline"), 3000);
+}
+
+function closeScale(all) {
     clearTimeout(scaleTimer);
     scaleAsked = null;
+    if (scaleStep !== "menu" && all !== true) return startScale("menu");
+    clearInterval(scaleLive);
     if (MM_status !== MM_State.RUNNING && MM_status !== MM_State.OPENING) return;
     document.getElementById("mod-scale").className = "inv";
     document.getElementById("mod-config").className = "";
@@ -60,7 +101,11 @@ function closeScale() {
 }
 
 function renderScale() {
-    let text = scaleAsked ? t("scaleBusy") : scaleStep === "empty" ? t("scaleEmpty") : scaleStep === "put" ? t("scalePut")
+    let menu = scaleStep === "menu";
+    document.getElementById("scale-title").innerText = t(menu ? "scale" : "scaleCal");
+    document.getElementById("scale-live").className = menu ? "" : "inv";
+    document.getElementById("scale-tare").className = menu ? "CM_button" : "inv";
+    let text = menu ? "" : scaleAsked ? t("scaleBusy") : scaleStep === "empty" ? t("scaleEmpty") : scaleStep === "put" ? t("scalePut")
         : scaleStep === "done" ? t("scaleDone").replace("{shown}", scaleAnswer.shown).replace("{grams}", scaleAnswer.grams)
         : t("scale_" + scaleAnswer.reason);
     document.getElementById("scale-text").innerText = text;
@@ -68,7 +113,7 @@ function renderScale() {
     document.getElementById("scale-grams").innerText = scaleGrams + " g";
     document.getElementById("scale-go").className = scaleAsked ? "inv" : "CM_button loud";
     document.getElementById("scale-go-label").innerText =
-        t({empty: "scaleNext", put: "scaleDo", done: "close", failed: "scaleAgain"}[scaleStep]);
+        t({menu: "scaleDo", empty: "scaleNext", put: "scaleDo", done: "close", failed: "scaleAgain"}[scaleStep]);
 }
 
 function changeScale(grams) {
@@ -79,7 +124,7 @@ function changeScale(grams) {
 function scaleGo() {
     if (scaleAsked) return;
     if (scaleStep === "done") return closeScale();
-    if (scaleStep === "failed") return startScale();
+    if (scaleStep === "failed" || scaleStep === "menu") return startScale("empty");
     let order = scaleStep === "empty" ? "empty" : String(scaleGrams);
     if (!testing && !publish(TopicScale, order, false, 1)) {
         showToast(t("offline"), 3000);

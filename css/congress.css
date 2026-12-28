@@ -1716,6 +1716,16 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     text-align: center;
 }
 
+#scale-live {
+    margin: auto 0;
+    font-size: 30vh;
+    text-align: center;
+}
+
+#scale-text:empty {
+    display: none;
+}
+
 #scale-set {
     flex: none;
     display: flex;
