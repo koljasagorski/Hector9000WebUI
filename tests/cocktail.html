@@ -118,6 +118,11 @@ async function run() {
     check([...doc.fonts].some(f => f.family.includes("Teko") && f.status === "loaded"), "Font for Hindi");
     await doc.fonts.load('20px "Jersey 10"', "ĉĝĥĵŝ");
     check([...doc.fonts].some(f => f.unicodeRange.includes("U+108") && f.status === "loaded"), "Font for Esperanto");
+    // "Einfache Sprache" is German for whatever exists only in German and English
+    w.applyLanguage("de-simple");
+    check(texts["de-simple"].settings === texts.de.settings && w.t("askAge") !== texts.de.askAge && doc.documentElement.lang === "de-simple", "Einfache Sprache");
+    w.applyLanguage("pirate");
+    check(w.t("withAlcohol") === "Mit Feuerwasser" && w.t("askAge") === texts["de-simple"].askAge, "Pirate after Einfache Sprache");
     w.applyLanguage("hi");
     w.applyLanguage("leet");
     check(w.eval("baseLang") === "en" && w.t("order") !== texts.en.order, "Leetspeak after Hindi");

@@ -2067,12 +2067,23 @@ html.rot180 #secret-exit {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
     gap: 2.5vh 2vw;
+}
+
+/* "Einfache Sprache" (js/simple.js): two words in two lines */
+#guest-langs > div:lang(de-simple):not(.other) {
+    font-size: 6vh;
+}
+
+/* and what to do next is written bigger */
+:root:lang(de-simple) #live-hint {
+    font-size: 5.5vh;
 }
 
 /* to the languages for fun and back (js/nerds.js): the rest of the last row */
 #guest-langs > .other {
-    grid-column: span 3;
+    grid-column: span 2;
 }
 
 .nerds #guest-langs > .other {

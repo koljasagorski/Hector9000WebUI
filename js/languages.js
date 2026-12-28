@@ -590,7 +590,7 @@ function languageButtons(action, current, nerds) {
     return here.map(function (l) {
         return '<div lang="' + (l.fun && l.id !== "tlh" ? baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(funText(l.id, "langName")) + "</div>";
     }).join("") + '<div class="other' + (current && !here.some(function (l) { return l.id === current; }) ? " loud" : "") + '" onclick="nerdPage(\'' + action + "', " + !nerds + ')">' +
-        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[baseLang === "de" ? "de" : "en"]) + "</div>";
+        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[germanBase() ? "de" : "en"]) + "</div>";
 }
 
 function changeLanguage(id) {
