@@ -20,6 +20,7 @@
     <script src="js/recipes.js"></script>
     <script src="js/owndrinks.js"></script>
     <script src="js/stats.js"></script>
+    <script src="js/scale.js"></script>
     <script src="js/update.js"></script>
     <script src="js/closed.js"></script>
     <script src="js/languages.js"></script>
@@ -294,6 +295,9 @@
                     <div class="inv" id="cup-stop-but" onclick="nextCupStop()">
                         <div id="cup-stop-label"></div>
                     </div>
+                    <div class="inv" id="scale-but" onclick="openScale()">
+                        <div id="scale-label"></div>
+                    </div>
                     <div class="CM_button" onclick="openRecipes()">
                         <div data-text="amounts">Alkoholmengen</div>
                     </div>
@@ -331,6 +335,24 @@
             <div id="cup-text" data-text="askCup">Steht ein Becher drunter?</div>
             <div class="CM_button loud" id="cup-yes"><div data-text="yes">Ja</div></div>
             <div class="CM_button" id="cup-back" onclick="cupBack()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
+        <!-- Calibrate the scale (js/scale.js) -->
+        <div class="inv" id="mod-scale">
+            <h1 data-text="scale">Waage eichen</h1>
+            <div id="scale-text"></div>
+            <div class="inv" id="scale-set">
+                <div class="CM_button" onclick="changeScale(-100)"><div>−100</div></div>
+                <div class="CM_button" onclick="changeScale(-10)"><div>−10</div></div>
+                <div class="CM_button" onclick="changeScale(-1)"><div>−1</div></div>
+                <div id="scale-grams"></div>
+                <div class="CM_button" onclick="changeScale(1)"><div>+1</div></div>
+                <div class="CM_button" onclick="changeScale(10)"><div>+10</div></div>
+                <div class="CM_button" onclick="changeScale(100)"><div>+100</div></div>
+            </div>
+            <div id="scale-buttons">
+                <div class="CM_button" onclick="closeScale()"><div data-text="toSettings">Zurück</div></div>
+                <div class="CM_button loud" id="scale-go" onclick="scaleGo()"><div id="scale-go-label"></div></div>
+            </div>
         </div>
         <!-- How much alcohol is in a drink, filled by renderRecipes() -->
         <div class="inv" id="mod-recipes">
