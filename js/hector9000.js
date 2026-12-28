@@ -44,6 +44,7 @@ const TopicBell = "Hector9000/Hardware/ping";   // moves the finger of the bell
 const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
+const TopicBottleLock = "Hector9000/bottle_lock";
 const TopicBottleEmpty = "Hector9000/bottle_empty";
 const TopicSetPosition = "Hector9000/set_position";
 const TopicAlcohol = "Hector9000/set_alcohol";
@@ -803,6 +804,11 @@ function emptyArrived(payload) {
     if (lastPositions && document.getElementById("mod-bottles").className !== "inv") bottlesArrived(lastPositions);
 }
 
+// codes of the locked bottles; nothing from an old backend, it cannot lock
+function bottleLocks() {
+    return Array.isArray(emptyBottles.locked) ? emptyBottles.locked : [];
+}
+
 function missingFor(id) {
     let names = Object.prototype.hasOwnProperty.call(emptyBottles.drinks, id) ? emptyBottles.drinks[id] : [];
     return Array.isArray(names) ? names : [];
@@ -930,7 +936,7 @@ function openDrinkModal(drinkinfo) {
         }
         let missing = missingFor(drinkinfo.getAttribute("d_id"));
         if (missing.length) {
-            showToast(t("isEmpty") + " " + missing.map(ingredientName).join(", "), 3000);
+            showToast((bottleLocks().length ? t("goneNote") + ":" : t("isEmpty")) + " " + missing.map(ingredientName).join(", "), 3000);
             return;
         }
         openModal();
@@ -1204,11 +1210,13 @@ function bottlesArrived(payload) {
     let html = "";
     for (let n = 1; n <= 12; n++) {
         let bottle = answer.positions.find(function (p) { return p && p.position === n; });
-        let isEmpty = !!bottle && emptyBottles.empty.includes(bottle.code);
-        html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name"' +
+        let isEmpty = !!bottle && emptyBottles.empty.includes(bottle.code), isLocked = !!bottle && bottleLocks().includes(bottle.code);
+        html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty || isLocked ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name"' +
             (change ? ' onclick="chooseBottle(' + n + ')"' : "") + ">" + escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
             "</div>" + (isEmpty ? '<div class="bottle-refilled" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleRefilled(this)">' + escapeHtml(t("refilled")) + "</div>"
                 : bottle ? '<div class="bottle-refilled is-empty" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleIsEmpty(this)">' + escapeHtml(t("empty")) + "</div>" : "") +
+            (bottle && Array.isArray(emptyBottles.locked) ? '<div class="bottle-lock' + (isLocked ? " on" : "") + '" data-code="' + escapeHtml(bottle.code) +
+                '" onclick="lockBottle(this)"><i class="fas fa-lock' + (isLocked ? "" : "-open") + '"></i></div>' : "") +
             '<div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
     }
     document.getElementById("bottle-list").innerHTML = html;
@@ -1274,6 +1282,16 @@ function bottleRefilled(button) {
     if (testing) {
         emptyArrived(JSON.stringify({empty: emptyBottles.empty.filter(function (c) { return c !== code; }), drinks: {}}));
     } else if (!publish(TopicRefilled, code, false, 1)) {
+        showToast(t("offline"), 3000);
+    }
+}
+
+// The lock: no drinks with this bottle until it is tapped again, although there is something in it
+function lockBottle(button) {
+    let code = button.dataset.code, locked = !bottleLocks().includes(code);
+    if (testing) {
+        emptyArrived(JSON.stringify(Object.assign({}, emptyBottles, {locked: bottleLocks().filter(function (c) { return c !== code; }).concat(locked ? code : [])})));
+    } else if (!publish(TopicBottleLock, JSON.stringify({code: code, locked: locked}), false, 1)) {
         showToast(t("offline"), 3000);
     }
 }

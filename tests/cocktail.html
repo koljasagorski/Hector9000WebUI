@@ -729,6 +729,15 @@ async function run() {
     mark.click();
     w.bottlesArrived(w.testPositions);      // the window is closed here: draw the list again
     check(w.eval("emptyBottles").empty.includes("vodka") && doc.querySelector('.bottle.gone .bottle-refilled[data-code="vodka"]:not(.is-empty)'), "Marked as empty by hand");
+    check(!doc.querySelector(".bottle-lock"), "Old backend: no lock");
+    w.emptyArrived('{"empty": [], "locked": [], "drinks": {}}');
+    w.bottlesArrived(w.testPositions);
+    doc.querySelector('.bottle-lock[data-code="gin"]').click();
+    w.bottlesArrived(w.testPositions);
+    check(w.bottleLocks().join() === "gin" && doc.querySelector('.bottle.gone .bottle-lock.on[data-code="gin"]') && doc.querySelector('.bottle-refilled.is-empty[data-code="gin"]'), "Bottle locked");
+    doc.querySelector('.bottle-lock[data-code="gin"]').click();
+    w.bottlesArrived(w.testPositions);
+    check(!w.bottleLocks().length && !doc.querySelector(".bottle.gone"), "Bottle unlocked");
     w.emptyArrived('{"empty": [], "drinks": {}}');
     check(!firstDrink.classList.contains("gone"), "Refilled: not crossed out");
     output.textContent = "PASS";
