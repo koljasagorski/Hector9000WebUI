@@ -37,13 +37,13 @@ async function run() {
         const list = element("lang-list").getBoundingClientRect();
         check(shown("lang-list") === names(ids), "Language menu: " + shown("lang-list"));
         check([...element("lang-list").children].every(c => c.clientHeight >= 60 && c.scrollWidth <= c.clientWidth) && list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
-        w.langMenuSince = 0;
+        w.langMenuSince = -1000;
         other("lang-list").click();
         const now = shown("lang-list");
         other("lang-list").click();
         check(shown("lang-list") === now, "Double tap in the language menu");
     }
-    w.langMenuSince = 0;
+    w.langMenuSince = -1000;
     w.toggleLanguageMenu(false);
     // the menu says what is in the drinks, in every language and also with the longest own drink
     const long = ["Orange Juice", "Pineapple Juice", "Lemon Juice", "Lime Juice", "Tonic Water", "Vodka"].map(name => ({code: name, name, ml: 40, alcohol: name === "Vodka"}));
@@ -130,7 +130,7 @@ async function run() {
     // the pages: big arrows, the page number below the drinks, nothing of it with a single page
     const pages = doc.querySelectorAll(".buttons").length, number = () => element("page-number").textContent;
     w.guestShow(null);
-    w.guestSince = 0;
+    w.guestSince = -1000;
     check(pages > 1 && number() === "1 / " + pages && element("page-dots").children.length === pages, "Page number " + number());
     element("left-side").click();
     check(number() === pages + " / " + pages, "Before the first page comes the last one");
@@ -183,31 +183,31 @@ async function run() {
     const langOrder = shown("guest-langs");
     check(fits(), "First question does not fit");
     // the page behind "Nerd-Modus" is still the first question: back by hand, or when nobody is there any more
-    w.guestSince = 0;
+    w.guestSince = -1000;
     other("guest-langs").click();
     check(shown("guest-langs") === names(nerds) && w.guestQuestion === "language" && visible("guest-nerd-text") && !visible("guest-lang-text") && fits(), "Nerd mode");
     element("guest-langs").children[0].click();
     check(w.eval("lang") === "de", "Double tap on the nerd mode must not choose a language");
-    w.guestSince = 0;
+    w.guestSince = -1000;
     other("guest-langs").click();
     check(shown("guest-langs") === langOrder && visible("guest-lang-text"), "Back to the real languages, in the same order");
-    w.guestSince = 0;
+    w.guestSince = -1000;
     other("guest-langs").click();
-    w.lastTouch = Date.now() - 61000;
+    w.lastTouch = w.clock() - 61000;
     w.guestTick();
     check(sorted(shown("guest-langs")) === sorted(names(real)), "The next guest sees the real languages");
-    w.lastTouch = Date.now();
-    w.guestSince = 0;
+    w.lastTouch = w.clock();
+    w.guestSince = -1000;
     other("guest-langs").click();
-    w.guestSince = 0;
+    w.guestSince = -1000;
     element("guest-langs").children[1].click();
     check(w.eval("lang") === "sql" && w.guestQuestion === "alcohol" && element("guest-loud").textContent === "WHERE alkohol = 1", "SQL");
-    w.lastTouch = Date.now() - 61000;
+    w.lastTouch = w.clock() - 61000;
     w.languageTick();
     w.guestTick();
     check(w.eval("lang") === "de" && w.guestQuestion === "language", "SQL ends with its guest");
-    w.lastTouch = Date.now();
-    w.guestSince = 0;
+    w.lastTouch = w.clock();
+    w.guestSince = -1000;
     [...element("guest-langs").children].find(c => c.lang === "en").click();
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
     element("guest-loud").click();
@@ -225,7 +225,7 @@ async function run() {
             check(w.guestQuestion === question && w.guestBlocks(), "Expected " + question + where);
             element(answer ? "guest-loud" : "guest-quiet").click();
             check(w.guestQuestion === question, "Double tap answers " + question + where);
-            w.guestSince = 0;
+            w.guestSince = -1000;
             element(answer ? "guest-loud" : "guest-quiet").click();
         }
         check(w.guestQuestion === null && w.guestAdult === adult, "The joke must not change the age" + where);
@@ -238,13 +238,13 @@ async function run() {
     check(w.guestQuestion === null, "The joke ends with its language");
     w.publish = realPublish;
     w.askGuest("alcohol");
-    w.guestSince = 0;
+    w.guestSince = -1000;
     element("guest-quiet").click();
     w.guestButton();
     check(w.guestQuestion === "alcohol", "The glass button does not ask for the language again");
-    w.guestSince = 0;
+    w.guestSince = -1000;
     element("guest-quiet").click();
-    w.guestSince = 0;
+    w.guestSince = -1000;
     doc.querySelector('.button[d_id="5"]').click();
     await sleep(1200);
     // the window still grows and the fonts still load on a slow machine: measure when all of it is done
@@ -271,7 +271,7 @@ async function run() {
         }
     }
     w.applyLanguage("de");
-    w.cupSince = 0;
+    w.cupSince = -1000;
     element("cup-yes").click();
     check(orders.join() === "5", "Yes starts the drink once: " + orders);
     w.doseDrink = dose;
@@ -519,16 +519,16 @@ async function run() {
     w.closeLive();
     check(thanks() && ask() === "busy", "Thanks first");
     await sleep(1100);
-    w.lastTouch = Date.now();
+    w.lastTouch = w.clock();
     w.guestShow(null);
-    w.guestSince = 0;
+    w.guestSince = -1000;
     doc.querySelector('.button[d_id="5"]').click();
     check(ask() === "busy", "The window still opens");
     await sleep(1300);
     element("DM_zubereiten").click();
     check(visible("cup-yes") && ask() === "free", "Nothing was ordered yet");
     check(visible("mod-update") && !visible("update-close") && !visible("mod-cup") && w.DM_status === 0, "Locked at once");
-    w.cupSince = 0;
+    w.cupSince = -1000;
     element("cup-yes").click();
     check(!w.live, "No order any more");
     w.closeEitherModal();
@@ -612,6 +612,25 @@ async function run() {
     w.serviceArrived('{"state":"open"}');
     check(!w.outOfService && !visible("closed") && !element("power-off"), "Service open again");
     w.publish = servicePublish;
+    // the clock of the Pi is set back or forward: the first question still takes an answer and stays answered
+    const realNow = w.Date.now;
+    for (const jump of [-3600000, 3600000]) {
+        w.askGuest();
+        w.Date.now = () => realNow.call(w.Date) + jump;
+        press(element("guest-langs"));
+        await sleep(450);
+        w.guestLanguage("es");
+        check(w.lang === "es" && w.guestQuestion === "alcohol", "Language after the clock jumped " + jump);
+        w.guestTick();
+        w.languageTick();
+        w.awayTick();
+        check(w.lang === "es" && w.guestQuestion === "alcohol", "Back again after the clock jumped " + jump);
+        await sleep(450);
+        w.guestAnswer(false);
+        check(w.guestQuestion === null, "Answer after the clock jumped " + jump);
+        w.Date.now = realNow;
+        w.applyLanguage("de");
+    }
     // another bottle on a position
     w.bottlesArrived(w.testPositions);
     const bottleName = n => doc.querySelectorAll(".bottle-name")[n - 1];
