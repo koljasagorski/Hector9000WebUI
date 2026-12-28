@@ -1013,6 +1013,40 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     display: none;
 }
 
+/* and the whole screen blinks red with the LED strip, once per second: 3 flashes per second and
+   more can trigger seizures. White is easy to read on both reds. Steady red without LED blinking. */
+:root #mod-live.ask {
+    --fg: #fff;
+    color: #fff;
+}
+
+#mod-live.ask::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;   /* over the page and the frame of the window, under its text */
+    pointer-events: none;
+    background: #c00010;
+    animation: cup-red 1s step-end infinite;
+}
+
+@keyframes cup-red {
+    50% { background: #3a0005; }
+}
+
+.calm #mod-live.ask::before {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #mod-live.ask::before { animation: none; }
+}
+
+#mod-live.ask #live-cup > .CM_button {
+    background-color: #fff;
+    color: #7a000a;
+}
+
 #live-cup {
     flex: 1;
     min-width: 0;
