@@ -2868,6 +2868,7 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
 #saver-fact {
     flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 #saver-donate {
