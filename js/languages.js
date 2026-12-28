@@ -37,6 +37,7 @@ TEXT.es = {
     deviceLocked: "Equipo bloqueado", deviceUnlocked: "Equipo desbloqueado",
     guestTitle: "Con o sin alcohol", askAlcohol: "¿Qué te apetece?", withAlcohol: "Con alcohol",
     withoutAlcohol: "Sin alcohol", askAge: "¿Tienes 18 años o más?", yes: "Sí", no: "No",
+    askIce: "¿Ya hay hielo en el vaso?", askWantIce: "¿Quieres hielo?", putIce: "Pon ahora hielo en el vaso, por favor", iceDone: "Listo", heavyGlass: "El vaso está demasiado lleno", lessGlass: "La bebida ya no cabe. Saca un poco, por favor. Luego empieza solo.",
     wizard: "¿No sabes qué quieres beber?", wizardOf: "Pregunta {n} de {all}", wizardAny: "Me da igual", wizardBack: "Atrás",
     wizardMenu: "Todas", wizardAgain: "Otra vez", wizardResult: "Esto es para ti", wizardBest: "El mejor",
     wizSweet: "¿Te gusta dulce?", wizSweetYes: "Dulce", wizSweetNo: "Mejor no",
@@ -127,6 +128,7 @@ TEXT.it = {
     deviceLocked: "Dispositivo bloccato", deviceUnlocked: "Dispositivo sbloccato",
     guestTitle: "Con o senza alcol", askAlcohol: "Cosa ti va?", withAlcohol: "Con alcol",
     withoutAlcohol: "Senza alcol", askAge: "Hai 18 anni o più?", yes: "Sì", no: "No",
+    askIce: "C'è già ghiaccio nel bicchiere?", askWantIce: "Vuoi del ghiaccio?", putIce: "Metti ora il ghiaccio nel bicchiere", iceDone: "Fatto", heavyGlass: "Il bicchiere è troppo pieno", lessGlass: "Il drink non ci sta più. Togli qualcosa, poi parte da solo.",
     wizard: "Non sai cosa vuoi bere?", wizardOf: "Domanda {n} di {all}", wizardAny: "È uguale", wizardBack: "Indietro",
     wizardMenu: "Tutte", wizardAgain: "Di nuovo", wizardResult: "Questo fa per te", wizardBest: "Il migliore",
     wizSweet: "Ti piace dolce?", wizSweetYes: "Dolce", wizSweetNo: "Meglio di no",
@@ -217,6 +219,7 @@ TEXT.nl = {
     deviceLocked: "Apparaat is geblokkeerd", deviceUnlocked: "Apparaat is weer vrij",
     guestTitle: "Met of zonder alcohol", askAlcohol: "Wat mag het zijn?", withAlcohol: "Met alcohol",
     withoutAlcohol: "Zonder alcohol", askAge: "Ben je 18 of ouder?", yes: "Ja", no: "Nee",
+    askIce: "Zit er al ijs in de beker?", askWantIce: "Wil je ijs?", putIce: "Doe nu ijs in de beker", iceDone: "Klaar", heavyGlass: "De beker is te vol", lessGlass: "Het drankje past er niet meer in. Haal er iets uit, dan begint het vanzelf.",
     wizard: "Weet je niet wat je wilt drinken?", wizardOf: "Vraag {n} van {all}", wizardAny: "Maakt niet uit", wizardBack: "Terug",
     wizardMenu: "Alle drankjes", wizardAgain: "Opnieuw", wizardResult: "Dit past bij jou", wizardBest: "Past het best",
     wizSweet: "Hou je van zoet?", wizSweetYes: "Lekker zoet", wizSweetNo: "Liever niet",
@@ -307,6 +310,7 @@ TEXT.tr = {
     deviceLocked: "Cihaz kilitli", deviceUnlocked: "Cihazın kilidi açıldı",
     guestTitle: "Alkollü veya alkolsüz", askAlcohol: "Ne istersin?", withAlcohol: "Alkollü",
     withoutAlcohol: "Alkolsüz", askAge: "18 yaşında veya daha büyük müsün?", yes: "Evet", no: "Hayır",
+    askIce: "Bardakta buz var mı?", askWantIce: "Buz ister misin?", putIce: "Şimdi bardağa buz koy lütfen", iceDone: "Tamam", heavyGlass: "Bardak fazla dolu", lessGlass: "İçecek artık sığmıyor. Lütfen biraz boşalt, sonra kendiliğinden başlar.",
     wizard: "Ne içmek istediğini bilmiyor musun?", wizardOf: "Soru {n} / {all}", wizardAny: "Fark etmez", wizardBack: "Geri",
     wizardMenu: "Tüm içecekler", wizardAgain: "Tekrar", wizardResult: "Bunlar sana göre", wizardBest: "En uygunu",
     wizSweet: "Tatlı sever misin?", wizSweetYes: "Tatlı olsun", wizSweetNo: "Olmasın",
@@ -400,6 +404,7 @@ TEXT.hi = {
     deviceLocked: "मशीन लॉक है", deviceUnlocked: "मशीन अनलॉक है",
     guestTitle: "अल्कोहल के साथ या बिना", askAlcohol: "आप क्या लेंगे?", withAlcohol: "अल्कोहल के साथ",
     withoutAlcohol: "बिना अल्कोहल", askAge: "क्या आपकी उम्र 18 साल या उससे ज़्यादा है?", yes: "हाँ", no: "नहीं",
+    askIce: "क्या गिलास में पहले से बर्फ़ है?", askWantIce: "क्या आपको बर्फ़ चाहिए?", putIce: "कृपया अब गिलास में बर्फ़ डालें", iceDone: "हो गया", heavyGlass: "गिलास बहुत भरा है", lessGlass: "ड्रिंक अब इसमें नहीं आएगा। कृपया थोड़ा निकालें, फिर यह अपने आप शुरू होगा।",
     wizard: "पता नहीं क्या पीना है?", wizardOf: "सवाल {n} / {all}", wizardAny: "कुछ भी चलेगा", wizardBack: "वापस",
     wizardMenu: "सभी ड्रिंक", wizardAgain: "फिर से", wizardResult: "ये आपके लिए हैं", wizardBest: "सबसे सही",
     wizSweet: "क्या आपको मीठा पसंद है?", wizSweetYes: "मीठा", wizSweetNo: "कम मीठा",
@@ -489,6 +494,7 @@ TEXT.la = {
     deviceLocked: "Machina clausa est", deviceUnlocked: "Machina aperta est",
     guestTitle: "Cum alcohole an sine", askAlcohol: "Quid bibere vis?", withAlcohol: "Cum alcohole",
     withoutAlcohol: "Sine alcohole", askAge: "Habesne 18 annos aut plures?", yes: "Ita", no: "Non",
+    askIce: "Estne iam glacies in poculo?", askWantIce: "Visne glaciem?", putIce: "Quaeso, nunc glaciem in poculum pone", iceDone: "Factum", heavyGlass: "Poculum nimis plenum est", lessGlass: "Potio non iam capitur. Quaeso, aliquid deme, deinde sponte incipiet.",
     wizard: "Nescis quid bibere velis?", wizardOf: "Quaestio {n} ex {all}", wizardAny: "Nihil refert", wizardBack: "Redi",
     wizardMenu: "Omnes potiones", wizardAgain: "Iterum", wizardResult: "Haec tibi conveniunt", wizardBest: "Optima",
     wizSweet: "Amasne dulcia?", wizSweetYes: "Dulcis", wizSweetNo: "Austera",
@@ -578,6 +584,7 @@ TEXT.eo = {
     deviceLocked: "La aparato estas ŝlosita", deviceUnlocked: "La aparato estas malŝlosita",
     guestTitle: "Kun aŭ sen alkoholo", askAlcohol: "Kion vi deziras?", withAlcohol: "Kun alkoholo",
     withoutAlcohol: "Sen alkoholo", askAge: "Ĉu vi havas 18 jarojn aŭ pli?", yes: "Jes", no: "Ne",
+    askIce: "Ĉu jam estas glacio en la glaso?", askWantIce: "Ĉu vi volas glacion?", putIce: "Bonvolu nun meti glacion en la glason", iceDone: "Preta", heavyGlass: "La glaso estas tro plena", lessGlass: "La trinkaĵo ne plu eniras. Bonvolu elpreni iom, poste ĝi komenciĝos mem.",
     wizard: "Ĉu vi ne scias, kion trinki?", wizardOf: "Demando {n} el {all}", wizardAny: "Egalas", wizardBack: "Reen",
     wizardMenu: "Ĉiuj trinkaĵoj", wizardAgain: "Denove", wizardResult: "Tio taŭgas por vi", wizardBest: "Plej taŭga",
     wizSweet: "Ĉu vi ŝatas dolĉe?", wizSweetYes: "Dolĉa", wizSweetNo: "Prefere ne",
@@ -650,7 +657,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "oldGlass", "swapGlass", "liftGlass", "mixAnyway", "askCup", "cupRight", "cupMoved", "cupGo", "pumpHint", "upd_installing"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "heavyGlass", "lessGlass", "oldGlass", "swapGlass", "liftGlass", "mixAnyway", "askCup", "cupRight", "cupMoved", "cupGo", "pumpHint", "upd_installing"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;

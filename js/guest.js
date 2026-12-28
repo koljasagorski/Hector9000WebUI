@@ -1,14 +1,18 @@
 // Who is standing at the bar? Asked before every drink: which language, then with or without alcohol,
-// and for alcohol "are you 18". Until all are answered, and for guests under 18, only drinks without
+// for alcohol "are you 18", and at the end the ice: it has to be in the cup before the drink, not on top of it. Until all are answered, and for guests under 18, only drinks without
 // alcohol are on the page at all. This is a question, not an age check: nobody verifies the answer.
 
 Object.assign(TEXT.de, {
     guestTitle: "Mit oder ohne Alkohol", askAlcohol: "Was darf es sein?", withAlcohol: "Mit Alkohol",
-    withoutAlcohol: "Ohne Alkohol", askAge: "Bist du 18 oder älter?", yes: "Ja", no: "Nein"
+    withoutAlcohol: "Ohne Alkohol", askAge: "Bist du 18 oder älter?", yes: "Ja", no: "Nein",
+    askIce: "Ist schon Eis im Becher?", askWantIce: "Möchtest du Eis?", putIce: "Gib jetzt bitte Eis in den Becher", iceDone: "Fertig",
+    heavyGlass: "Der Becher ist zu voll", lessGlass: "Der Drink passt nicht mehr hinein. Nimm bitte etwas heraus, dann geht es von selbst los."
 });
 Object.assign(TEXT.en, {
     guestTitle: "With or without alcohol", askAlcohol: "What would you like?", withAlcohol: "With alcohol",
-    withoutAlcohol: "Without alcohol", askAge: "Are you 18 or older?", yes: "Yes", no: "No"
+    withoutAlcohol: "Without alcohol", askAge: "Are you 18 or older?", yes: "Yes", no: "No",
+    askIce: "Is there ice in your cup already?", askWantIce: "Would you like ice?", putIce: "Please put ice into your cup now", iceDone: "Done",
+    heavyGlass: "The cup is too full", lessGlass: "The drink no longer fits. Please take some out, then it starts by itself."
 });
 
 const GUEST = {         // an object, so that tests can shorten the times
@@ -19,7 +23,11 @@ const GUEST_QUESTIONS = {
     alcohol: {text: "askAlcohol", loud: "withAlcohol", quiet: "withoutAlcohol"},
     age: {text: "askAge", loud: "yes", quiet: "no"},
     // a joke for pirates after their age: both answers go on, nothing is kept or counted; texts in js/nerds.js
-    downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"}
+    downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"},
+    // The machine has no ice. Who wants some puts it in now: later it would lift the drink over the rim.
+    ice: {text: "askIce", loud: "yes", quiet: "no"},
+    wantIce: {text: "askWantIce", loud: "yes", quiet: "no"},
+    putIce: {text: "putIce", loud: "iceDone"}       // one button
 };
 
 const GUEST_FIRST = "language";  // its text is in Main.html, the same in every language
@@ -80,6 +88,7 @@ function guestShow(question) {
     guestSince = clock();
     document.body.classList.toggle("asking", question !== null);
     document.body.classList.toggle("asking-lang", question === "language");
+    document.body.classList.toggle("asking-one", !!question && question !== "language" && !GUEST_QUESTIONS[question].quiet);
     if (!question) return;
     if (question === "language") {
         shuffleLanguages();
@@ -88,7 +97,7 @@ function guestShow(question) {
         return;
     }
     let q = GUEST_QUESTIONS[question];
-    [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet]].forEach(function (e) {
+    [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet || q.loud]].forEach(function (e) {
         document.getElementById(e[0]).dataset.text = e[1];   // applyLanguage() keeps it up to date
         document.getElementById(e[0]).innerText = t(e[1]);
     });
@@ -122,14 +131,20 @@ function guestAnswer(loud) {
     }
     if (guestQuestion === "downloads") {
         if (loud) publish(TopicLED + "police", "1");   // blue and white for a moment
-        guestShow(null);
+        guestShow("ice");
+        return;
+    }
+    if (guestQuestion === "ice" || guestQuestion === "wantIce" || guestQuestion === "putIce") {
+        let next = {ice: loud ? null : "wantIce", wantIce: loud ? "putIce" : null, putIce: null}[guestQuestion];
+        if (next === null) uiEvent("ice", guestQuestion === "wantIce" ? "none" : guestQuestion === "ice" ? "had" : "added");
+        guestShow(next);
         return;
     }
     let age = guestQuestion === "age";
     guestAdult = age && loud;
     uiEvent("guest", guestAdult ? "alcohol" : "free");
     guestRedraw();
-    guestShow(age && lang === "pirate" ? "downloads" : null);
+    guestShow(age && lang === "pirate" ? "downloads" : "ice");
 }
 
 // somebody left without ordering

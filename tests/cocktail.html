@@ -77,11 +77,12 @@ async function run() {
                 name.getBoundingClientRect().top >= button.getBoundingClientRect().top && name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + where + name.textContent);
         }
         check(new Set(titles).size === titles.length, "Two drinks with one name: " + where);
-        for (const question of ["alcohol", "age"].concat(id === "pirate" ? "downloads" : [])) {
+        for (const question of ["alcohol", "age", "ice", "wantIce", "putIce"].concat(id === "pirate" ? "downloads" : [])) {
             w.guestShow(question);
             const parts = ["guest-text", "guest-loud", "guest-quiet"].map(element);
             check(parts.every(p => p.getBoundingClientRect().bottom <= 480 && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= 800 && p.scrollWidth <= p.clientWidth + 1 || p.tagName === "SPAN") &&
                 parts.slice(1).every(p => p.offsetWidth <= p.parentNode.clientWidth && p.offsetHeight <= p.parentNode.clientHeight), "Question " + where + question);
+            check(visible("guest-quiet") === (question !== "putIce") && parts[1].innerText, "Buttons " + where + question);
             check(question !== "age" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[base][k]).join(), "Age is not readable " + where);
         }
         w.guestShow(null);
@@ -229,7 +230,9 @@ async function run() {
         pirateSent.length = 0;
         w.applyLanguage(id);
         w.askGuest("alcohol");
-        for (const [question, answer] of [["alcohol", true], ["age", adult]].concat(id === "pirate" ? [["downloads", yes]] : [])) {
+        // the ice comes last: is there some, do you want some, put it in now
+        const ice = yes ? [["ice", true]] : adult ? [["ice", false], ["wantIce", true], ["putIce", true]] : [["ice", false], ["wantIce", false]];
+        for (const [question, answer] of [["alcohol", true], ["age", adult]].concat(id === "pirate" ? [["downloads", yes]] : [], ice)) {
             check(w.guestQuestion === question && w.guestBlocks(), "Expected " + question + where);
             element(answer ? "guest-loud" : "guest-quiet").click();
             check(w.guestQuestion === question, "Double tap answers " + question + where);
@@ -238,7 +241,7 @@ async function run() {
         }
         check(w.guestQuestion === null && w.guestAdult === adult, "The joke must not change the age" + where);
         check((drinksOnly().split(",").length === w.testDrinks.length) === adult, "Drinks after the joke" + where);
-        check(heard("LEDStrip/police") === (yes ? 1 : 0) && heard('"guest"') === 1 && heard("downloads") === 0, "Messages of the joke" + where + JSON.stringify(pirateSent));
+        check(heard("LEDStrip/police") === (yes ? 1 : 0) && heard('"guest"') === 1 && heard('"ice"') === 1 && heard("downloads") === 0, "Messages of the joke" + where + JSON.stringify(pirateSent));
     }
     w.applyLanguage("pirate");
     w.guestShow("downloads");
@@ -252,6 +255,8 @@ async function run() {
     check(w.guestQuestion === "alcohol", "The glass button does not ask for the language again");
     w.guestSince = -1000;
     element("guest-quiet").click();
+    check(w.guestQuestion === "ice", "The ice is asked after the alcohol");
+    w.guestShow(null);
     w.guestSince = -1000;
     doc.querySelector('.button[d_id="5"]').click();
     await sleep(1200);
@@ -380,6 +385,17 @@ async function run() {
     }
     step("glass", {step: 0, glass: "full"});
     check(anyway.offsetHeight && !element("live-lift").offsetHeight, "Mix anyway with the last drink");
+    // no room for the drink (ice, a half full cup): said in every language, "mix anyway" stays
+    step("glass", {step: 0, glass: "heavy"});
+    for (const id of every) {
+        w.applyLanguage(id);
+        w.renderLive();
+        const said = [element("live-text"), element("live-hint")];
+        check(anyway.offsetHeight && !element("live-lift").offsetHeight && said.every(e => e.textContent && e.scrollWidth <= e.clientWidth + 1), "Cup too full " + id);
+        check(!real.includes(id) || id === "de-simple" || said.map(e => e.textContent).join("|") === texts[id].heavyGlass + "|" + texts[id].lessGlass, "Cup too full is readable " + id);
+        check(element("live-hint").getBoundingClientRect().bottom <= element("live-abort").getBoundingClientRect().top + 1 && anyway.getBoundingClientRect().bottom <= 480, "Cup too full fits " + id);
+    }
+    step("glass", {step: 0, glass: "full"});
     // the cup was moved: one question in every language, as big as possible, the red button stays
     w.applyLanguage("de");
     const said_ = [];
@@ -680,7 +696,8 @@ async function run() {
         check(w.lang === "es" && w.guestQuestion === "alcohol", "Back again after the clock jumped " + jump);
         await sleep(450);
         w.guestAnswer(false);
-        check(w.guestQuestion === null, "Answer after the clock jumped " + jump);
+        check(w.guestQuestion === "ice", "Answer after the clock jumped " + jump);
+        w.guestShow(null);
         w.Date.now = realNow;
         w.applyLanguage("de");
     }
