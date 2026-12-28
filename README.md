@@ -225,6 +225,12 @@ levels) on the touch screen; see [`doom/README.md`](doom/README.md) for controls
 licences (GPL-2.0 engine, BSD Freedoom data) and how the engine was built. `kiosk.sh`
 serves the UI over `http://127.0.0.1`, so Chromium needs no special flag.
 
+#### Wandering "order" button
+
+After six drinks the "order" button of the next one wanders across the screen for 4 seconds and cannot be pressed, then it goes
+back to its place and works (`js/wander.js`). "Back" works all the time. The joke stays due until that seventh drink is made; then
+the count starts again. Each kiosk counts in localStorage. `Main.html?testing=wander` shows it for every drink.
+
 #### Joke cocktail "AfD"
 
 Stands on the first page of the menu, for every guest (`js/joke.js`), with "Do you dare?" in place of the ingredients. A tap shows "No drinks for Nazis" across the whole screen for 4 seconds while the LED

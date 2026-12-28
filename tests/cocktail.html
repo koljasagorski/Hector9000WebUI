@@ -250,6 +250,49 @@ async function run() {
     element("cup-yes").click();
     check(orders.join() === "5", "Yes starts the drink once: " + orders);
     w.doseDrink = dose;
+    // every seventh drink: the button wanders, cannot be pressed, and works again afterwards
+    const order = element("DM_zubereiten"), live = w.live;
+    for (const [state, n] of [["done", 1], ["aborted", 1], ["failed", 1], ["done", 2], ["done", 3], ["done", 4], ["done", 5], ["done", 6], ["aborted", 6], ["done", 0]]) {
+        w.live = {state, items: []};
+        w.countForWander();
+        check(w.wanderCount === n, "Drinks until the button wanders: " + w.wanderCount + " after " + state);
+    }
+    w.live = live;
+    const cupClosed = () => { element("mod-cup").className = "inv"; element("mod-drink").className = ""; };
+    cupClosed();
+    w.startWander();
+    check(w.wanderTimer === null, "Wanders too soon");
+    w.wanderCount = 6;
+    const homeBox = order.getBoundingClientRect();
+    w.startWander();
+    await sleep(100);
+    const walk = w.wanderWalk, places = [];
+    walk.pause();
+    for (let ms = 0; ms < 5000; ms += 100) {
+        walk.currentTime = ms;
+        const box = order.getBoundingClientRect(), back = element("DM_abbruch").getBoundingClientRect();
+        places.push(box);
+        check(box.left >= -1 && box.top >= -1 && box.right <= 801 && box.bottom <= 481, "Button leaves the screen at " + ms);
+        check(box.left >= back.right || box.bottom <= back.top, "Button covers back at " + ms);
+        const hit = doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        check(order.contains(hit), "Something covers the button at " + ms);
+        hit.click();
+        check(!visible("mod-cup") && visible("mod-drink"), "Pressed on its way at " + ms);
+    }
+    check(Math.min(...places.map(b => b.left)) < 5 && Math.max(...places.map(b => b.right)) > 795 && Math.min(...places.map(b => b.top)) < 5, "Not the whole screen");
+    w.closeEitherModal();
+    check(w.DM_status === 3, "Missing the button closes the window");
+    for (let i = 0; i < 60 && w.wanderTimer !== null; i++) await sleep(100);
+    const again = order.getBoundingClientRect();
+    check(w.wanderTimer === null && Math.abs(again.left - homeBox.left) < 2 && Math.abs(again.top - homeBox.top) < 2, "Button is back");
+    order.click();
+    check(visible("mod-cup"), "Button works again");
+    cupClosed();
+    w.startWander();
+    w.hidePanels();
+    check(w.wanderTimer === null && !order.classList.contains("wander"), "Ends with its window");
+    cupClosed();
+    w.wanderCount = 0;
     w.planArrived(JSON.stringify({drink_id: 5, ingredients: w.testDrinks[4].ingredients}));
     const suggested = () => element("live-cost-sum").textContent;
     step("arm_out");
