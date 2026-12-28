@@ -512,6 +512,16 @@ async function run() {
     w.serviceArrived('{"state":"open"}');
     check(!w.outOfService && !visible("closed") && !element("power-off"), "Service open again");
     w.publish = servicePublish;
+    // another bottle on a position
+    w.bottlesArrived(w.testPositions);
+    const bottleName = n => doc.querySelectorAll(".bottle-name")[n - 1];
+    check(bottleName(7).textContent === w.ingredientName("Lemon Juice"), "Position 7 before");
+    w.chooseBottle(7);
+    check(doc.querySelectorAll(".bottle-choice").length === 14 && doc.querySelector(".bottle-choice.now").textContent === w.ingredientName("Lemon Juice"), "Choices");
+    doc.querySelector('.bottle-choice[data-code="pineapple juice"]').click();
+    check(bottleName(7).textContent === w.ingredientName("Pineapple Juice"), "Position 7 changed");
+    w.bottlesArrived('{"positions":[{"position":7,"code":"lemon","name":"Lemon Juice"}]}');
+    check(!bottleName(7).hasAttribute("onclick"), "Old backend: no change");
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });
