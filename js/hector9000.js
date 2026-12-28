@@ -105,6 +105,8 @@ const LANGUAGES = [
     {id: "de", locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
     {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
     {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
+    {id: "eo", locale: "de-DE"},                                         // and maybe no Esperanto
+    {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true},   // js/nerds.js
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
 
@@ -188,15 +190,15 @@ const TEXT = {
 };
 // Ingredient names come from the backend database, in German or in English. Others stay as they are.
 const INGREDIENTS = [
-    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu", hi: "संतरे का जूस", la: "Sucus aurantii"},
-    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu", hi: "अनानास का जूस", la: "Sucus ananasae"},
-    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango", nl: "Mangosap", tr: "Mango suyu", hi: "आम का जूस", la: "Sucus mangi"},
-    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu", hi: "लाइम का जूस", la: "Sucus limettae"},
-    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu", hi: "नींबू का जूस", la: "Sucus limonis"},
-    {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu", hi: "लाइम", la: "Limetta"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu", hi: "रास्पबेरी", la: "Rubum Idaeum"},
-    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi", hi: "नारियल", la: "Cocos"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom", hi: "रम", la: "Rhomium"},
-    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin", hi: "जिन", la: "Gin"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik", hi: "टॉनिक वॉटर", la: "Aqua tonica"},
-    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin", hi: "ग्रेनाडीन", la: "Granatina"}
+    {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu", hi: "संतरे का जूस", la: "Sucus aurantii", eo: "Oranĝa suko"},
+    {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu", hi: "अनानास का जूस", la: "Sucus ananasae", eo: "Ananasa suko"},
+    {de: "Mangosaft", en: "Mango Juice", es: "Zumo de mango", it: "Succo di mango", nl: "Mangosap", tr: "Mango suyu", hi: "आम का जूस", la: "Sucus mangi", eo: "Manga suko"},
+    {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu", hi: "लाइम का जूस", la: "Sucus limettae", eo: "Limea suko"},
+    {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu", hi: "नींबू का जूस", la: "Sucus limonis", eo: "Citrona suko"},
+    {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu", hi: "लाइम", la: "Limetta", eo: "Limeo"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu", hi: "रास्पबेरी", la: "Rubum Idaeum", eo: "Frambo"},
+    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi", hi: "नारियल", la: "Cocos", eo: "Kokoso"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom", hi: "रम", la: "Rhomium", eo: "Rumo"},
+    {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin", hi: "जिन", la: "Gin", eo: "Ĝino"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik", hi: "टॉनिक वॉटर", la: "Aqua tonica", eo: "Tonika akvo"},
+    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin", hi: "ग्रेनाडीन", la: "Granatina", eo: "Grenadino"}
 ];
 // What the ingredients are called in the backend, lower case. The code comes first.
 const INGREDIENT_NAMES = [
@@ -243,7 +245,7 @@ function saveSetting(key, value) {
 }
 
 function t(key) {
-    if (TEXT[lang][key] !== undefined) return TEXT[lang][key];
+    if (TEXT[lang][key] !== undefined) return funText(lang, key);
     let text = TEXT[baseLang][key];
     return lang === "leet" ? leet(key, text) : text;
 }
@@ -255,15 +257,19 @@ function ingredientName(name) {
 
 function applyLanguage(id) {
     lang = id;
-    if (id === "leet" && baseLang === "hi") baseLang = "en";   // Leetspeak needs Latin letters
-    if (!LANGUAGES.find(function (l) { return l.id === id; }).fun) {
+    let fun = LANGUAGES.find(function (l) { return l.id === id; }).fun;
+    if (fun && id !== "tlh" && baseLang === "hi") baseLang = "en";   // Leetspeak and code need Latin letters
+    if (!fun) {
         baseLang = id;
         saveSetting(LANG_KEY, id);
     }
-    document.documentElement.lang = lang === "leet" ? baseLang : lang;
+    document.documentElement.lang = fun && lang !== "tlh" ? baseLang : lang;
+    document.documentElement.classList.toggle("fun", !!fun);
+    document.documentElement.classList.toggle("code", NERD_CODE.includes(lang));
     document.querySelectorAll("[data-text]").forEach(function (e) { e.innerText = t(e.dataset.text); });
     document.querySelectorAll("[data-title]").forEach(function (e) { e.title = t(e.dataset.title); });
     document.querySelectorAll("[data-ingredients]").forEach(function (e) { e.innerText = ingredientList(JSON.parse(e.dataset.ingredients)); });
+    document.querySelectorAll("[data-drink]").forEach(function (e) { e.innerText = drinkLabel(e.dataset.drink); });
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
@@ -669,7 +675,7 @@ function escapeHtml(value) {
 // What is in the drink, as text in the language of the page. "" for buttons that are no drink (wizard,
 // joke, Doom) and for an old backend that does not tell.
 function ingredientList(ingredients) {
-    return Array.isArray(ingredients) ? ingredients.map(function (i) { return ingredientName(i.name); }).join(", ") : "";
+    return Array.isArray(ingredients) ? ingredientLine(ingredients.map(function (i) { return ingredientName(i.name); })) : "";
 }
 
 // this drink has the flag of Ukraine on its button (css/congress.css)
@@ -679,7 +685,8 @@ function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
     return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
-        (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '"' : "") + ">" + escapeHtml(drink.name) + "</div>" +
+        (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + escapeHtml(drink.name)
+            : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === JOKE_ID ? '<div class="ingredients" data-text="jokeDare">' + escapeHtml(t("jokeDare")) + "</div>" : "") +
         "</div>";
@@ -884,7 +891,7 @@ function openDrinkModal(drinkinfo) {
         setTimeout(function () {
             if (!live) document.getElementById("mod-drink").className = "";
         }, 700);
-        let d_name = "<u>" + escapeHtml(drinkinfo.getAttribute("d_name"));
+        let d_name = "<u>" + escapeHtml(drinkTitle(drinkName));
         if (drinkinfo.className.includes("alc")) {
             d_name += "  (alc) ";
         }
@@ -1721,7 +1728,7 @@ function liveRow(item, i) {
     if (item.state === "run" || item.state === "stopped") amount = item.got === null ? amount : part;
     if (item.state === "done" && item.got !== null) amount = item.got + " ml";
     if (item.state === "failed") amount = item.got ? part : t("missing");
-    return '<div class="live-ing ' + item.state + '"><i class="' + LIVE_ICONS[item.state] + '"></i><div class="live-ing-name">' +
+    return '<div class="live-ing ' + item.state + '">' + (bootMark(item.state) || '<i class="' + LIVE_ICONS[item.state] + '"></i>') + '<div class="live-ing-name">' +
         escapeHtml(item.name ? ingredientName(item.name) : t("nextOne") + " " + (i + 1)) + '</div><div class="live-ing-ml">' + escapeHtml(amount) + "</div></div>";
 }
 
@@ -1730,7 +1737,7 @@ function renderLive() {
     let view = liveView(), over = liveOver(), again = live.state === "unconfirmed" || live.state === "silent";
     let set = function (id, text) { document.getElementById(id).innerText = text; };
     document.getElementById("mod-live").dataset.state = live.state;
-    set("live-name", live.name);
+    set("live-name", drinkTitle(live.name));
     let cost = costText();
     set("live-cost-label", cost && t("cost"));
     set("live-cost-sum", cost);

@@ -196,7 +196,7 @@ function wizardCard(drink, i) {
     return '<div class="wizard-drink' + (drink.alcohol ? " alc" : "") + '" onclick="wizardOpen(this)" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '">' +
         '<div class="wizard-best">' + (i === 0 ? escapeHtml(t("wizardBest")) : "") + "</div>" +
-        '<div class="wizard-name">' + escapeHtml(drink.name) + "</div>" +
+        '<div class="wizard-name">' + escapeHtml(drinkLabel(drink.name)) + "</div>" +
         '<div class="wizard-ingredients">' + escapeHtml(ingredientList(drink.ingredients)) + "</div></div>";
 }
 

@@ -85,11 +85,13 @@ forces the joke after every successful simulated order. Serve the repository ove
 #### Language
 
 The UI is German; the language button in the header opens a menu with German, English, Spanish, Italian, Dutch,
-Turkish, Hindi, Latin, Klingon and Leetspeak. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
-scripts), the other real ones in `js/languages.js`: add new ones in all eight (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
-`data-text="key"` on the element. The first eight are stored in the browser. Klingon and Leetspeak are for fun: they end after
-60 s without a touch, and what matters (age, errors, the red button, ingredients, in Klingon also the settings) stays in the
-last of the first eight (Leetspeak after Hindi is made from English). Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
+Turkish, Hindi, Latin and Esperanto, and the ones for fun. German and English texts are in the `TEXT` table in `js/hector9000.js` (and next to the code in the other
+scripts), the other real ones in `js/languages.js`: add new ones in all nine (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
+`data-text="key"` on the element. The first nine are stored in the browser. Python, SQL, Terminal, Pirate, Bork (the Swedish chef), Klingon and
+Leetspeak are for fun and have their own page behind "Nerd-Modus" in both language lists (`js/nerds.js`). The first five also
+change how the drinks are written in the menu (`gin_and_tonic()`); orders and statistics keep the real name. All seven end after
+60 s without a touch, and what matters (age, errors, the red button, ingredients, the settings except in Leetspeak) stays in the
+last of the first nine (Leetspeak after Hindi is made from English). Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
 #### Back to normal when nobody is there
 

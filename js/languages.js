@@ -476,6 +476,85 @@ TEXT.la = {
     askCup: "Estne poculum infra?",
     factTotalLiters: "Omnino {n} litra fusa", factIngredient: "Maxime consumptum: {name}, {n}"
 };
+TEXT.eo = {
+    langName: "Esperanto", langTitle: "Ŝanĝi lingvon",
+    loading: "Trinkaĵoj ŝargiĝas", ingredients: "Ingrediencoj", back: "Al la trinkaĵoj", order: "Mendi",
+    password: "Pasvorto", wrongPassword: "Malĝusta pasvorto", cancel: "Nuligi", del: "Forigi",
+    settings: "Agordoj", dry: "Sekigi", clean: "Purigi", stopAll: "Halto", stopSent: "Haltordono sendita",
+    closeValves: "Fermi ĉiujn valvojn", openValves: "Malfermi ĉiujn valvojn",
+    color: "Koloro", themeTitle: "Ŝanĝi kolorojn", reload: "Reŝargi", close: "Fermi",
+    reboot: "Restartigi", rebootConfirm: "Tuŝu denove: restarto", rebooting: "Restartas …",
+    rebootOffline: "Neniu restarto: sen konekto", rebootFailed: "Restarto malsukcesis",
+    rebootMissing: "Ne okazis restarto",
+    leaving: "Plenekrana reĝimo finiĝas …", exitOffline: "Plenekrano restas: sen konekto",
+    exitFailed: "Ne eblas forlasi plenekranon",
+    led_theme: "Kolortemo", led_random: "Hazardo", led_idle: "Ripozo", led_off: "Malŝaltita",
+    calmTitle: "LED-palpebrumo jes/ne", calmOn: "LED-palpebrumo malŝaltita", calmOff: "LED-palpebrumo ŝaltita",
+    offline: "Neniu konekto al la maŝino",
+    waiting: "Atendas la maŝinon …", mixing: "Miksiĝas …", armOut: "La brako eliras", armIn: "La brako revenas",
+    of: "el", missing: "mankas", itsMissing: "Mankas", nextOne: "Ingredienco",
+    done: "Preta!", cheers: "Je via sano!", partial: "Preta, sed ne kompleta", failed: "Tio ne sukcesis",
+    abort: "Haltigi", abortAgain: "Haltigi denove", aborting: "Haltas …",
+    aborted: "Haltigita", takeGlass: "Bonvolu forpreni la glason.", abortLate: "La halto venis tro malfrue.",
+    notConfirmed: "La maŝino ne konfirmas la halton!", unplug: "En danĝero tuj eltiru la elektran ŝtopilon!",
+    noAnswer: "La maŝino ne respondas", startsLate: "La trinkaĵo eble ankoraŭ komenciĝos poste.",
+    silent: "La maŝino ne plu respondas",
+    cost: "Proponata donaco", donate: "Donacu kontante aŭ rete",
+    bottles: "Boteloj kaj prizorgo", pump: "Pumpi", pumpHint: "Unue metu ujon sub la elirejon!",
+    pumpBusy: "La maŝino nun laboras", pumpFailed: "Ne eblas pumpi el ĉi tiu elirejo", bell: "Sonorilo", toSettings: "Reen", empty: "malplena",
+    bottleEmpty: "Botelo malplena", changeBottle: "Bonvolu informi la teamon: ŝanĝi la botelon, poste daŭrigi.",
+    goOn: "Ŝanĝita, daŭrigi", goWithout: "Daŭrigi sen ĝi", goingOn: "Daŭras …",
+    refilled: "Replenigita", isEmpty: "Nun ne havebla. Malplena:", allEmpty: "Nun nenio haveblas",
+    askBottles: "Demandas la maŝinon …", noBottles: "Neniu respondo. Eble la maŝino nun laboras.",
+    closedTitle: "Nun fermita", closedText: "Bonvolu reveni poste!",
+    closedAsk: "Ĉu vi deziras koktelon?", closedWhere: "Alparolu nin, tuj ĉi tie malantaŭ la roboto.",
+    lockDevice: "Ŝlosi aparaton", unlockDevice: "Malŝlosi aparaton",
+    deviceLocked: "La aparato estas ŝlosita", deviceUnlocked: "La aparato estas malŝlosita",
+    guestTitle: "Kun aŭ sen alkoholo", askAlcohol: "Kion vi deziras?", withAlcohol: "Kun alkoholo",
+    withoutAlcohol: "Sen alkoholo", askAge: "Ĉu vi havas 18 jarojn aŭ pli?", yes: "Jes", no: "Ne",
+    wizard: "Ĉu vi ne scias, kion trinki?", wizardOf: "Demando {n} el {all}", wizardAny: "Egalas", wizardBack: "Reen",
+    wizardMenu: "Ĉiuj trinkaĵoj", wizardAgain: "Denove", wizardResult: "Tio taŭgas por vi", wizardBest: "Plej taŭga",
+    wizSweet: "Ĉu vi ŝatas dolĉe?", wizSweetYes: "Dolĉa", wizSweetNo: "Prefere ne",
+    wizFizzy: "Ĉu kun bobeloj?", wizFizzyYes: "Kun bobeloj", wizFizzyNo: "Sen bobeloj",
+    wizStrong: "Kiom forta?", wizStrongYes: "Forta", wizStrongNo: "Malforta",
+    wizAwake: "Ĉu ĝi vigligu vin?", wizAwakeYes: "Kun kafeino", wizAwakeNo: "Sen kafeino",
+    wizSpirit: "Kio estu en ĝi?",
+    talksNext: "Baldaŭ ĉe {event}", talksState: "Stato: {n}",
+    factToday: "Hodiaŭ jam {n} trinkaĵoj miksitaj", factLiters: "Hodiaŭ {n} litroj verŝitaj",
+    lockAlcohol: "Bari alkoholon", unlockAlcohol: "Permesi alkoholon",
+    alcoholLocked: "Alkoholo estas barita", alcoholUnlocked: "Alkoholo estas permesita", sorry: "Mi bedaŭras!",
+    noAlcoholNow: "Dumtage ni ne rajtas doni alkoholajn trinkaĵojn. Revenu ĉi-vespere!",
+    own: "Propraj kokteloj", ownNew: "Nova koktelo", ownNone: "Ankoraŭ neniu propra koktelo", ownName: "Nomo de la koktelo",
+    ownSum: "Entute {n} el maks. {max} ml", ownFull: "Pli ne eniras la glason: maks. {max} ml",
+    ownStrong: "Maksimume {max} ml da alkoholo en glaso", ownMany: "Maksimume {max} ingrediencoj", ownGone: "ingredienco mankas",
+    ownTaken: "Tiu nomo jam ekzistas", ownEnough: "Maksimume {max} propraj kokteloj", ownEmpty: "Unue elektu ingrediencojn",
+    ownDelete: "Forigi", ownSure: "Ĉu vere forigi?", ownDeleted: "Forigita", space: "Spaco",
+    amounts: "Alkoholkvantoj", amountsNone: "Neniuj kokteloj kun alkoholo", asRecipe: "Recepto: {n} ml", save: "Konservi", saved: "Konservita",
+    notSaved: "Ne konservita",
+    update: "Ĝisdatigi", updateConfirm: "Tuŝu denove: ĝisdatigi", updateTitle: "Ĝisdatigo",
+    upd_ask: "Demandas la maŝinon …", upd_checking: "Serĉas ĝisdatigon …", upd_loading: "Ĝisdatigo trovita, elŝutiĝas …",
+    upd_installing: "La ĝisdatigo instaliĝas. Tio daŭras kelkajn minutojn, la ekrano restartas kaj la brako moviĝas. Bonvolu ankoraŭ nenion mendi!",
+    upd_updated: "Ĝisdatigo instalita!", upd_current: "Ĉio estas ĝisdata.",
+    upd_busy: "Ĝisdatigo pretas, sed Hector nun laboras. Bonvolu atendi ĝis li finos, kaj tuŝi denove.",
+    upd_ci: "La nova versio ankoraŭ estas kontrolata. Bonvolu tuŝi denove post kelkaj minutoj.",
+    upd_offline: "GitHub ne atingeblas. Ĉu Hector havas interreton?",
+    upd_rejected: "La nova versio ne funkciis sur ĉi tiu aparato kaj estas preterlasata. Necesas pli nova.",
+    upd_readonly: "La skribprotekto estas aktiva, ne eblas ĝisdatigi.", upd_space: "Ne estas sufiĉe da spaco por la ĝisdatigo.",
+    upd_running: "Ĝisdatigo jam okazas.", upd_failed: "La ĝisdatigo malsukcesis. La malnova versio restas.",
+    upd_refused: "La maŝino ne povas komenci la ĝisdatigon.", upd_silent: "La maŝino ne respondas.",
+    stats: "Statistiko", statToday: "Hodiaŭ", statHour: "Lasta horo", statYesterday: "Hieraŭ", statTotal: "Entute",
+    statDrinks: "Plej ŝatataj trinkaĵoj", statIngredients: "Plej uzataj", statNone: "Ankoraŭ neniu trinkaĵo miksita",
+    statSilent: "La statistika servo ne respondas", statBest: "Rekorda tago {date}: {n}", statAlcohol: "Kun alkoholo: {n} %",
+    statLast: "Lasta trinkaĵo antaŭ {n}",
+    factTotal: "Entute {n} trinkaĵoj miksitaj", factFavorite: "Plej ŝatata: {n}",
+    factHour: "{n} trinkaĵoj en la lasta horo", factYesterday: "Hieraŭ {n} trinkaĵoj miksitaj",
+    noGlass: "Neniu glaso videbla", putGlass: "Bonvolu meti malplenan glason, poste ĝi komenciĝos mem.",
+    oldGlass: "La lasta trinkaĵo ankoraŭ staras", swapGlass: "Bonvolu forpreni ĝin kaj meti malplenan glason.",
+    mixAnyway: "Tamen miksi", glassOn: "Kontroli glason: jes", glassOff: "Kontroli glason: ne",
+    askCup: "Ĉu glaso staras sube?",
+    factTotalLiters: "Entute {n} litroj verŝitaj", factIngredient: "Plej uzata: {name}, {n}"
+};
+
 TEXT.tlh = {
     langName: "tlhIngan Hol", langTitle: "Hol yIwIv",
     loading: "yIloS …", ingredients: "'ay'mey", back: "yIchegh", order: "yIra'", close: "yISoQmoH",
@@ -504,10 +583,13 @@ function leet(key, text) {
 //--------- The menu behind the language button ---------------
 
 // every language in its own name; also for the first question to a guest (js/guest.js)
-function languageButtons(action, current) {
-    return LANGUAGES.map(function (l) {
-        return '<div lang="' + l.id + '" class="' + (l.fun ? "fun " : "") + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(TEXT[l.id].langName) + "</div>";
-    }).join("");
+// nerds: the languages for fun and the way back, otherwise the real ones and the way there (js/nerds.js)
+function languageButtons(action, current, nerds) {
+    let here = LANGUAGES.filter(function (l) { return !!l.fun === nerds; });
+    return here.map(function (l) {
+        return '<div lang="' + (l.fun && l.id !== "tlh" ? baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(funText(l.id, "langName")) + "</div>";
+    }).join("") + '<div class="other' + (current && !here.some(function (l) { return l.id === current; }) ? " loud" : "") + '" onclick="nerdPage(\'' + action + "', " + !nerds + ')">' +
+        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[baseLang === "de" ? "de" : "en"]) + "</div>";
 }
 
 function changeLanguage(id) {
@@ -522,7 +604,7 @@ function toggleLanguageMenu(open) {
     langMenuSince = Date.now();
     menu.className = open ? "" : "inv";
     if (open) {
-        document.getElementById("lang-list").innerHTML = languageButtons("pickLanguage", lang);
+        fillLanguages("pickLanguage", false);   // the real ones first, also from Klingon
     } else {
         guestSince = Date.now();   // the second tap must not hit what is below the menu
         if (wizard) wizard.since = Date.now();
