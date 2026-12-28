@@ -33,6 +33,9 @@ alcohol again. Drinks the
 backend does not clearly mark as alcohol-free count as alcoholic. It is a question, not an age
 check: nobody verifies the answer, the people at the bar still have to look.
 
+The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
+joke "AfD" on the first page and Doom last.
+
 #### Screen saver
 
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
