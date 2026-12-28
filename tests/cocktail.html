@@ -359,7 +359,17 @@ async function run() {
     }
     w.applyLanguage("de");
     check(element("live-cup-text").innerText === "Steht der Becher richtig?" && visible("live-abort") && !visible("live-list") && !visible("live-donate"), "Only the question");
+    // everything blinks red meanwhile, at most 2.5 times per second, steady without LED blinking
+    const red = () => w.getComputedStyle(element("mod-live"), "::before");
+    const wasCalm = w.calm;
+    w.applyCalm(false);
+    check(red().position === "fixed" && red().width === frame.width + "px" && red().height === frame.height + "px", "Whole screen red: " + red().width);
+    check(red().animationName === "cup-red" && parseFloat(red().animationDuration) >= 0.4 && red().animationIterationCount === "infinite", "Blinks slowly: " + red().animationDuration);
+    w.applyCalm(true);
+    check(red().animationName === "none" && red().backgroundColor === "rgb(192, 0, 16)", "Calm: steady red " + red().backgroundColor);
+    w.applyCalm(wasCalm);
     doc.querySelector("#live-cup > .CM_button").click();
+    check(red().content === "none", "Normal again after the answer");
     check(said_.join() === "go" && !visible("live-cup") && element("live-text").textContent === "Geht weiter …", "Go on once: " + said_);
     step("cup", {...at1, had: 70});
     check(!visible("live-cup"), "Repeated by the machine: already answered");

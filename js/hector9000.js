@@ -418,13 +418,14 @@ function nextLedMode() {
     showToast("LED: " + t("led_" + LED_MODES[ledIndex]));
 }
 
-// calm: the strip never blinks or flashes, colours only drift (and the bell stays silent)
+// calm: the strip and the screen never blink or flash, colours only drift (and the bell stays silent)
 const CALM_KEY = "hector9000.calm";
 var calm = readSetting(CALM_KEY) === "1";
 
 function applyCalm(on) {
     calm = on;
     document.getElementById("calm-but").classList.toggle("off", calm);
+    document.documentElement.classList.toggle("calm", calm);   // the red of "Is the cup in the right place?"
     saveSetting(CALM_KEY, calm ? "1" : "0");
     publish(TopicLED + "calm", calm ? "1" : "0", true);
 }
