@@ -32,6 +32,7 @@
     <script src="js/joke.js"></script>
     <script src="js/thanks.js"></script>
     <script src="js/wander.js"></script>
+    <script src="js/settings.js"></script>
     <script src="js/simple.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
@@ -248,71 +249,99 @@
         </div>
         <div class="inv" id="mod-config">
             <div id="CM_content">
-                <h1 data-text="settings">Einstellungen</h1>
-                <div id="CM_grid">
-                    <div class="CM_button" onclick="openBottles()">
-                        <div data-text="bottles">Flaschen &amp; Wartung</div>
-                    </div>
-                    <div class="CM_button" id="bell-but" onclick="ringBell()">
-                        <div data-text="bell">Glocke</div>
-                    </div>
-                    <div class="CM_button" onclick="publish(TopicDry, 'true')">
-                        <div data-text="dry">Trocknen</div>
-                    </div>
-                    <div class="CM_button" onclick="publish(TopicClean, 'true')">
-                        <div data-text="clean">Reinigen</div>
-                    </div>
-                    <div class="CM_button" id="stop-but" onpointerdown="stopMachine()">
-                        <div data-text="stopAll">Stopp</div>
-                    </div>
-                    <div class="CM_button" onclick="publish(TopicCloseAllValves, 'true')">
-                        <div data-text="closeValves">Alle Ventile schließen</div>
-                    </div>
-                    <div class="CM_button" onclick="publish(TopicOpenAllValves, 'true')">
-                        <div data-text="openValves">Alle Ventile öffnen</div>
-                    </div>
-                    <div class="CM_button" onclick="nextTheme()">
-                        <div><span data-text="color">Farbe</span>: <span id="theme-name">Dark</span></div>
-                    </div>
-                    <div class="CM_button" onclick="nextLedMode()">
-                        <div>LED: <span id="led-name"></span></div>
-                    </div>
-                    <div class="CM_button" onclick="location.reload()">
-                        <div data-text="reload">Neu laden</div>
-                    </div>
-                    <div class="CM_button" id="reboot-but" onclick="rebootTap()">
-                        <div id="reboot-label" data-text="reboot">Neustart</div>
-                    </div>
-                    <div class="CM_button" id="service-but" onclick="toggleOutOfService()">
-                        <div id="service-label"></div>
-                    </div>
-                    <div class="CM_button" id="alcohol-but" onclick="toggleNoAlcohol()">
-                        <div id="alcohol-label"></div>
-                    </div>
-                    <div class="inv" id="glass-but" onclick="toggleGlassCheck()">
-                        <div id="glass-label"></div>
-                    </div>
-                    <div class="inv" id="cup-stop-but" onclick="nextCupStop()">
-                        <div id="cup-stop-label"></div>
-                    </div>
-                    <div class="inv" id="scale-but" onclick="openScale()">
-                        <div id="scale-label"></div>
-                    </div>
-                    <div class="CM_button" onclick="openRecipes()">
-                        <div data-text="amounts">Alkoholmengen</div>
-                    </div>
-                    <div class="CM_button" onclick="openOwn()">
-                        <div data-text="own">Eigene Cocktails</div>
-                    </div>
-                    <div class="CM_button" onclick="openStats()">
-                        <div data-text="stats">Statistik</div>
-                    </div>
-                    <div class="CM_button" id="update-but" onclick="updateTap()">
-                        <div id="update-label" data-text="update">Update einspielen</div>
-                    </div>
+                <div id="CM_head">
+                    <h1 data-text="settings">Einstellungen</h1>
+                    <div id="CM_pages"><div id="CM_dots"></div><div id="CM_number"></div></div>
                     <div class="CM_button loud" id="CM_close" onclick="closeConfigModal()">
                         <div data-text="close">Schließen</div>
                     </div>
+                </div>
+                <!-- Buttons as large as the drinks, six on a page (js/settings.js) -->
+                <div id="CM_body">
+                    <div class="CM_turn" id="CM_left" onclick="turnSettings(-1)"><i class="fas fa-caret-left"></i></div>
+                <div id="CM_grid">
+                    <div class="CM_button" onclick="openBottles()">
+                        <div data-text="bottles">Flaschen &amp; Wartung</div>
+                        <div class="CM_desc" data-text="d_bottles"></div>
+                    </div>
+                    <div class="CM_button" id="bell-but" onclick="ringBell()">
+                        <div data-text="bell">Glocke</div>
+                        <div class="CM_desc" data-text="d_bell"></div>
+                    </div>
+                    <div class="CM_button" onclick="publish(TopicDry, 'true')">
+                        <div data-text="dry">Trocknen</div>
+                        <div class="CM_desc" data-text="d_dry"></div>
+                    </div>
+                    <div class="CM_button" onclick="publish(TopicClean, 'true')">
+                        <div data-text="clean">Reinigen</div>
+                        <div class="CM_desc" data-text="d_clean"></div>
+                    </div>
+                    <div class="CM_button" id="stop-but" onpointerdown="stopMachine()">
+                        <div data-text="stopAll">Stopp</div>
+                        <div class="CM_desc" data-text="d_stopAll"></div>
+                    </div>
+                    <div class="CM_button" onclick="publish(TopicCloseAllValves, 'true')">
+                        <div data-text="closeValves">Alle Ventile schließen</div>
+                        <div class="CM_desc" data-text="d_closeValves"></div>
+                    </div>
+                    <div class="CM_button" onclick="publish(TopicOpenAllValves, 'true')">
+                        <div data-text="openValves">Alle Ventile öffnen</div>
+                        <div class="CM_desc" data-text="d_openValves"></div>
+                    </div>
+                    <div class="CM_button" onclick="nextTheme()">
+                        <div><span data-text="color">Farbe</span>: <span id="theme-name">Dark</span></div>
+                        <div class="CM_desc" data-text="d_color"></div>
+                    </div>
+                    <div class="CM_button" onclick="nextLedMode()">
+                        <div>LED: <span id="led-name"></span></div>
+                        <div class="CM_desc" data-text="d_led"></div>
+                    </div>
+                    <div class="CM_button" onclick="location.reload()">
+                        <div data-text="reload">Neu laden</div>
+                        <div class="CM_desc" data-text="d_reload"></div>
+                    </div>
+                    <div class="CM_button" id="reboot-but" onclick="rebootTap()">
+                        <div id="reboot-label" data-text="reboot">Neustart</div>
+                        <div class="CM_desc" data-text="d_reboot"></div>
+                    </div>
+                    <div class="CM_button" id="service-but" onclick="toggleOutOfService()">
+                        <div id="service-label"></div>
+                        <div class="CM_desc" data-text="d_service"></div>
+                    </div>
+                    <div class="CM_button" id="alcohol-but" onclick="toggleNoAlcohol()">
+                        <div id="alcohol-label"></div>
+                        <div class="CM_desc" data-text="d_alcohol"></div>
+                    </div>
+                    <div class="inv" id="glass-but" onclick="toggleGlassCheck()">
+                        <div id="glass-label"></div>
+                        <div class="CM_desc" data-text="d_glass"></div>
+                    </div>
+                    <div class="inv" id="cup-stop-but" onclick="nextCupStop()">
+                        <div id="cup-stop-label"></div>
+                        <div class="CM_desc" data-text="d_cupStop"></div>
+                    </div>
+                    <div class="inv" id="scale-but" onclick="openScale()">
+                        <div id="scale-label"></div>
+                        <div class="CM_desc" data-text="d_scale"></div>
+                    </div>
+                    <div class="CM_button" onclick="openRecipes()">
+                        <div data-text="amounts">Alkoholmengen</div>
+                        <div class="CM_desc" data-text="d_amounts"></div>
+                    </div>
+                    <div class="CM_button" onclick="openOwn()">
+                        <div data-text="own">Eigene Cocktails</div>
+                        <div class="CM_desc" data-text="d_own"></div>
+                    </div>
+                    <div class="CM_button" onclick="openStats()">
+                        <div data-text="stats">Statistik</div>
+                        <div class="CM_desc" data-text="d_stats"></div>
+                    </div>
+                    <div class="CM_button" id="update-but" onclick="updateTap()">
+                        <div id="update-label" data-text="update">Update einspielen</div>
+                        <div class="CM_desc" data-text="d_update"></div>
+                    </div>
+                </div>
+                    <div class="CM_turn" id="CM_right" onclick="turnSettings(1)"><i class="fas fa-caret-right"></i></div>
                 </div>
             </div>
         </div>

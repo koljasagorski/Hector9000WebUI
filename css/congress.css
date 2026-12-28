@@ -1261,40 +1261,133 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 #CM_content {
-    margin: 0 auto;
-    height: 94%;
-    width: 92%;
+    box-sizing: border-box;
+    height: 100%;
+    width: 100%;
+    padding: 1.5vh 1.5vw 2vh;
     display: flex;
     flex-direction: column;
 }
 
-#CM_content > h1 {
-    margin: 2vh 0;
+/* the settings use nearly the whole screen, like .large (set by js/settings.js) */
+.modal.wide {
+    width: 96% !important;
+    height: 94% !important;
+    top: 3% !important;
+    left: 2% !important;
+}
+
+#CM_head {
+    flex: none;
+    height: 10vh;
+    display: flex;
+    align-items: center;
+    gap: 3vw;
+    padding: 0 1vw;
+}
+
+#CM_head > h1 {
+    margin: 0;
     font-size: 7vh;
     line-height: 1;
     text-align: left;
     text-transform: uppercase;
 }
 
-#CM_grid {
+/* which page of the settings, as below the drinks */
+#CM_pages {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 1.5vw;
+    font-family: var(--font-head);
+    font-size: 6vh;
+    line-height: 1;
+}
+
+#CM_dots {
+    display: flex;
+    gap: 1vw;
+}
+
+#CM_dots > i {
+    width: 3vh;
+    height: 3vh;
+    box-sizing: border-box;
+    border: 0.5vh solid var(--accent);
+}
+
+#CM_dots > .now {
+    background-color: var(--accent);
+}
+
+#CM_close {
+    height: 8.5vh;
+    padding: 0 3vw;
+    font-size: 5.4vh;
+}
+
+#CM_body {
     flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.CM_turn {
+    flex: none;
+    width: 8vw;
+    height: 46vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: var(--border) solid var(--accent);
+    color: var(--accent);
+    font-size: 22vh;
+}
+
+.CM_turn:active {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.one-settings-page :is(.CM_turn, #CM_pages) {
+    visibility: hidden;
+}
+
+/* as large as a drink (.button: 30% of 76vw, 90% of 40% of 90vh), six on a page */
+#CM_grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-auto-rows: 1fr;
-    gap: 1.6vh 2vh;
+    grid-template-columns: repeat(3, 22.8vw);
+    grid-auto-rows: 32.4vh;
+    gap: 3.2vh 2.2vw;
+    height: 68vh;
+    align-content: start;
 }
 
 #CM_grid > .CM_button {
-    font-size: 4.2vh;      /* six rows */
+    flex-direction: column;
+    padding: 0;
+    font-size: 6vh;
+    line-height: 0.95;
 }
 
-/* "close" fills what is left of the last row */
-#CM_close:nth-child(3n + 1) {
-    grid-column: span 3;
+#CM_grid > .CM_button > div:first-child {
+    padding: 0 1vh;
+    overflow-wrap: anywhere;
 }
 
-#CM_close:nth-child(3n + 2) {
-    grid-column: span 2;
+/* what the button does, where the drinks have their ingredients */
+#CM_grid > .CM_button > .CM_desc {
+    flex: none;
+    margin: 0;
+    padding: 0 0.8vw 1vh;
+    font-family: var(--font-body);
+    font-size: 2.9vh;
+    line-height: 1.15;
+    text-transform: none;
 }
 
 .CM_button {

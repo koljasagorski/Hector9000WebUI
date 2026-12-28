@@ -1015,6 +1015,7 @@ function doseDrink(drinkinfo) {
 
 // Configmodal
 function resetCM() {
+    showSettingsPage(0);
     resetReboot();
     resetUpdate();
 }
@@ -1033,6 +1034,7 @@ function openConfigModal() {
     if (MM_status === MM_State.CLOSED) {
         openModal();
         let first = settingsLock === null ? "mod-config" : "mod-lock";
+        if (settingsLock === null) document.getElementById("mainModal").classList.add("wide");   // large at once, see js/settings.js
         resetLock();
         if (settingsLock === null) uiEvent("settings");
         setTimeout(function () {

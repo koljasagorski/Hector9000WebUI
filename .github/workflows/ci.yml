@@ -56,6 +56,7 @@ jobs:
           grep -q 'js/joke.js' Main.html
           grep -q 'js/thanks.js' Main.html
           grep -q 'js/simple.js' Main.html
+          grep -q 'js/settings.js' Main.html
           grep -q 'js/wander.js' Main.html
           test "$(git ls-files media/saver | wc -l)" -eq 8
       - name: Cocktail UI in Chrome (simulator)
