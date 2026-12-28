@@ -118,11 +118,13 @@ function editRecipe(index) {
     renderRecipes();
 }
 
-// to the next multiple of the step
+// to the next multiple of the step, with a stop at the amount of the recipe if that lies between (36 ml)
 function changeAmount(index, up) {
     if (!recipe || recipe.saving) return;
-    let code = spiritsOf(recipe.drink)[index].code, ml = recipe.ml[code];
+    let item = spiritsOf(recipe.drink)[index], code = item.code, from = recipe.ml[code], real = item.recipe_ml;
+    let ml = from;
     ml = up ? (Math.floor(ml / AMOUNT.step) + 1) * AMOUNT.step : (Math.ceil(ml / AMOUNT.step) - 1) * AMOUNT.step;
+    if (real && (up ? from < real && real < ml : ml < real && real < from)) ml = real;
     recipe.ml[code] = Math.max(AMOUNT.min, Math.min(AMOUNT.max, ml));
     renderRecipes();
 }
