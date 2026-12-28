@@ -87,7 +87,7 @@ const NERD_PAGE = {de: "Nerd-Modus", en: "Nerd mode"};
 // [German, English] and "{}", see above
 function funText(id, key) {
     let text = TEXT[id][key];
-    if (Array.isArray(text)) text = text[baseLang === "de" ? 0 : 1];
+    if (Array.isArray(text)) text = text[germanBase() ? 0 : 1];
     return text.replace("{}", function () { return TEXT[baseLang][key]; });
 }
 
@@ -119,7 +119,7 @@ function drinkTitle(name) {
         case "pirate":
         case "bork": {
             let sum = Array.from(name).reduce(function (s, c) { return s + c.codePointAt(0); }, 0), forms = NAME_FORMS[lang];
-            return forms[sum % forms.length][baseLang === "de" ? 0 : 1](name);
+            return forms[sum % forms.length][germanBase() ? 0 : 1](name);
         }
     }
     return name;
@@ -140,7 +140,7 @@ function ingredientLine(names) {
         case "terminal": return names.map(function (n) { return "-\u2060-\u2060" + (identifier(n, "-") || n); }).join(" ");
         case "pirate":
         case "bork": return names.length < 2 ? names[0] : names.slice(0, -1).join(", ") +
-            (lang === "bork" ? (baseLang === "de" ? " ønd " : " änd ") : baseLang === "de" ? " un' " : " an' ") + names[names.length - 1];
+            (lang === "bork" ? (germanBase() ? " ønd " : " änd ") : germanBase() ? " un' " : " an' ") + names[names.length - 1];
     }
     return names.join(", ");
 }

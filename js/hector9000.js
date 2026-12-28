@@ -101,8 +101,9 @@ var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Te
 // data-title get their text from here; everything else asks t(). More languages: js/languages.js.
 
 // fun: not remembered, and gone when the guest is gone
+const SIMPLE = "de-simple";   // German in short, easy sentences, js/simple.js; the id is also a valid lang attribute
 const LANGUAGES = [
-    {id: "de", locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
+    {id: "de", locale: "de-DE"}, {id: SIMPLE, locale: "de-DE"}, {id: "en", locale: "en-GB"}, {id: "es", locale: "es-ES"}, {id: "it", locale: "it-IT"},
     {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
     {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
     {id: "eo", locale: "de-DE"},                                         // and maybe no Esperanto
@@ -227,6 +228,11 @@ const INGREDIENT_NAMES = [
 const LANG_KEY = "hector9000.lang";
 var baseLang = (LANGUAGES.find(function (l) { return !l.fun && l.id === readSetting(LANG_KEY); }) || LANGUAGES[0]).id;   // the last real one
 var lang = baseLang;
+
+// for everything that exists only in German and English
+function germanBase() {
+    return baseLang === "de" || baseLang === SIMPLE;
+}
 
 function readSetting(key) {
     try {
@@ -577,7 +583,7 @@ function startDoom() {
     doomFrame.id = "doom-frame";
     doomFrame.setAttribute("title", "Doom");
     doomFrame.setAttribute("allow", "autoplay");
-    doomFrame.src = DOOM_URL + "?lang=" + (baseLang === "de" ? "de" : "en");
+    doomFrame.src = DOOM_URL + "?lang=" + (germanBase() ? "de" : "en");
     doomOverlay.appendChild(doomFrame);
     document.body.appendChild(doomOverlay);
     window.addEventListener("message", onDoomMessage);
