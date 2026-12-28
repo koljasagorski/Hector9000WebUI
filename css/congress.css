@@ -1554,6 +1554,45 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--fg);
 }
 
+/* room for the lock: long names have to stay readable */
+.bottle:has(.bottle-lock) > .bottle-nr {
+    width: 1.15em;
+}
+
+.bottle:has(.bottle-lock) > .bottle-name {
+    padding: 0 1vh;
+    font-size: 5vh;
+}
+
+.bottle:has(.bottle-lock) > .bottle-pump {
+    width: 14.5vh;
+}
+
+.bottle:has(.bottle-lock) > .bottle-refilled {
+    padding: 0 1vh;
+    font-size: 3.6vh;
+}
+
+.bottle:has(.bottle-lock):has(.bottle-refilled:not(.is-empty)) > .bottle-name {
+    font-size: 4vh;
+}
+
+.bottle-lock {
+    flex: none;
+    width: 9vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.5vh;
+    border-left: var(--border) solid var(--accent);
+    color: var(--accent);
+}
+
+.bottle-lock.on {
+    background-color: var(--danger);
+    color: var(--on-danger);
+}
+
 .bottle-pump {
     flex: none;
     width: 17vh;

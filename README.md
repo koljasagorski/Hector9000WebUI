@@ -158,7 +158,8 @@ The red "Stopp" / "Stop" ends cleaning and drying at once (`Hector9000/abort`) a
 
 "Flaschen" / "Bottles" lists which ingredient belongs on position 1 to 12, in large letters for swapping bottles. The UI
 asks the backend with `Hector9000/get_positions`, again every 5 s until there is an answer. After another ingredient was
-connected: tap the name, then the new one (`Hector9000/set_position`); the menu follows at once. "Glocke" / "Bell" rings the bell
+connected: tap the name, then the new one (`Hector9000/set_position`); the menu follows at once. The lock next to a bottle
+(`Hector9000/bottle_lock`) takes all drinks with it off, although it is not empty; nobody is told to change it. "Glocke" / "Bell" rings the bell
 (`Hector9000/ring`, payload `manual`), at most once in 1.5 s.
 
 #### Settings: lock the device
