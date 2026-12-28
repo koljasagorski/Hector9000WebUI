@@ -368,6 +368,18 @@ async function run() {
         check(element("live-abort-text").innerText === texts.de.abort, "Red button " + id);
     }
     check(element("live-name").textContent === "Virgin Sunrise", "Leetspeak keeps the name");
+    // without a glass there is no "mix anyway", only with the last drink
+    step("glass", {step: 0, glass: "none"});
+    const anyway = doc.querySelector("#live-glass > .CM_button");
+    for (const id of every) {
+        w.applyLanguage(id);
+        w.renderLive();
+        const lift = element("live-lift");
+        check(!anyway.offsetHeight && lift.offsetHeight && lift.textContent, "No glass " + id);
+        check(lift.scrollWidth <= lift.clientWidth && lift.getBoundingClientRect().bottom <= element("live-abort").getBoundingClientRect().top, "Lift it " + id);
+    }
+    step("glass", {step: 0, glass: "full"});
+    check(anyway.offsetHeight && !element("live-lift").offsetHeight, "Mix anyway with the last drink");
     // the cup was moved: one question in every language, as big as possible, the red button stays
     w.applyLanguage("de");
     const said_ = [];
