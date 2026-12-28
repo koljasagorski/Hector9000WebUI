@@ -44,6 +44,7 @@ const TopicBell = "Hector9000/Hardware/ping";   // moves the finger of the bell
 const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
+const TopicSetPosition = "Hector9000/set_position";
 const TopicAlcohol = "Hector9000/set_alcohol";
 const TopicOwnDrinks = "Hector9000/get_own_drinks";
 const TopicOwnSave = "Hector9000/save_own_drink";
@@ -92,7 +93,20 @@ function testDrink(id) {
 var testPositions = '{"positions": [' + ["Grenadine", "Rum", "Vodka", "Gin", "Tequila", "",
     "Lemon Juice", "Tonic Water", "Mate", "Ginger Ale", "", "Orange Juice"].map(function (name, i) {
     return JSON.stringify({position: i + 1, code: name.toLowerCase(), name: name, alcohol: i > 0 && i < 5});
-}).filter(function (p) { return p.indexOf('"name":""') < 0; }).join(",") + "]}";
+}).filter(function (p) { return p.indexOf('"name":""') < 0; }).join(",") + '], "choices": ' + JSON.stringify(
+    ["Cointreau", "Lime Juice", "Cachaca", "Coke", "Cocos", "Margarita Mix", "Pineapple Juice", "Raspberry", "Mango Juice", "Limettensaft", "Lime", "Ginger Beer"]
+        .map(function (name) { return {code: name.toLowerCase(), name: name, alcohol: false}; })) + "}";
+
+function testSetPosition(order) {
+    let all = JSON.parse(testPositions), old = all.positions.find(function (p) { return p.position === order.position; });
+    let now = all.choices.find(function (c) { return c.code === order.code; });
+    all.positions = all.positions.filter(function (p) { return p !== old; }).concat(now ? Object.assign({position: order.position}, now) : []);
+    all.choices = all.choices.filter(function (c) { return c !== now; }).concat(old || []);
+    testPositions = JSON.stringify(all);
+    swapPosition = null;
+    positionSet('{"ok":true}');
+    bottlesArrived(testPositions);
+}
 
 //--------- Testing end ---------------
 
@@ -136,7 +150,7 @@ const TEXT = {
         noAnswer: "Die Maschine antwortet nicht", startsLate: "Das Getränk kann noch verspätet starten.",
         silent: "Die Maschine meldet sich nicht mehr",
         cost: "Spendenvorschlag", donate: "Spende bar oder digital",
-        bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!",
+        bottles: "Flaschen & Wartung", pump: "Pumpen", pumpHint: "Erst ein Gefäß unter den Auslass stellen!", whichBottle: "Was kommt auf Platz {n}?",
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
         goOn: "Gewechselt, weiter", goWithout: "Ohne weiter", goingOn: "Geht weiter …",
@@ -174,7 +188,7 @@ const TEXT = {
         noAnswer: "The machine does not answer", startsLate: "The drink may still start later.",
         silent: "The machine went silent",
         cost: "Suggested donation", donate: "Donate: cash or digital",
-        bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!",
+        bottles: "Bottles & service", pump: "Pump", pumpHint: "Put a container under the outlet first!", whichBottle: "What goes on position {n}?",
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
         goOn: "Changed, go on", goWithout: "Go on without", goingOn: "Going on …",
@@ -1089,6 +1103,7 @@ const BOTTLES_RETRY_MS = 5000;
 const BELL_PAUSE_MS = 1500;     // the bell is a servo: no hammering
 var bottlesTimer = null;
 var lastPositions = null;       // the last answer, drawn again when a bottle gets empty or full
+var swapPosition = null;        // the position for which another bottle is being chosen
 var bellRung = -BELL_PAUSE_MS;
 
 function openBottles() {
@@ -1096,11 +1111,17 @@ function openBottles() {
     document.getElementById("mod-bottles").className = "";
     document.getElementById("mainModal").classList.add("large");
     document.getElementById("bottle-list").innerHTML = "";
+    swapPosition = null;
+    renderBottleHead();
     bottlesNote("askBottles");
     askBottles();
 }
 
 function closeBottles() {
+    if (swapPosition !== null) {    // back to the list, nothing is changed
+        chooseBottle(null);
+        return;
+    }
     clearTimeout(bottlesTimer);
     if (pump) stopPump();
     if (MM_status !== MM_State.RUNNING && MM_status !== MM_State.OPENING) return;
@@ -1134,17 +1155,77 @@ function bottlesArrived(payload) {
     clearTimeout(bottlesTimer);
     lastPositions = payload;
     bottlesNote(null);
+    renderBottleHead();
+    if (swapPosition !== null) {
+        renderChoices(answer);
+        return;
+    }
+    document.getElementById("bottle-list").className = "";
+    let change = Array.isArray(answer.choices);     // an old backend cannot change it
     let html = "";
     for (let n = 1; n <= 12; n++) {
         let bottle = answer.positions.find(function (p) { return p && p.position === n; });
         let isEmpty = !!bottle && emptyBottles.empty.includes(bottle.code);
-        html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name">' +
-            escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
+        html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name"' +
+            (change ? ' onclick="chooseBottle(' + n + ')"' : "") + ">" + escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
             "</div>" + (isEmpty ? '<div class="bottle-refilled" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleRefilled(this)">' + escapeHtml(t("refilled")) + "</div>" : "") +
             '<div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
     }
     document.getElementById("bottle-list").innerHTML = html;
     renderPump();
+}
+
+// Another bottle on a position: tap its name, then what is there from now on. The machine changes
+// its menu at once and answers with the new positions.
+function chooseBottle(n) {
+    if (n !== null && (pump || live || machineBusy)) {      // the machine would answer only after the drink
+        showToast(t("pumpBusy"), 3000);
+        return;
+    }
+    swapPosition = n;
+    bottlesArrived(lastPositions);
+}
+
+function renderBottleHead() {
+    document.getElementById("pump-hint").innerText = swapPosition === null ? t("pumpHint") : t("whichBottle").replace("{n}", swapPosition);
+    document.getElementById("bottle-stop").classList.toggle("inv", swapPosition !== null);
+}
+
+function renderChoices(answer) {
+    let list = document.getElementById("bottle-list");
+    let now = answer.positions.find(function (p) { return p && p.position === swapPosition; });
+    let choices = answer.choices.filter(function (c) { return c && typeof c.code === "string"; }).sort(function (a, b) {
+        return ingredientName(a.name).localeCompare(ingredientName(b.name));
+    });
+    if (now) choices = [now].concat(choices, {code: "", name: ""});
+    list.className = "choices";
+    list.innerHTML = choices.map(function (c) {
+        return '<div class="bottle-choice' + (c === now ? " now" : "") + '" data-code="' + escapeHtml(c.code) + '" onclick="setBottle(this)">' +
+            escapeHtml(c.code ? ingredientName(c.name) : t("empty")) + "</div>";
+    }).join("");
+}
+
+function setBottle(button) {
+    let order = {position: swapPosition, code: button.dataset.code};
+    if (button.classList.contains("now")) {
+        chooseBottle(null);
+    } else if (live || machineBusy) {
+        showToast(t("pumpBusy"), 3000);
+    } else if (testing) {
+        testSetPosition(order);
+    } else if (!publish(TopicSetPosition, JSON.stringify(order), false, 1)) {
+        showToast(t("offline"), 3000);
+    } else {
+        swapPosition = null;
+        document.getElementById("bottle-list").innerHTML = "";
+        bottlesNote("askBottles");
+        askBottles();
+    }
+}
+
+function positionSet(payload) {
+    let answer = parseObject(payload);
+    if (answer) showToast(t(answer.ok ? "saved" : "notSaved"), 3000);
 }
 
 // "the bottle was changed": the machine answers with the new list of empty bottles
@@ -2023,6 +2104,8 @@ function handleMessage(topic, payload) {
         factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
         bottlesArrived(payload);
+    } else if (topic === TopicSetPosition + "/return") {
+        positionSet(payload);
     } else if (topic === TopicPump + "/return") {
         pumpArrived(payload);
     } else if (topic === TopicUpdate + "/return") {
@@ -2049,6 +2132,7 @@ function onConnect() {
     mqtt.subscribe(TopicPour);
     mqtt.subscribe(TopicBell);
     mqtt.subscribe(TopicPositions + "/return");
+    mqtt.subscribe(TopicSetPosition + "/return", {qos: 1});
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicGlass, {qos: 1});
     mqtt.subscribe(TopicService, {qos: 1});
