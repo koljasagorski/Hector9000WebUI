@@ -39,6 +39,11 @@ Object.assign(TEXT.la, {
     strength: "Vis", caffeine: "Coffeinum", noProfile: "Sapor ignotus",
     blueMessage: "Potio tua parata est. Hector se paulum colligere debet."
 });
+Object.assign(TEXT.eo, {
+    tasteTitle: "Gustoprofilo", sweetness: "Dolĉeco", acidity: "Acideco", bitter: "Amareco",
+    strength: "Forteco", caffeine: "Kafeino", noProfile: "Gusto nekonata",
+    blueMessage: "Via koktelo pretas. Hector bezonas momenton por reveni al si."
+});
 
 // Relative intensity, not lab values. Concentrated juice can flavour a whole glass.
 // Sweetness and caffeinated mixers use the same ingredient information as the wizard.

@@ -26,9 +26,23 @@ async function run() {
         for (const key in texts.de) check(texts[id][key] && holes(texts[id][key]) === holes(texts.de[key]), "Text " + id + "." + key);
         check(w.eval("INGREDIENTS").every(i => i[id]), "Ingredients " + id);
     }
+    // the languages for fun: what matters stays readable, only the missing cup has a name in Python
+    const nerds = w.eval("LANGUAGES").filter(l => l.fun).map(l => l.id), every = real.concat(nerds);
+    for (const id of nerds) for (const key of w.eval("LEET_NOT")) check(!(key in texts[id]) || (id === "python" && key === "noGlass"), "Must stay readable: " + id + "." + key);
+    const names = ids => ids.map(id => w.funText(id, "langName")).join();
+    const shown = id => [...element(id).children].filter(c => !c.classList.contains("other")).map(c => c.textContent).join();
+    const other = id => element(id).querySelector(".other");
     w.toggleLanguageMenu(true);
-    const list = element("lang-list").getBoundingClientRect();
-    check(element("lang-list").children[0].clientHeight >= 60 && list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
+    for (const ids of [real, nerds]) {
+        const list = element("lang-list").getBoundingClientRect();
+        check(shown("lang-list") === names(ids), "Language menu: " + shown("lang-list"));
+        check([...element("lang-list").children].every(c => c.clientHeight >= 60 && c.scrollWidth <= c.clientWidth) && list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
+        w.langMenuSince = 0;
+        other("lang-list").click();
+        const now = shown("lang-list");
+        other("lang-list").click();
+        check(shown("lang-list") === now, "Double tap in the language menu");
+    }
     w.langMenuSince = 0;
     w.toggleLanguageMenu(false);
     // the menu says what is in the drinks, in every language and also with the longest own drink
@@ -42,6 +56,42 @@ async function run() {
     await doc.fonts.ready;
     const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
     check(["wizard", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
+    for (const [base, id] of nerds.flatMap(id => [["de", id], ["en", id], ["it", id]])) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        const where = id + " after " + base + " ", titles = [];
+        for (const button of doc.querySelectorAll(".button.listed")) {
+            const list = button.querySelector(".ingredients"), name = button.querySelector(".name"), real = button.getAttribute("d_name");
+            const plain = text => text.toLowerCase().replace(/ & /g, " and ").replace(/[^a-z]/g, "");
+            check(["AfD", "Kyjiw Mule"].includes(real) ? name.textContent === real : plain(name.textContent).includes(plain(real)), where + "changes " + real + " to " + name.textContent);
+            titles.push(name.textContent);
+            check(button.scrollHeight <= button.clientHeight && list.scrollWidth <= list.clientWidth && name.scrollWidth <= name.clientWidth &&
+                name.getBoundingClientRect().top >= button.getBoundingClientRect().top && name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + where + name.textContent);
+        }
+        check(new Set(titles).size === titles.length, "Two drinks with one name: " + where);
+        for (const question of ["alcohol", "age"]) {
+            w.guestShow(question);
+            const parts = ["guest-text", "guest-loud", "guest-quiet"].map(element);
+            check(parts.every(p => p.getBoundingClientRect().bottom <= 480 && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= 800 && p.scrollWidth <= p.clientWidth + 1 || p.tagName === "SPAN") &&
+                parts.slice(1).every(p => p.offsetWidth <= p.parentNode.clientWidth && p.offsetHeight <= p.parentNode.clientHeight), "Question " + where + question);
+            check(question === "alcohol" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[base][k]).join(), "Age is not readable " + where);
+        }
+        w.guestShow(null);
+        w.startWizard();
+        for (const q of w.eval("WIZARD_QUESTIONS").concat({text: "wizSpirit", yes: "wizSweetYes", no: "wizSweetNo"})) {
+            w.eval("wizard").questions = [{id: "sweet", text: q.text, options: [{text: q.yes}, {text: q.no}]}];
+            w.renderWizard();
+            const parts = [...doc.querySelectorAll("#wizard-step, #wizard-text, #wizard-choices > div, #wizard-buttons > div")];
+            check(parts.every(p => p.scrollWidth <= p.clientWidth && p.scrollHeight <= p.clientHeight + 12 && p.getBoundingClientRect().bottom <= 480), "Wizard " + where + q.text);
+        }
+        w.closeWizard();
+    }
+    w.applyLanguage("de");
+    w.applyLanguage("python");
+    check(w.drinkTitle("Gin & Tonic") === "gin_and_tonic()" && w.drinkTitle("43er <b>") === "_43er_b()" && w.drinkTitle("!!!") === "!!!", "Names in Python");
+    check(listed(3).textContent === '["gin", "tonic water"]', "Ingredients in Python: " + listed(3).textContent);
+    w.applyLanguage("de");
+    check(doc.querySelector('.button[d_id="3"] > .name').textContent === "Gin & Tonic", "Real name is back");
     for (const id of real) {
         w.applyLanguage(id);
         const oj = w.eval("INGREDIENTS").find(i => i.en === "Orange Juice")[id];
@@ -55,6 +105,8 @@ async function run() {
     }
     await doc.fonts.load('20px "Teko"', "हिन्दी");
     check([...doc.fonts].some(f => f.family.includes("Teko") && f.status === "loaded"), "Font for Hindi");
+    await doc.fonts.load('20px "Jersey 10"', "ĉĝĥĵŝ");
+    check([...doc.fonts].some(f => f.unicodeRange.includes("U+108") && f.status === "loaded"), "Font for Esperanto");
     w.applyLanguage("hi");
     w.applyLanguage("leet");
     check(w.eval("baseLang") === "en" && w.t("order") !== texts.en.order, "Leetspeak after Hindi");
@@ -82,8 +134,35 @@ async function run() {
     // the very first question is the language, in the header menu's names; its answer leads to the alcohol
     const choices = [...element("guest-langs").children];
     check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
-    check(choices.map(c => c.textContent).join() === w.eval("LANGUAGES").map(l => texts[l.id].langName).join(), "Languages of the first question");
-    check(choices.every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480 && c.clientHeight >= 60), "First question does not fit");
+    const fits = () => [...element("guest-langs").children].every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480 && c.clientHeight >= 60);
+    check(shown("guest-langs") === names(real) && other("guest-langs").textContent === "Nerd-Modus", "Languages of the first question");
+    check(fits(), "First question does not fit");
+    // the page behind "Nerd-Modus" is still the first question: back by hand, or when nobody is there any more
+    w.guestSince = 0;
+    other("guest-langs").click();
+    check(shown("guest-langs") === names(nerds) && w.guestQuestion === "language" && visible("guest-nerd-text") && !visible("guest-lang-text") && fits(), "Nerd mode");
+    element("guest-langs").children[0].click();
+    check(w.eval("lang") === "de", "Double tap on the nerd mode must not choose a language");
+    w.guestSince = 0;
+    other("guest-langs").click();
+    check(shown("guest-langs") === names(real) && visible("guest-lang-text"), "Back to the real languages");
+    w.guestSince = 0;
+    other("guest-langs").click();
+    w.lastTouch = Date.now() - 61000;
+    w.guestTick();
+    check(shown("guest-langs") === names(real), "The next guest sees the real languages");
+    w.lastTouch = Date.now();
+    w.guestSince = 0;
+    other("guest-langs").click();
+    w.guestSince = 0;
+    element("guest-langs").children[1].click();
+    check(w.eval("lang") === "sql" && w.guestQuestion === "alcohol" && element("guest-loud").textContent === "WHERE alkohol = 1", "SQL");
+    w.lastTouch = Date.now() - 61000;
+    w.languageTick();
+    w.guestTick();
+    check(w.eval("lang") === "de" && w.guestQuestion === "language", "SQL ends with its guest");
+    w.lastTouch = Date.now();
+    choices.splice(0, 99, ...element("guest-langs").children);
     w.guestSince = 0;
     choices[1].click();
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
@@ -133,6 +212,20 @@ async function run() {
     w.pourArrived('{"valve":12,"ml":70}');
     check(visible("glass") && element("glass-total").textContent === "70 / 220 ml", "Glass volume");
     check(element("live-text").textContent.includes("Orangensaft") && element("live-ml").textContent.includes("70"), "Live status");
+    for (const id of nerds) {   // short enough for their line, and the names of the ingredients are the real ones
+        w.applyLanguage(id);
+        w.renderLive();
+        check(element("live-list").innerText.includes("Orangensaft") && element("live-text").textContent.includes("Orangensaft"), "Live ingredients " + id);
+        for (const key of ["waiting", "mixing", "armOut", "armIn", "done", "noGlass"]) {
+            element("live-text").innerText = w.t(key);
+            check(element("live-text").scrollWidth <= element("live-text").clientWidth, "Live " + id + " " + key);
+        }
+        check(element("live-abort-text").innerText === texts.de.abort, "Red button " + id);
+    }
+    check(element("live-name").textContent === "Virgin Sunrise", "Leetspeak keeps the name");
+    w.applyLanguage("terminal");
+    check(element("live-name").textContent === "sudo mix virgin-sunrise" && doc.querySelector(".live-ing.run > .boot").textContent === "[ .. ]", "Boot messages");
+    w.applyLanguage("de");
     step("poured", {step: 1, name: "Orange Juice", poured_ml: 200, result: "ok"});
     step("pour", {step: 2, code: "gren", name: "Grenadine", valve: 1, ml: 20});
     w.pourArrived('{"valve":1,"ml":5}');
@@ -192,7 +285,7 @@ async function run() {
     check(thanks().contains(doc.elementFromPoint(400, 240)), "Thanks covered");
     thanks().click();
     check(thanks(), "Double tap must not close the thanks");
-    for (const id of w.eval("LANGUAGES").map(l => l.id)) {
+    for (const id of every) {
         w.applyLanguage(id);
         w.showThanks();
         check(thanks().scrollWidth <= 800 && thanks().scrollHeight <= 480, "Thanks do not fit: " + id);

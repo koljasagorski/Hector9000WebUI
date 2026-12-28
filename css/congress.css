@@ -32,6 +32,15 @@
     unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* the letters of Esperanto that Jersey 10 does not have: made by tools/esperanto_font.py */
+@font-face {
+    font-family: "Jersey 10";
+    src: url("../fonts/congress/jersey-10-esperanto-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    unicode-range: U+0108-0109, U+011C-011D, U+0124-0125, U+0134-0135, U+015C-015D;
+}
+
 @font-face {
     font-family: "Hack";
     src: url("../fonts/congress/Hack-Regular.woff2") format("woff2");
@@ -316,8 +325,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-muted);
 }
 
-/* upper and lower case are different letters in Klingon */
-:lang(tlh) *:not(#h9) {
+/* upper and lower case are different letters in Klingon, and code is written in small ones */
+:lang(tlh) *:not(#h9), .code *:not(#h9) {
     text-transform: none !important;
 }
 
@@ -479,6 +488,29 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 .many > .ingredients {
     font-size: 2.6vh;
+}
+
+/* code needs more letters (js/nerds.js), and no ingredient may be cut off */
+.code .button.listed:not(.flag-ua) > .name {
+    font-size: 5.4vh;
+}
+
+.code .button.listed.many:not(.flag-ua) > .name {
+    font-size: 4.2vh;
+    line-height: 0.9;
+}
+
+.code .many > .ingredients {
+    font-size: 2.3vh;
+    line-height: 1.1;
+}
+
+.code .wizard-name {
+    font-size: 7vh;
+}
+
+.fun #guest-buttons > div {
+    font-size: 8.5vh;
 }
 
 /* the flag of Ukraine: the name on the blue half, the ingredients on the yellow one, in every theme */
@@ -1030,6 +1062,19 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.4;
     font-size: 0.85em;
     text-align: center;
+}
+
+/* Terminal (js/nerds.js) */
+.boot {
+    flex: none;
+    font-family: var(--font-body);
+    font-size: 0.7em;
+    white-space: pre;
+}
+
+.live-ing.failed > .boot {
+    background-color: var(--danger);
+    color: var(--on-danger);
 }
 
 .live-ing-name {
@@ -1999,12 +2044,12 @@ html.rot180 #secret-exit {
 }
 
 /* the first question: all languages at once, so the language button in the header is not needed */
-#guest-lang-text {
+#guest-lang-text, #guest-nerd-text {
     font-size: 9vh;
     margin-bottom: 4vh;
 }
 
-#guest-lang-text > small {
+#guest-lang-text > small, #guest-nerd-text > small {
     display: block;
     margin-top: 1.5vh;
     font-size: 6vh;
@@ -2017,9 +2062,29 @@ html.rot180 #secret-exit {
     gap: 2.5vh 2vw;
 }
 
-/* the two for fun share the last row */
-#guest-langs > .fun {
+/* to the languages for fun and back (js/nerds.js): the rest of the last row */
+#guest-langs > .other {
+    grid-column: span 3;
+}
+
+.nerds #guest-langs > .other {
     grid-column: span 2;
+}
+
+#guest-langs > .other:not(:active) {
+    border-style: dashed;
+}
+
+#lang-list > .other:not(.loud) {
+    border: var(--border) dashed var(--accent);
+}
+
+.other > i {
+    margin-right: 2vh;
+}
+
+.nerds #guest-langs {
+    grid-template-columns: repeat(3, 1fr);
 }
 
 #guest-langs > div {
@@ -2035,7 +2100,8 @@ html.rot180 #secret-exit {
     color: var(--on-muted);
 }
 
-body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
+body:not(.asking-lang) :is(#guest-lang-text, #guest-nerd-text, #guest-langs),
+body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
 .asking-lang :is(#guest-text, #guest-buttons) {
     display: none;
 }

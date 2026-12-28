@@ -58,7 +58,7 @@ function guestShow(question) {
     document.body.classList.toggle("asking-lang", question === "language");
     if (!question) return;
     if (question === "language") {
-        document.getElementById("guest-langs").innerHTML = languageButtons("guestLanguage");
+        fillLanguages("guestLanguage", false);
         return;
     }
     let q = GUEST_QUESTIONS[question];
@@ -105,8 +105,8 @@ function guestTick() {
     if (secondsSince(lastTouch) < GUEST.awayS || live || doomOverlay) return;
     if (MM_status === MM_State.RUNNING && DM_status !== DM_State.CLOSED) {
         closeDrinkModal();
-    } else if (MM_status === MM_State.CLOSED && guestQuestion !== GUEST_FIRST) {
-        askGuest();
+    } else if (MM_status === MM_State.CLOSED && (guestQuestion !== GUEST_FIRST || document.body.classList.contains("nerds"))) {
+        askGuest();             // also from the page of the languages for fun (js/nerds.js)
     }
 }
 
