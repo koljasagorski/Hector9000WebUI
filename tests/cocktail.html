@@ -711,6 +711,26 @@ async function run() {
     check(bottleName(7).textContent === w.ingredientName("Pineapple Juice"), "Position 7 changed");
     w.bottlesArrived('{"positions":[{"position":7,"code":"lemon","name":"Lemon Juice"}]}');
     check(!bottleName(7).hasAttribute("onclick"), "Old backend: no change");
+    // a drink that misses an ingredient is crossed out and says why, in every language
+    w.bottlesArrived(w.testPositions);
+    const firstDrink = doc.querySelector('.button:not([d_id="wizard"]):not([d_id="joke"])'), firstId = firstDrink.getAttribute("d_id");
+    const note = firstDrink.querySelector(".gone-note");
+    check(note && w.getComputedStyle(note).display === "none", "No note on a drink that can be made");
+    w.emptyArrived(JSON.stringify({empty: ["rum"], drinks: {[firstId]: ["Rum"]}}));
+    check(firstDrink.classList.contains("gone") && w.getComputedStyle(note).display === "block" && note.textContent === "Zutat fehlt", "Crossed out: " + note.textContent);
+    ["de", "en", "es", "it", "nl", "tr", "hi", "la", "eo", "de-simple"].forEach(id => {
+        check(w.eval("TEXT")[id].goneNote, "goneNote in " + id);
+    });
+    w.applyLanguage("en");
+    check(note.textContent === "Ingredient missing", "Note in English: " + note.textContent);
+    w.applyLanguage("de");
+    const mark = doc.querySelector('.bottle-refilled.is-empty[data-code="vodka"]');
+    check(mark, "Button: this bottle is empty");
+    mark.click();
+    w.bottlesArrived(w.testPositions);      // the window is closed here: draw the list again
+    check(w.eval("emptyBottles").empty.includes("vodka") && doc.querySelector('.bottle.gone .bottle-refilled[data-code="vodka"]:not(.is-empty)'), "Marked as empty by hand");
+    w.emptyArrived('{"empty": [], "drinks": {}}');
+    check(!firstDrink.classList.contains("gone"), "Refilled: not crossed out");
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });

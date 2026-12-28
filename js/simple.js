@@ -34,7 +34,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     // a bottle is empty
     bottleEmpty: "Eine Flasche ist leer", changeBottle: "Sag bitte dem Team Bescheid. Das Team holt eine neue Flasche.",
     goOn: "Neue Flasche ist da", goWithout: "Ohne Flasche weiter", goingOn: "Es geht weiter …",
-    isEmpty: "Das gibt es jetzt nicht. Leer ist:", allEmpty: "Jetzt gibt es keine Getränke",
+    isEmpty: "Das gibt es jetzt nicht. Leer ist:", goneNote: "Eine Zutat fehlt", allEmpty: "Jetzt gibt es keine Getränke",
     // stop and errors
     abort: "Stopp", abortAgain: "Noch einmal Stopp", aborting: "Die Maschine stoppt …", aborted: "Gestoppt",
     takeGlass: "Nimm bitte den Becher weg.", abortLate: "Das Getränk war schon fertig.",
