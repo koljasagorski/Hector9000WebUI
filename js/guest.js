@@ -17,7 +17,9 @@ const GUEST = {         // an object, so that tests can shorten the times
 };
 const GUEST_QUESTIONS = {
     alcohol: {text: "askAlcohol", loud: "withAlcohol", quiet: "withoutAlcohol"},
-    age: {text: "askAge", loud: "yes", quiet: "no"}
+    age: {text: "askAge", loud: "yes", quiet: "no"},
+    // a joke for pirates after their age: both answers go on, nothing is kept or counted; texts in js/nerds.js
+    downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"}
 };
 
 const GUEST_FIRST = "language";  // its text is in Main.html, the same in every language
@@ -118,10 +120,16 @@ function guestAnswer(loud) {
         guestShow("age");
         return;
     }
-    guestAdult = guestQuestion === "age" && loud;
+    if (guestQuestion === "downloads") {
+        if (loud) publish(TopicLED + "police", "1");   // blue and white for a moment
+        guestShow(null);
+        return;
+    }
+    let age = guestQuestion === "age";
+    guestAdult = age && loud;
     uiEvent("guest", guestAdult ? "alcohol" : "free");
     guestRedraw();
-    guestShow(null);
+    guestShow(age && lang === "pirate" ? "downloads" : null);
 }
 
 // somebody left without ordering

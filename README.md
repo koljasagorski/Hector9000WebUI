@@ -33,6 +33,9 @@ alcohol again. Drinks the
 backend does not clearly mark as alcohol-free count as alcoholic. It is a question, not an age
 check: nobody verifies the answer, the people at the bar still have to look.
 
+In Pirate a joke question follows the one about the age: have you ever downloaded something illegally? Both answers go on in the
+same way and are neither stored nor counted; after a yes the LED strip is blue and white for 4 s (`LEDStrip/police`).
+
 The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
 joke "AfD" on the first page and Doom last.
 

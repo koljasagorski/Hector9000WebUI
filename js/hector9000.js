@@ -276,6 +276,7 @@ function ingredientName(name) {
 }
 
 function applyLanguage(id) {
+    if (guestQuestion === "downloads" && id !== "pirate") guestShow(null);   // only pirates are asked that
     lang = id;
     let fun = LANGUAGES.find(function (l) { return l.id === id; }).fun;
     if (fun && id !== "tlh" && baseLang === "hi") baseLang = "en";   // Leetspeak and code need Latin letters
