@@ -615,27 +615,27 @@ function changeLanguage(id) {
 
 function toggleLanguageMenu(open) {
     let menu = document.getElementById("lang-menu"), shown = menu.className !== "inv";
-    if (open === shown || Date.now() - langMenuSince < GUEST.tapMs) return;   // second tap of a double tap
-    langMenuSince = Date.now();
+    if (open === shown || clock() - langMenuSince < GUEST.tapMs) return;   // second tap of a double tap
+    langMenuSince = clock();
     menu.className = open ? "" : "inv";
     if (open) {
         fillLanguages("pickLanguage", false);   // the real ones first, also from Klingon
     } else {
-        guestSince = Date.now();   // the second tap must not hit what is below the menu
-        if (wizard) wizard.since = Date.now();
+        guestSince = clock();   // the second tap must not hit what is below the menu
+        if (wizard) wizard.since = clock();
     }
 }
-var langMenuSince = 0;
+var langMenuSince = -Infinity;   // clock()
 
 function pickLanguage(id) {
-    if (Date.now() - langMenuSince < GUEST.tapMs) return;
+    if (clock() - langMenuSince < GUEST.tapMs) return;
     changeLanguage(id);
     toggleLanguageMenu(false);
 }
 
 // Nobody there any more: the next guest does not have to know Klingon.
 function languageTick() {
-    if (secondsSince(lastTouch) < GUEST.awayS || live || doomOverlay) return;
+    if (secondsIdle() < GUEST.awayS || live || doomOverlay) return;
     toggleLanguageMenu(false);
     if (lang !== baseLang) applyLanguage(baseLang);
 }

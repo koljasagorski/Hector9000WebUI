@@ -28,7 +28,7 @@ var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
 var guestLanguages = [];         // the real languages in the order of the first question
 var guestRanks = {};             // drink id -> its random place in the menu of this guest
-var guestSince = 0;              // last change of the question
+var guestSince = 0;              // clock() of the last change of the question; Date.now() can jump back, then no tap would count
 var guestAll = null;             // the complete drink list as it came from the backend
 
 // Another order for every guest, so that no language is always the first. Only a new question shuffles:
@@ -72,12 +72,12 @@ function guestRedraw(drinks) {
 }
 
 function guestBlocks() {
-    return guestQuestion !== null || Date.now() - guestSince < GUEST.tapMs;
+    return guestQuestion !== null || clock() - guestSince < GUEST.tapMs;
 }
 
 function guestShow(question) {
     guestQuestion = question;
-    guestSince = Date.now();
+    guestSince = clock();
     document.body.classList.toggle("asking", question !== null);
     document.body.classList.toggle("asking-lang", question === "language");
     if (!question) return;
@@ -109,13 +109,13 @@ function guestButton() {
 }
 
 function guestLanguage(id) {
-    if (guestQuestion !== "language" || Date.now() - guestSince < GUEST.tapMs) return;
+    if (guestQuestion !== "language" || clock() - guestSince < GUEST.tapMs) return;
     changeLanguage(id);
     guestShow("alcohol");
 }
 
 function guestAnswer(loud) {
-    if (!GUEST_QUESTIONS[guestQuestion] || Date.now() - guestSince < GUEST.tapMs) return;
+    if (!GUEST_QUESTIONS[guestQuestion] || clock() - guestSince < GUEST.tapMs) return;
     if (guestQuestion === "alcohol" && loud) {
         guestShow("age");
         return;
@@ -134,7 +134,7 @@ function guestAnswer(loud) {
 
 // somebody left without ordering
 function guestTick() {
-    if (secondsSince(lastTouch) < GUEST.awayS || live || doomOverlay) return;
+    if (secondsIdle() < GUEST.awayS || live || doomOverlay) return;
     if (MM_status === MM_State.RUNNING && DM_status !== DM_State.CLOSED) {
         closeDrinkModal();
     } else if (MM_status === MM_State.CLOSED && (guestQuestion !== GUEST_FIRST || document.body.classList.contains("nerds"))) {

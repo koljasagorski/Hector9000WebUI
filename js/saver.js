@@ -155,7 +155,7 @@ function saverTick() {
         }
         showFact();
         if (saver.talks) renderTalks(saver.talks);
-    } else if (secondsSince(lastTouch) >= SAVER.firstS && secondsSince(saverEnded) >= SAVER.againS) {
+    } else if (secondsIdle() >= SAVER.firstS && secondsSince(saverEnded) >= SAVER.againS) {
         startSaver();
     }
 }

@@ -136,24 +136,24 @@ function startWizard() {
         showToast(t("allEmpty"), 3000);
         return;
     }
-    wizard = {questions: wizardQuestions(drinks), answers: [], best: null, since: Date.now()};
+    wizard = {questions: wizardQuestions(drinks), answers: [], best: null, since: clock()};
     uiEvent("wizard", "start");
     wizardNext();
 }
 
 function closeWizard() {
     wizard = null;
-    guestSince = Date.now();     // the second tap of a double tap must not open the drink below
+    guestSince = clock();     // the second tap of a double tap must not open the drink below
     renderWizard();
 }
 
 // the second tap of a double tap is no answer to the next question
 function wizardTooFast() {
-    return !wizard || MM_status !== MM_State.CLOSED || Date.now() - wizard.since < GUEST.tapMs;
+    return !wizard || MM_status !== MM_State.CLOSED || clock() - wizard.since < GUEST.tapMs;
 }
 
 function wizardNext() {
-    wizard.since = Date.now();
+    wizard.since = clock();
     wizard.best = null;
     if (wizard.answers.length >= wizard.questions.length) {
         wizard.best = wizardRank(wizardAvailable(), wizard.questions, wizard.answers).slice(0, WIZARD_SHOW);

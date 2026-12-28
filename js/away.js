@@ -13,7 +13,7 @@ function awayTick() {
         awayBusy = Date.now();
         return;
     }
-    if (Math.min(secondsSince(lastTouch), secondsSince(awayBusy)) < AWAY.resetS) return;
+    if (Math.min(secondsIdle(), secondsSince(awayBusy)) < AWAY.resetS) return;
     // Every message ends the LED party for a moment, so only what is different is sent.
     if (lang !== LANGUAGES[0].id) applyLanguage(LANGUAGES[0].id);
     if (outOfService) return;   // closed: whoever locked it may want the strip dark as well

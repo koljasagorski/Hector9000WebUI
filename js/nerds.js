@@ -166,7 +166,7 @@ function fillLanguages(action, nerds) {
 
 function nerdPage(action, open) {
     let first = action === "guestLanguage";
-    if (Date.now() - (first ? guestSince : langMenuSince) < GUEST.tapMs) return;
-    if (first) guestSince = Date.now(); else langMenuSince = Date.now();   // a double tap must not choose a language
+    if (clock() - (first ? guestSince : langMenuSince) < GUEST.tapMs) return;
+    if (first) guestSince = clock(); else langMenuSince = clock();   // a double tap must not choose a language
     fillLanguages(action, open);
 }

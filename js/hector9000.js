@@ -468,7 +468,7 @@ document.addEventListener("pointerdown", sendActivity, true);
 // What people do on the touchscreen, for the statistics of the backend. Never what they type.
 
 const WAKE_S = 30;
-var lastTouch = Date.now();
+var lastTouch = clock();    // like everything that is only compared
 var startSent = false;
 
 function uiEvent(action, detail, seconds) {
@@ -487,9 +487,14 @@ function clock() {
     return performance.now();
 }
 
+// since the last touch, also when the clock of the Pi is corrected in between
+function secondsIdle() {
+    return (clock() - lastTouch) / 1000;
+}
+
 document.addEventListener("pointerdown", function () {
-    let pause = secondsSince(lastTouch);
-    lastTouch = Date.now();
+    let pause = secondsIdle();
+    lastTouch = clock();
     if (pause >= WAKE_S) uiEvent("wake", undefined, pause);
 }, true);
 
@@ -650,7 +655,7 @@ function onDoomMessage(e) {
         doomLastBeat = Date.now();
     } else if (msg.type === "activity") {
         doomLastBeat = Date.now();
-        lastTouch = Date.now();
+        lastTouch = clock();
         sendActivity();
     } else if (msg.type === "exit") {
         stopDoom(msg.reason, msg.seconds);
@@ -972,16 +977,16 @@ var cupSince = 0;
 
 function askCup(drinkinfo) {
     if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
-    cupSince = Date.now();
+    cupSince = clock();
     document.getElementById("cup-yes").onclick = function () {
-        if (Date.now() - cupSince >= GUEST.tapMs) doseDrink(drinkinfo);   // not the second tap of a double tap on "order"
+        if (clock() - cupSince >= GUEST.tapMs) doseDrink(drinkinfo);   // not the second tap of a double tap on "order"
     };
     document.getElementById("mod-drink").className = "inv";
     document.getElementById("mod-cup").className = "";
 }
 
 function cupBack() {
-    if (Date.now() - cupSince >= GUEST.tapMs) closeDrinkModal();
+    if (clock() - cupSince >= GUEST.tapMs) closeDrinkModal();
 }
 
 function doseDrink(drinkinfo) {
