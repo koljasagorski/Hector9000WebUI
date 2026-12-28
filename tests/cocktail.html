@@ -226,6 +226,8 @@ async function run() {
     const below = () => element("taste").getBoundingClientRect().bottom < element("DM_zubereiten").getBoundingClientRect().top;
     await doc.fonts.ready;
     for (let i = 0; i < 30 && !(w.MM_status === 2 && visible("taste") && below()); i++) await sleep(100);
+    // Chrome without a window sometimes draws no frames: then the window would stand still at its first one
+    doc.getAnimations().filter(a => a.transitionProperty).forEach(a => a.finish());
     check(visible("taste") && doc.querySelectorAll("#taste meter").length === 5, "Recipe meters");
     check(below(), "Profile overlaps order");
     const orders = [];
