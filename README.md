@@ -143,6 +143,10 @@ ingredients as a checklist, the overall progress and a big red button until the 
 - Without an empty glass the drink does not start (phase `glass`): the window asks for one and goes on by itself when it is
   there. "Trotzdem mixen" / "Mix anyway" (`Hector9000/dose_resume`, `go`) starts at once. After 90 s the backend gives up. "Glas prüfen" /
   "Check glass" in the settings switches the check off (`Hector9000/set_glass_check`); the backend keeps it and tells it on `Hector9000/event/glass`.
+- If the weight jumps while a drink is poured (cup taken, pushed, something put on it) the machine stops (phase `cup`) and the whole window
+  asks "Steht der Becher richtig?" / "Is the cup in the right place?". "Ja, weiter" / "Yes, go on" (`Hector9000/dose_resume`, `go`) pours only
+  what is still missing. Without an answer the backend ends the drink after 150 s. "Becher-Stopp" / "Cup stop" in the settings: 10, 20 or 40 g,
+  or off (`Hector9000/set_cup_stop`).
 - After a reload in the middle of a drink the window comes back with the next message of the machine, also with the live ml
   alone: then it says only "Wird gemischt …" until the next step. The same happens for a drink that was ordered somewhere
   else. It ends a running Doom game.
@@ -309,7 +313,8 @@ guests out of the menu; it is not a security boundary (a short password is easil
 Open `Main.html?testing` – the UI uses built-in test data and sends nothing. "Order" plays a simulated drink in a few
 seconds, the red button aborts it. `?testing=fail`: the second ingredient does not come, `?testing=silent`: the machine
 never answers, `?testing=empty`: one bottle is empty,
-`?testing=refill`: a bottle runs empty during the drink, `?testing=glass`: no glass, `?testing=full`: the last drink is still there.
+`?testing=refill`: a bottle runs empty during the drink, `?testing=glass`: no glass, `?testing=full`: the last drink is still there,
+`?testing=cup`: the cup is moved during the drink.
 
 #### For Production/Testing with MQTT-Server:
 ```javascript

@@ -337,6 +337,38 @@ async function run() {
         check(element("live-abort-text").innerText === texts.de.abort, "Red button " + id);
     }
     check(element("live-name").textContent === "Virgin Sunrise", "Leetspeak keeps the name");
+    // the cup was moved: one question in every language, as big as possible, the red button stays
+    w.applyLanguage("de");
+    const said_ = [];
+    w.simulateResume = answer => said_.push(answer);
+    const at1 = {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 200};
+    step("poured", {...at1, poured_ml: 70, result: "jump"});
+    step("cup", {...at1, had: 70});
+    for (const [width, height] of [[1280, 800], [1024, 600], [800, 480]]) {
+        frame.width = width;
+        frame.height = height;
+        await sleep(100);
+        for (const id of every) {
+            w.applyLanguage(id);
+            w.renderLive();
+            w.fitCupText();   // the window of the test has changed its size
+            const text = element("live-cup-text"), ask = element("live-cup-ask"), go = doc.querySelector("#live-cup > .CM_button");
+            check(parseInt(text.style.fontSize) >= height * 0.15 && text.scrollWidth <= text.clientWidth && ask.scrollHeight <= ask.clientHeight, "Cup question " + id + " " + width + " " + text.style.fontSize);
+            check(go.scrollWidth <= go.clientWidth && go.getBoundingClientRect().bottom <= element("live-abort").getBoundingClientRect().top, "Cup button " + id);
+        }
+    }
+    w.applyLanguage("de");
+    check(element("live-cup-text").innerText === "Steht der Becher richtig?" && visible("live-abort") && !visible("live-list") && !visible("live-donate"), "Only the question");
+    doc.querySelector("#live-cup > .CM_button").click();
+    check(said_.join() === "go" && !visible("live-cup") && element("live-text").textContent === "Geht weiter …", "Go on once: " + said_);
+    step("cup", {...at1, had: 70});
+    check(!visible("live-cup"), "Repeated by the machine: already answered");
+    step("pour", {...at1, ml: 130, had: 70});
+    check(element("live-ml").textContent === "70 von 200 ml" && visible("live-list"), "Only the rest: " + element("live-ml").textContent);
+    step("cup", {...at1, had: 90});
+    check(visible("live-cup"), "Moved again");
+    step("pour", {...at1, ml: 110, had: 90});
+    w.pourArrived('{"valve":12,"ml":0}');
     w.applyLanguage("terminal");
     check(element("live-name").textContent === "sudo mix virgin-sunrise" && doc.querySelector(".live-ing.run > .boot").textContent === "[ .. ]", "Boot messages");
     w.applyLanguage("de");
