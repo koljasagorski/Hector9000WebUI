@@ -9,7 +9,7 @@ const TopicTare = "Hector9000/Hardware/scale_tare";
 const SCALE = {min: 100, max: 2000, start: 200, answerMs: 15000, askMs: 1000, silentMs: 4000, openMs: 300000};
 
 Object.assign(TEXT.de, {
-    scale: "Waage", scaleNew: "Waage (nicht geeicht)", scaleTare: "Auf null (Tara)", scaleCal: "Waage eichen", scaleNext: "Weiter", scaleDo: "Eichen", scaleAgain: "Nochmal",
+    scale: "Waage", scaleNew: "Waage (nicht geeicht)", scaleTare: "Auf null (Tara)", scaleCal: "Waage eichen", scaleShown: "Gemessen: {shown} g.", scaleNext: "Weiter", scaleDo: "Eichen", scaleAgain: "Nochmal",
     scaleEmpty: "Nimm alles von der Waage. Auch den Becher.",
     scalePut: "Stell etwas drauf, dessen Gewicht du kennst. Wie schwer ist es?",
     scaleBusy: "Bitte nicht berühren …",
@@ -19,7 +19,7 @@ Object.assign(TEXT.de, {
     scale_offline: "Die Maschine antwortet nicht.", scale_order: "Bitte von vorn anfangen."
 });
 Object.assign(TEXT.en, {
-    scale: "Scale", scaleNew: "Scale (not calibrated)", scaleTare: "Set to zero (tare)", scaleCal: "Calibrate scale", scaleNext: "Next", scaleDo: "Calibrate", scaleAgain: "Again",
+    scale: "Scale", scaleNew: "Scale (not calibrated)", scaleTare: "Set to zero (tare)", scaleCal: "Calibrate scale", scaleShown: "Measured: {shown} g.", scaleNext: "Next", scaleDo: "Calibrate", scaleAgain: "Again",
     scaleEmpty: "Take everything off the scale. The cup, too.",
     scalePut: "Put something on it whose weight you know. How heavy is it?",
     scaleBusy: "Please do not touch …",
@@ -107,7 +107,7 @@ function renderScale() {
     document.getElementById("scale-tare").className = menu ? "CM_button" : "inv";
     let text = menu ? "" : scaleAsked ? t("scaleBusy") : scaleStep === "empty" ? t("scaleEmpty") : scaleStep === "put" ? t("scalePut")
         : scaleStep === "done" ? t("scaleDone").replace("{shown}", scaleAnswer.shown).replace("{grams}", scaleAnswer.grams)
-        : t("scale_" + scaleAnswer.reason);
+        : t("scale_" + scaleAnswer.reason) + (typeof scaleAnswer.shown === "number" ? " " + t("scaleShown").replace("{shown}", scaleAnswer.shown) : "");
     document.getElementById("scale-text").innerText = text;
     document.getElementById("scale-set").className = scaleStep === "put" && !scaleAsked ? "" : "inv";
     document.getElementById("scale-grams").innerText = scaleGrams + " g";
