@@ -843,7 +843,7 @@ function openModal() {
 function hidePanels() {
     stopWander();
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-stats", "mod-update"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-update"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -865,7 +865,7 @@ function closeModal() {
 }
 
 function closeEitherModal() {
-    if (wanderTimer !== null) return;   // somebody tried to catch the button and missed it
+    if (wanderTimer !== null || drunkSettles()) return;   // somebody tried to catch the button and missed it
     if (MM_status === MM_State.RUNNING && !ownUnsaved()) {
         if (DM_status !== DM_State.CLOSED) {
             closeDrinkModal();

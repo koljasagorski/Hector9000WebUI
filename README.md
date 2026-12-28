@@ -234,8 +234,8 @@ serves the UI over `http://127.0.0.1`, so Chromium needs no special flag.
 
 #### Wandering "order" button
 
-After six drinks the "order" button of the next one wanders across the screen for 4 seconds and cannot be pressed, then it goes
-back to its place and works (`js/wander.js`). "Back" works all the time. The joke stays due until that seventh drink is made; then
+After two drinks the "order" button of the next one wanders across the screen for 4 seconds and cannot be pressed, then it goes
+back to its place and works (`js/wander.js`). There Hector asks "Are you drunk?"; both answers lead back to the drink, nothing is stored. "Back" works all the time. The joke stays due until that third drink is made; then
 the count starts again. Each kiosk counts in localStorage. `Main.html?testing=wander` shows it for every drink.
 
 #### Joke cocktail "AfD"

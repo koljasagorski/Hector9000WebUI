@@ -30,8 +30,8 @@
     <script src="js/service.js"></script>
     <script src="js/joke.js"></script>
     <script src="js/thanks.js"></script>
-    <script src="js/simple.js"></script>
     <script src="js/wander.js"></script>
+    <script src="js/simple.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
 </head>
@@ -316,6 +316,14 @@
             <div id="sorry-title" data-text="sorry">Es tut mir leid!</div>
             <div id="sorry-text" data-text="noAlcoholNow"></div>
             <div class="CM_button loud" id="sorry-back" onclick="closeDrinkModal()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
+        <!-- After the "order" button has wandered: a question for fun (js/wander.js) -->
+        <div class="inv" id="mod-drunk">
+            <div id="drunk-text" data-text="askDrunk">Bist du betrunken?</div>
+            <div id="drunk-buttons">
+                <div class="CM_button loud" id="drunk-yes" onclick="drunkAnswer()"><div data-text="yes">Ja</div></div>
+                <div class="CM_button loud" id="drunk-no" onclick="drunkAnswer()"><div data-text="no">Nein</div></div>
+            </div>
         </div>
         <!-- "Order" asks for a cup before the machine starts (askCup()) -->
         <div class="inv" id="mod-cup">
