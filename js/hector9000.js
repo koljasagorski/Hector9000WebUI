@@ -44,6 +44,7 @@ const TopicBell = "Hector9000/Hardware/ping";   // moves the finger of the bell
 const TopicPositions = "Hector9000/get_positions";
 const TopicBottles = "Hector9000/event/bottles";
 const TopicRefilled = "Hector9000/bottle_refilled";
+const TopicBottleEmpty = "Hector9000/bottle_empty";
 const TopicSetPosition = "Hector9000/set_position";
 const TopicAlcohol = "Hector9000/set_alcohol";
 const TopicOwnDrinks = "Hector9000/get_own_drinks";
@@ -155,7 +156,7 @@ const TEXT = {
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
         goOn: "Gewechselt, weiter", goWithout: "Ohne weiter", goingOn: "Geht weiter …",
-        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", allEmpty: "Gerade ist nichts verfügbar",
+        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", goneNote: "Zutat fehlt", allEmpty: "Gerade ist nichts verfügbar",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
@@ -195,7 +196,7 @@ const TEXT = {
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
         goOn: "Changed, go on", goWithout: "Go on without", goingOn: "Going on …",
-        refilled: "Refilled", isEmpty: "Not available. Empty:", allEmpty: "Nothing is available right now",
+        refilled: "Refilled", isEmpty: "Not available. Empty:", goneNote: "Ingredient missing", allEmpty: "Nothing is available right now",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
@@ -734,6 +735,7 @@ function generateButton(drink) {
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === JOKE_ID ? '<div class="ingredients" data-text="jokeDare">' + escapeHtml(t("jokeDare")) + "</div>" : "") +
+        '<div class="gone-note" data-text="goneNote">' + escapeHtml(t("goneNote")) + "</div>" +   // shown when crossed out
         "</div>";
 }
 
@@ -1203,7 +1205,8 @@ function bottlesArrived(payload) {
         let isEmpty = !!bottle && emptyBottles.empty.includes(bottle.code);
         html += '<div class="bottle' + (bottle ? "" : " none") + (isEmpty ? " gone" : "") + '"><div class="bottle-nr">' + n + '</div><div class="bottle-name"' +
             (change ? ' onclick="chooseBottle(' + n + ')"' : "") + ">" + escapeHtml(bottle ? ingredientName(bottle.name) : t("empty")) +
-            "</div>" + (isEmpty ? '<div class="bottle-refilled" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleRefilled(this)">' + escapeHtml(t("refilled")) + "</div>" : "") +
+            "</div>" + (isEmpty ? '<div class="bottle-refilled" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleRefilled(this)">' + escapeHtml(t("refilled")) + "</div>"
+                : bottle ? '<div class="bottle-refilled is-empty" data-code="' + escapeHtml(bottle.code) + '" onclick="bottleIsEmpty(this)">' + escapeHtml(t("empty")) + "</div>" : "") +
             '<div class="bottle-pump" onpointerdown="tapPump(' + n + ')"></div></div>';
     }
     document.getElementById("bottle-list").innerHTML = html;
@@ -1269,6 +1272,16 @@ function bottleRefilled(button) {
     if (testing) {
         emptyArrived(JSON.stringify({empty: emptyBottles.empty.filter(function (c) { return c !== code; }), drinks: {}}));
     } else if (!publish(TopicRefilled, code, false, 1)) {
+        showToast(t("offline"), 3000);
+    }
+}
+
+// "this bottle is empty": the team sees it before a guest waits for a drink that cannot come
+function bottleIsEmpty(button) {
+    let code = button.dataset.code;
+    if (testing) {
+        emptyArrived(JSON.stringify({empty: emptyBottles.empty.concat(code), drinks: emptyBottles.drinks}));
+    } else if (!publish(TopicBottleEmpty, code, false, 1)) {
         showToast(t("offline"), 3000);
     }
 }
