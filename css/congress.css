@@ -1722,6 +1722,18 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     text-align: center;
 }
 
+#scale-live.small {
+    margin: 0;
+    font-size: 11vh;
+}
+
+#scale-info {
+    flex: none;
+    font-size: 4.5vh;
+    text-align: center;
+    opacity: 0.8;
+}
+
 #scale-text:empty {
     display: none;
 }
