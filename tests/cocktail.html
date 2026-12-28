@@ -23,10 +23,10 @@ async function run() {
     // amounts of alcohol: steps of 5 ml
     w.eval('recipes = testDrinks.filter(d => d.name === "Gin & Tonic"); editRecipe(0)');
     const amounts = [true, false, false, false, true, true].map(up => { w.changeAmount(0, up); return w.eval("recipe.ml.gin"); });
-    check(amounts.join() === "50,45,40,35,40,45", "Amount steps: " + amounts);
+    check(amounts.join() === "45,41,40,35,40,41", "Amount steps: " + amounts);
     w.eval('recipes = testDrinks.filter(d => d.name === "Screwdriver"); editRecipe(0)');
     const odd = [true, false, false, true].map(up => { w.changeAmount(0, up); return w.eval("recipe.ml.vodka"); });
-    check(odd.join() === "55,51,50,51", "The amount of the recipe can be reached again: " + odd);
+    check(odd.join() === "50,46,45,46", "The amount of the recipe can be reached again: " + odd);
     w.eval("recipe = null; recipes = []");
     const texts = w.eval("TEXT"), real = w.eval("LANGUAGES").filter(l => !l.fun).map(l => l.id);
     const holes = text => (text.match(/\{\w+\}/g) || []).sort().join();
@@ -353,9 +353,9 @@ async function run() {
     const suggested = () => element("live-cost-sum").textContent;
     step("arm_out");
     check(suggested() === "1,00 €", "Donation starts at 1 €: " + suggested());
-    step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 185});
+    step("pour", {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 157});
     w.pourArrived('{"valve":12,"ml":70}');
-    check(visible("glass") && element("glass-total").textContent === "70 / 200 ml", "Glass volume");
+    check(visible("glass") && element("glass-total").textContent === "70 / 172 ml", "Glass volume");
     check(element("live-text").textContent.includes("Orangensaft") && element("live-ml").textContent.includes("70"), "Live status");
     for (const id of nerds) {   // short enough for their line, and the names of the ingredients are the real ones
         w.applyLanguage(id);
@@ -384,7 +384,7 @@ async function run() {
     w.applyLanguage("de");
     const said_ = [];
     w.simulateResume = answer => said_.push(answer);
-    const at1 = {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 185};
+    const at1 = {step: 1, code: "oj", name: "Orange Juice", valve: 12, ml: 157};
     step("poured", {...at1, poured_ml: 70, result: "jump"});
     step("cup", {...at1, had: 70});
     for (const [width, height] of [[1280, 800], [1024, 600], [800, 480]]) {
@@ -416,16 +416,16 @@ async function run() {
     check(said_.join() === "go" && !visible("live-cup") && element("live-text").textContent === "Geht weiter …", "Go on once: " + said_);
     step("cup", {...at1, had: 70});
     check(!visible("live-cup"), "Repeated by the machine: already answered");
-    step("pour", {...at1, ml: 115, had: 70});
-    check(element("live-ml").textContent === "70 von 185 ml" && visible("live-list"), "Only the rest: " + element("live-ml").textContent);
+    step("pour", {...at1, ml: 87, had: 70});
+    check(element("live-ml").textContent === "70 von 157 ml" && visible("live-list"), "Only the rest: " + element("live-ml").textContent);
     step("cup", {...at1, had: 90});
     check(visible("live-cup"), "Moved again");
-    step("pour", {...at1, ml: 95, had: 90});
+    step("pour", {...at1, ml: 67, had: 90});
     w.pourArrived('{"valve":12,"ml":0}');
     w.applyLanguage("terminal");
     check(element("live-name").textContent === "sudo mix virgin-sunrise" && doc.querySelector(".live-ing.run > .boot").textContent === "[ .. ]", "Boot messages");
     w.applyLanguage("de");
-    step("poured", {step: 1, name: "Orange Juice", poured_ml: 185, result: "ok"});
+    step("poured", {step: 1, name: "Orange Juice", poured_ml: 157, result: "ok"});
     step("pour", {step: 2, code: "gren", name: "Grenadine", valve: 1, ml: 15});
     w.pourArrived('{"valve":1,"ml":5}');
     const layers = element("liquids").children;
