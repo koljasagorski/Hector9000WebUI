@@ -103,6 +103,17 @@ async function run() {
                 name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + id + " " + name.textContent);
         }
     }
+    // the joke: readable in every language, as big as possible, nothing cut off
+    w.guestShow(null);
+    for (const id of every) {
+        w.applyLanguage("de");
+        w.applyLanguage(id);
+        w.startJoke();
+        const text = doc.querySelector("#joke-overlay > div"), box = text.getBoundingClientRect();
+        check(text.textContent === texts[real.includes(id) ? id : "de"].jokeNo, "Joke text " + id + ": " + text.textContent);
+        check(box.top >= 0 && box.bottom <= 480 && text.scrollWidth <= text.clientWidth && parseInt(text.style.fontSize) >= 80, "Joke does not fit " + id + " " + text.style.fontSize);
+        w.stopJoke();
+    }
     await doc.fonts.load('20px "Teko"', "हिन्दी");
     check([...doc.fonts].some(f => f.family.includes("Teko") && f.status === "loaded"), "Font for Hindi");
     await doc.fonts.load('20px "Jersey 10"', "ĉĝĥĵŝ");
