@@ -1403,6 +1403,8 @@ function closeModalBack() {
 
 const LIVE_OVER = ["done", "partial", "failed", "aborted"];
 const LIVE_WAITS = ["refill", "glass", "cup"];   // the machine waits for people
+// phase "glass": no cup, the last drink is still there, or there is no room for the drink (ice, a half full cup)
+const GLASS_TEXT = {none: ["noGlass", "putGlass"], full: ["oldGlass", "swapGlass"], heavy: ["heavyGlass", "lessGlass"]};
 const LIVE_MS = {           // an object, so that tests can shorten the times
     answer: 20000,          // no sign of the machine after the order, or while it is unsure whether it still works
     silent: 120000,         // nothing heard in the middle of a drink; the backend itself gives up
@@ -1655,7 +1657,7 @@ function stepArrived(payload) {
     live.unsure = false;
     live.steps = true;
     live.phase = e.phase;
-    live.glass = e.glass;   // "none" or "full"
+    live.glass = e.glass;   // a key of GLASS_TEXT
     live.waited = live.waited || e.phase === "glass";
     liveRuns();
 
@@ -1790,7 +1792,7 @@ function liveView() {
     if (live.phase === "arm_out") return ["fa-cog fa-spin", t("armOut"), "", hint];
     if (live.phase === "glass") {
         return live.answered ? ["fa-cog fa-spin", t("goingOn"), "", hint]
-            : ["fa-glass-martini-alt", t(live.glass === "full" ? "oldGlass" : "noGlass"), "", hint || t(live.glass === "full" ? "swapGlass" : "putGlass")];
+            : ["fa-glass-martini-alt", t((GLASS_TEXT[live.glass] || GLASS_TEXT.none)[0]), "", hint || t((GLASS_TEXT[live.glass] || GLASS_TEXT.none)[1])];
     }
     if (live.phase === "arm_in") return ["fa-cog fa-spin", t("armIn"), "", hint];
     if (live.phase === "refill" && item) {
@@ -1916,8 +1918,8 @@ function simulateDrink(drink) {
         });
     };
     step("arm_out");
-    if (testCase === "glass" || testCase === "full") {
-        step("glass", {glass: testCase === "full" ? "full" : "none"});
+    if (["glass", "full", "heavy"].includes(testCase)) {
+        step("glass", {glass: testCase === "glass" ? "none" : testCase});
         todo.push(function () {
             let later = todo;
             todo = [];

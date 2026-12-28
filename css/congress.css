@@ -1093,8 +1093,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: inherit;
 }
 
-/* no glass: only a cup on the scale helps. The last drink is still there: "mix anyway" */
-#live-glass:not([data-glass="full"]) > .CM_button, #live-glass[data-glass="full"] > #live-lift {
+/* no glass: only a cup on the scale helps. The last drink is still there, or the cup looks too full: "mix anyway" */
+#live-glass[data-glass="none"] > .CM_button, #live-glass:not([data-glass="none"]) > #live-lift {
     display: none;
 }
 
@@ -2183,6 +2183,11 @@ html.rot180 #secret-exit {
 #guest-buttons > div:active {
     background-color: var(--muted);
     color: var(--on-muted);
+}
+
+/* "put ice into your cup now": only "done" */
+.asking-one #guest-buttons > div:last-child {
+    display: none;
 }
 
 /* the first question: all languages at once, so the language button in the header is not needed */
