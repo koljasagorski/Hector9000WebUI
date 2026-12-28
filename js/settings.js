@@ -13,7 +13,7 @@ const SETTINGS_TEXT = {
         d_led: "Wechselt, wie die LEDs leuchten", d_reload: "Lädt die Oberfläche neu",
         d_reboot: "Startet den Raspberry Pi neu", d_service: "Sperrt das Display für Gäste, bis du es hier entsperrst",
         d_alcohol: "Schaltet Drinks mit Alkohol aus oder ein", d_glass: "Die Waage prüft vor dem Mixen, ob ein leeres Glas dasteht",
-        d_cupStop: "Stoppt die Pumpe, wenn das Gewicht plötzlich springt", d_scale: "Stellt die Waage mit einem bekannten Gewicht ein",
+        d_cupStop: "Stoppt die Pumpe, wenn das Gewicht plötzlich springt", d_scale: "Gewicht live sehen, auf null setzen, eichen",
         d_amounts: "Ändert, wie viel Alkohol in jedem Cocktail ist", d_own: "Eigene Cocktails anlegen, ändern und löschen",
         d_stats: "Zeigt, wie viele Cocktails Hector gemacht hat", d_update: "Holt sofort die neueste Version"
     },
@@ -25,7 +25,7 @@ const SETTINGS_TEXT = {
         d_led: "Changes how the LEDs light up", d_reload: "Reloads the interface",
         d_reboot: "Restarts the Raspberry Pi", d_service: "Locks the display for guests until you unlock it here",
         d_alcohol: "Turns drinks with alcohol off or on", d_glass: "The scale checks for an empty glass before mixing",
-        d_cupStop: "Stops the pump when the weight suddenly jumps", d_scale: "Sets the scale with a known weight",
+        d_cupStop: "Stops the pump when the weight suddenly jumps", d_scale: "See the weight live, set to zero, calibrate",
         d_amounts: "Changes how much alcohol is in each cocktail", d_own: "Create, change and delete your own cocktails",
         d_stats: "Shows how many cocktails Hector has made", d_update: "Fetches the newest version at once"
     },
@@ -37,7 +37,7 @@ const SETTINGS_TEXT = {
         d_led: "Cambia cómo se iluminan los LED", d_reload: "Vuelve a cargar la interfaz",
         d_reboot: "Reinicia la Raspberry Pi", d_service: "Bloquea la pantalla para invitados hasta que la desbloquees aquí",
         d_alcohol: "Apaga o enciende las bebidas con alcohol", d_glass: "La báscula comprueba si hay un vaso vacío antes de mezclar",
-        d_cupStop: "Para la bomba si el peso salta de golpe", d_scale: "Ajusta la báscula con un peso conocido",
+        d_cupStop: "Para la bomba si el peso salta de golpe", d_scale: "Ver el peso en vivo, poner a cero, calibrar",
         d_amounts: "Cambia cuánto alcohol lleva cada cóctel", d_own: "Crear, cambiar y borrar cócteles propios",
         d_stats: "Muestra cuántos cócteles ha hecho Hector", d_update: "Descarga enseguida la versión más nueva"
     },
@@ -49,7 +49,7 @@ const SETTINGS_TEXT = {
         d_led: "Cambia come si accendono i LED", d_reload: "Ricarica l'interfaccia",
         d_reboot: "Riavvia il Raspberry Pi", d_service: "Blocca lo schermo per gli ospiti finché non lo sblocchi qui",
         d_alcohol: "Spegne o accende i drink con alcol", d_glass: "La bilancia controlla se c'è un bicchiere vuoto prima di mescolare",
-        d_cupStop: "Ferma la pompa se il peso salta all'improvviso", d_scale: "Regola la bilancia con un peso noto",
+        d_cupStop: "Ferma la pompa se il peso salta all'improvviso", d_scale: "Peso dal vivo, azzerare, calibrare",
         d_amounts: "Cambia quanto alcol c'è in ogni cocktail", d_own: "Creare, cambiare e cancellare cocktail propri",
         d_stats: "Mostra quanti cocktail ha fatto Hector", d_update: "Scarica subito la versione più nuova"
     },
@@ -61,7 +61,7 @@ const SETTINGS_TEXT = {
         d_led: "Wisselt hoe de leds branden", d_reload: "Laadt de interface opnieuw",
         d_reboot: "Start de Raspberry Pi opnieuw", d_service: "Vergrendelt het scherm voor gasten tot je het hier ontgrendelt",
         d_alcohol: "Zet drankjes met alcohol uit of aan", d_glass: "De weegschaal kijkt vóór het mixen of er een leeg glas staat",
-        d_cupStop: "Stopt de pomp als het gewicht plotseling springt", d_scale: "Stelt de weegschaal in met een bekend gewicht",
+        d_cupStop: "Stopt de pomp als het gewicht plotseling springt", d_scale: "Gewicht live zien, op nul zetten, ijken",
         d_amounts: "Verandert hoeveel alcohol in elke cocktail zit", d_own: "Eigen cocktails maken, wijzigen en wissen",
         d_stats: "Toont hoeveel cocktails Hector heeft gemaakt", d_update: "Haalt meteen de nieuwste versie op"
     },
@@ -73,7 +73,7 @@ const SETTINGS_TEXT = {
         d_led: "LED'lerin nasıl yanacağını değiştirir", d_reload: "Arayüzü yeniden yükler",
         d_reboot: "Raspberry Pi'yi yeniden başlatır", d_service: "Sen burada açana kadar ekranı misafirlere kilitler",
         d_alcohol: "Alkollü içecekleri kapatır veya açar", d_glass: "Terazi, karıştırmadan önce boş bardak var mı diye bakar",
-        d_cupStop: "Ağırlık aniden sıçrarsa pompayı durdurur", d_scale: "Teraziyi bilinen bir ağırlıkla ayarlar",
+        d_cupStop: "Ağırlık aniden sıçrarsa pompayı durdurur", d_scale: "Ağırlığı canlı gör, sıfırla, ayarla",
         d_amounts: "Her kokteyldeki alkol miktarını değiştirir", d_own: "Kendi kokteyllerini ekle, değiştir ve sil",
         d_stats: "Hector'un kaç kokteyl yaptığını gösterir", d_update: "En yeni sürümü hemen indirir"
     },
@@ -85,7 +85,7 @@ const SETTINGS_TEXT = {
         d_led: "एलईडी के जलने का तरीका बदलता है", d_reload: "इंटरफ़ेस दोबारा लोड करता है",
         d_reboot: "रास्पबेरी पाई को फिर से चालू करता है", d_service: "मेहमानों के लिए स्क्रीन लॉक करता है, जब तक आप यहाँ न खोलें",
         d_alcohol: "शराब वाले ड्रिंक बंद या चालू करता है", d_glass: "मिलाने से पहले तराज़ू देखता है कि खाली गिलास रखा है या नहीं",
-        d_cupStop: "वज़न अचानक उछले तो पंप रोकता है", d_scale: "ज्ञात वज़न से तराज़ू सेट करता है",
+        d_cupStop: "वज़न अचानक उछले तो पंप रोकता है", d_scale: "वज़न लाइव देखें, शून्य करें, जाँचें",
         d_amounts: "हर कॉकटेल में शराब की मात्रा बदलता है", d_own: "अपने कॉकटेल बनाएँ, बदलें और हटाएँ",
         d_stats: "दिखाता है कि हेक्टर ने कितने कॉकटेल बनाए", d_update: "सबसे नया संस्करण तुरंत लाता है"
     },
@@ -97,7 +97,7 @@ const SETTINGS_TEXT = {
         d_led: "Modum lucernarum mutat", d_reload: "Paginam iterum arcessit",
         d_reboot: "Raspberry Pi iterum incipit", d_service: "Tabulam hospitibus claudit, donec hic aperias",
         d_alcohol: "Potiones cum alcohole vetat aut permittit", d_glass: "Libra ante mixtionem spectat, num poculum vacuum adsit",
-        d_cupStop: "Antliam sistit, si pondus subito salit", d_scale: "Libram pondere noto componit",
+        d_cupStop: "Antliam sistit, si pondus subito salit", d_scale: "Pondus vivum videre, ad nihilum redigere, corrigere",
         d_amounts: "Mutat, quantum alcoholis cuique potioni insit", d_own: "Potiones proprias crea, muta, dele",
         d_stats: "Ostendit, quot potiones Hector fecerit", d_update: "Versionem novissimam statim arcessit"
     },
@@ -109,7 +109,7 @@ const SETTINGS_TEXT = {
         d_led: "Ŝanĝas, kiel la LED-oj lumas", d_reload: "Reŝargas la interfacon",
         d_reboot: "Restartigas la Raspberry Pi", d_service: "Ŝlosas la ekranon por gastoj, ĝis vi malŝlosos ĝin ĉi tie",
         d_alcohol: "Malŝaltas aŭ ŝaltas trinkaĵojn kun alkoholo", d_glass: "La pesilo kontrolas antaŭ la miksado, ĉu malplena glaso staras tie",
-        d_cupStop: "Haltigas la pumpilon, se la pezo subite saltas", d_scale: "Agordas la pesilon per konata pezo",
+        d_cupStop: "Haltigas la pumpilon, se la pezo subite saltas", d_scale: "Vidi la pezon vive, nuligi, ĝustigi",
         d_amounts: "Ŝanĝas, kiom da alkoholo estas en ĉiu koktelo", d_own: "Krei, ŝanĝi kaj forigi proprajn koktelojn",
         d_stats: "Montras, kiom da kokteloj Hector faris", d_update: "Tuj prenas la plej novan version"
     }

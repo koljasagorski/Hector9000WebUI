@@ -2173,6 +2173,8 @@ function handleMessage(topic, payload) {
         emptyArrived(payload);
     } else if (topic === TopicGlass) {
         glassArrived(payload);
+    } else if (topic === TopicWeight + "/return") {
+        weightArrived(payload);
     } else if (topic === TopicScale + "/return") {
         scaleArrived(payload);
     } else if (topic === TopicService) {
@@ -2213,6 +2215,7 @@ function onConnect() {
     mqtt.subscribe(TopicBottles, {qos: 1});
     mqtt.subscribe(TopicGlass, {qos: 1});
     mqtt.subscribe(TopicScale + "/return", {qos: 1});
+    mqtt.subscribe(TopicWeight + "/return");
     mqtt.subscribe(TopicService, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
