@@ -275,9 +275,9 @@ async function run() {
     element("cup-yes").click();
     check(orders.join() === "5", "Yes starts the drink once: " + orders);
     w.doseDrink = dose;
-    // every seventh drink: the button wanders, cannot be pressed, and works again afterwards
+    // every third drink: the button wanders, cannot be pressed, and works again afterwards
     const order = element("DM_zubereiten"), live = w.live;
-    for (const [state, n] of [["done", 1], ["aborted", 1], ["failed", 1], ["done", 2], ["done", 3], ["done", 4], ["done", 5], ["done", 6], ["aborted", 6], ["done", 0]]) {
+    for (const [state, n] of [["done", 1], ["aborted", 1], ["failed", 1], ["done", 2], ["aborted", 2], ["done", 0]]) {
         w.live = {state, items: []};
         w.countForWander();
         check(w.wanderCount === n, "Drinks until the button wanders: " + w.wanderCount + " after " + state);
@@ -287,7 +287,7 @@ async function run() {
     cupClosed();
     w.startWander();
     check(w.wanderTimer === null, "Wanders too soon");
-    w.wanderCount = 6;
+    w.wanderCount = 2;
     const homeBox = order.getBoundingClientRect();
     w.startWander();
     await sleep(100);
@@ -308,6 +308,29 @@ async function run() {
     w.closeEitherModal();
     check(w.DM_status === 3, "Missing the button closes the window");
     for (let i = 0; i < 60 && w.wanderTimer !== null; i++) await sleep(100);
+    check(visible("mod-drunk") && !visible("mod-drink") && !visible("mod-cup"), "Drunk?");
+    w.drunkSince = w.clock();
+    element("drunk-yes").click();
+    w.closeEitherModal();
+    check(visible("mod-drunk") && w.DM_status === 3, "Still tapping after the button is no answer");
+    const asked = element("mainModal").getBoundingClientRect();
+    for (const id of every) {
+        w.applyLanguage("de");
+        w.applyLanguage(id);
+        for (const part of ["drunk-text", "drunk-yes", "drunk-no"]) {
+            const box = element(part).getBoundingClientRect();
+            check(box.top >= asked.top && box.bottom <= asked.bottom && box.height > 40 && element(part).scrollWidth <= element(part).clientWidth + 1, "Drunk " + id + " " + part);
+        }
+        check(element("drunk-text").getBoundingClientRect().height < 80, "Drunk in one line " + id);
+    }
+    w.applyLanguage("de");
+    for (const answer of ["drunk-yes", "drunk-no"]) {
+        element("mod-drink").className = "inv";
+        element("mod-drunk").className = "";
+        w.drunkSince = -Infinity;
+        element(answer).click();
+        check(!visible("mod-drunk") && visible("mod-drink") && w.DM_status === 3, "Both answers lead back to the drink");
+    }
     const again = order.getBoundingClientRect();
     check(w.wanderTimer === null && Math.abs(again.left - homeBox.left) < 2 && Math.abs(again.top - homeBox.top) < 2, "Button is back");
     order.click();

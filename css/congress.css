@@ -171,7 +171,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-stats, #mod-update) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -202,7 +202,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-stats, #mod-update {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -836,7 +836,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-muted) !important;
 }
 
-/* every seventh drink: on its way across the screen, no sign of being pressed (js/wander.js) */
+/* every third drink: on its way across the screen, no sign of being pressed (js/wander.js) */
 #DM_zubereiten.wander {
     position: relative;
     z-index: 1;
@@ -1441,7 +1441,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-stats, #mod-update {
+#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -1843,6 +1843,26 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 /* "order" asks for a cup first: one big answer */
 #mod-cup {
     text-align: center;
+}
+
+#drunk-text {
+    margin: 8vh 0 4vh;
+    text-align: center;
+    font-size: 11vh;
+    line-height: 1;
+}
+
+#drunk-buttons {
+    flex: 1;
+    display: flex;
+    gap: 3vh;
+}
+
+#drunk-buttons > div {
+    flex: 1;
+    width: auto;
+    height: auto;
+    font-size: 16vh;
 }
 
 #cup-text {
