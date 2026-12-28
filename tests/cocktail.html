@@ -651,6 +651,31 @@ async function run() {
     // the state of the backend: locked, off (dark until a touch), open
     const sent = [], servicePublish = w.publish;
     w.publish = (topic, payload) => { sent.push(topic + "=" + payload); return true; };
+    // from the Matrix chat: lock of alcohol, and a line for the idle screen that is text and goes away again
+    const alcoholWas = w.eval("noAlcohol");
+    for (const [asked, told] of [["?", alcoholWas ? "1" : "0"], ["1", "1"], ["1", "1"], ["?", "1"], ["0", "0"], ["x", undefined]]) {
+        sent.length = 0;
+        w.handleMessage("Hector9000/set_no_alcohol", asked);
+        check(sent.filter(s => s.startsWith("Hector9000/set_no_alcohol/return")).pop() === (told === undefined ? undefined : "Hector9000/set_no_alcohol/return=" + told), "Alcohol from the chat: " + asked);
+    }
+    check(!w.eval("noAlcohol") && !element("alcohol-but").classList.contains("armed"), "Alcohol unlocked again");
+    if (alcoholWas) w.toggleNoAlcohol();
+    w.handleMessage("Hector9000/event/chat_text", JSON.stringify({text: "<b>Hallo</b> 40C3 " + "W".repeat(40), s: 600}));
+    w.startSaver();
+    const line = element("saver-fact"), lineBox = line.getBoundingClientRect();
+    check(line.innerText.startsWith("💬 <b>Hallo</b> 40C3") && !line.querySelector("b"), "Text of the chat is text");
+    check(lineBox.right <= element("saver-donate").getBoundingClientRect().left && lineBox.top >= 0, "Text of the chat fits");
+    w.handleMessage("Hector9000/event/chat_text", "");
+    w.eval("showFact()");
+    check(!line.innerText.includes("Hallo"), "Text of the chat taken away");
+    w.handleMessage("Hector9000/event/chat_text", JSON.stringify({text: "kurz", s: 0.2}));
+    w.eval("showFact()");
+    check(line.innerText === "💬 kurz", "Short text");
+    await sleep(300);
+    w.eval("showFact()");
+    check(!line.innerText.includes("kurz"), "Text of the chat ends by itself");
+    w.stopSaver();
+    sent.length = 0;
     const press = target => target.dispatchEvent(new w.PointerEvent("pointerdown", {bubbles: true, isPrimary: true}));
     w.serviceArrived('{"state":null}');
     check(sent.pop() === "Hector9000/set_service=open" && !w.eval("serviceKnown"), "Service unknown");

@@ -44,7 +44,9 @@ joke "AfD" on the first page and Doom last.
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
 20 s (two clips, the next show goes on with the next two), then the page is back for three minutes,
 and so on (`js/saver.js`). A touch ends them and
-does nothing else. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
+does nothing else. A line a moderator wrote in the Matrix chat (`!text`, `Hector9000/event/chat_text`) stands there
+instead of the facts, as text and never as HTML, until the backend takes it away. The chat also locks alcohol
+(`Hector9000/set_no_alcohol`, answered on `/return`, `js/recipes.js`). The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them: ingredients in slow motion (1, 2), grenadine in juice (3), inside the machine (4, 5), a hacker
 bar at night (6) and a miniature world (7, 8). Other clips: same names, or change `SAVER_CLIPS`; keep the lower quarter calm
 and dark for the line below.

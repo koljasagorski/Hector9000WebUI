@@ -56,6 +56,7 @@ const TopicGlass = "Hector9000/event/glass";
 const TopicGlassCheck = "Hector9000/set_glass_check";
 const TopicCupStop = "Hector9000/set_cup_stop";
 const TopicTalks = "Hector9000/event/talks";
+const TopicChatText = "Hector9000/event/chat_text";
 const TopicResume = "Hector9000/dose_resume";
 const TopicPump = "Hector9000/pumpValve";
 const TopicRing = "Hector9000/ring";
@@ -2199,6 +2200,10 @@ function handleMessage(topic, payload) {
         scaleArrived(payload);
     } else if (topic === TopicService) {
         serviceArrived(payload);
+    } else if (topic === TopicChatText) {
+        chatTextArrived(payload);
+    } else if (topic === TopicNoAlcohol) {
+        noAlcoholAsked(payload);
     } else if (topic === TopicFacts) {
         factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
@@ -2240,6 +2245,8 @@ function onConnect() {
     mqtt.subscribe(TopicService, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
+    mqtt.subscribe(TopicChatText);
+    mqtt.subscribe(TopicNoAlcohol, {qos: 1});
     mqtt.subscribe(TopicStats + "/return");
     mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
     mqtt.subscribe(TopicOwnDrinks + "/return");

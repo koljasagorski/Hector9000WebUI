@@ -35,6 +35,16 @@ function toggleNoAlcohol() {
     showToast(t(noAlcohol ? "alcoholLocked" : "alcoholUnlocked"), 3000);
 }
 
+// The Matrix chat of the backend locks and unlocks alcohol as well: "1" or "0", "?" only asks. The answer is
+// what counts now, so the chat tells nothing that did not happen.
+const TopicNoAlcohol = "Hector9000/set_no_alcohol";
+
+function noAlcoholAsked(payload) {
+    if (!["1", "0", "?"].includes(payload)) return;
+    if (payload !== "?" && (payload === "1") !== noAlcohol) toggleNoAlcohol();
+    publish(TopicNoAlcohol + "/return", noAlcohol ? "1" : "0", false, 1);
+}
+
 // As in js/guest.js a drink without a clear "no alcohol" counts as alcoholic. undefined: not in the list.
 function drinkAlcohol(id) {
     let drink = guestAll && JSON.parse(guestAll).drinks.find(function (d) { return String(d.id) === String(id); });

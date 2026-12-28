@@ -27,6 +27,21 @@ var saverTalksNext = false; // clips and schedule take turns
 var saverEnded = 0;
 
 var facts = {};             // last Hector9000/event/facts of the statistics
+var chatText = null;        // {text, until}: a line a moderator wrote in the Matrix chat (Hector9000/event/chat_text)
+
+// The backend takes the line away again; "s" is only the limit if it never does. Counted from the arrival:
+// the clock of the display may be wrong.
+function chatTextArrived(payload) {
+    let e = parseObject(payload);
+    let seconds = e ? Math.min(Number(e.s) || 0, 3600) : 0;
+    chatText = e && typeof e.text === "string" && e.text.trim() && seconds > 0 ?
+        {text: e.text.trim().slice(0, 100), until: Date.now() + seconds * 1000} : null;
+}
+
+function chatLine() {
+    if (chatText && Date.now() >= chatText.until) chatText = null;
+    return chatText ? "💬 " + chatText.text : "";
+}
 
 function factsArrived(payload) {
     facts = parseObject(payload) || {};
@@ -47,7 +62,8 @@ function factTexts() {
 function showFact() {
     let texts = factTexts();
     let n = saver.firstFact + Math.floor(secondsSince(saver.started) / FACT_S);
-    saver.fact.innerText = texts.length ? texts[n % texts.length] : "";
+    // written by somebody in the chat: only innerText, never HTML
+    saver.fact.innerText = chatLine() || (texts.length ? texts[n % texts.length] : "");
     saverNextFact = n + 1;
 }
 
