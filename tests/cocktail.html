@@ -131,11 +131,40 @@ async function run() {
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
     w.guestRedraw();
     check(jokes(), "Joke on the first page without alcohol");
+    // the menu has another order for every guest, but not for the same one: counted down, every drink comes before the last one
+    const menu = () => [...doc.querySelectorAll(".button")].map(b => b.getAttribute("d_id"));
+    const free = w.testDrinks.filter(d => !d.alcohol).map(d => String(d.id)), chance = w.Math.random;
+    const drinksOnly = () => menu().filter(id => !["wizard", "doom", "joke-afd"].includes(id)).join();
+    let count = 1;
+    w.guestShow("language");
+    w.Math.random = () => count /= 2;
+    w.guestRedraw();
+    w.Math.random = chance;
+    check(free.length > 1 && drinksOnly() === [...free].reverse().join(), "Order of the drinks: " + menu());
+    check(menu()[0] === "wizard" && menu()[5] === "joke-afd" && menu().pop() === "doom", "Wizard, joke and Doom keep their places: " + menu());
+    const same = menu().join();
+    w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
+    w.askGuest("alcohol");
+    w.guestRedraw();
+    check(menu().join() === same, "The same guest keeps the order of the drinks");
+    w.guestShow("language");
+    w.guestRedraw();
+    check(jokes() && drinksOnly().split(",").sort().join() === [...free].sort().join(), "All drinks for the next guest");
     // the very first question is the language, in the header menu's names; its answer leads to the alcohol
-    const choices = [...element("guest-langs").children];
     check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
     const fits = () => [...element("guest-langs").children].every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480 && c.clientHeight >= 60);
-    check(shown("guest-langs") === names(real) && other("guest-langs").textContent === "Nerd-Modus", "Languages of the first question");
+    const sorted = text => text.split(",").sort().join();
+    check(sorted(shown("guest-langs")) === sorted(names(real)) && element("guest-langs").lastElementChild === other("guest-langs") && other("guest-langs").textContent === "Nerd-Modus", "Languages of the first question");
+    // every new question has another order; fixed "random" numbers, so that the test cannot fail by chance
+    const random = w.Math.random, shuffled = [0, 0.999].map(n => {
+        w.Math.random = () => n;
+        w.guestShow("language");
+        return shown("guest-langs");
+    });
+    w.Math.random = random;
+    check(shuffled[0] === names([...real.slice(1), real[0]]) && shuffled[1] === names(real), "Order of the languages: " + shuffled.join(" / "));
+    w.guestShow("language");
+    const langOrder = shown("guest-langs");
     check(fits(), "First question does not fit");
     // the page behind "Nerd-Modus" is still the first question: back by hand, or when nobody is there any more
     w.guestSince = 0;
@@ -145,12 +174,12 @@ async function run() {
     check(w.eval("lang") === "de", "Double tap on the nerd mode must not choose a language");
     w.guestSince = 0;
     other("guest-langs").click();
-    check(shown("guest-langs") === names(real) && visible("guest-lang-text"), "Back to the real languages");
+    check(shown("guest-langs") === langOrder && visible("guest-lang-text"), "Back to the real languages, in the same order");
     w.guestSince = 0;
     other("guest-langs").click();
     w.lastTouch = Date.now() - 61000;
     w.guestTick();
-    check(shown("guest-langs") === names(real), "The next guest sees the real languages");
+    check(sorted(shown("guest-langs")) === sorted(names(real)), "The next guest sees the real languages");
     w.lastTouch = Date.now();
     w.guestSince = 0;
     other("guest-langs").click();
@@ -162,9 +191,8 @@ async function run() {
     w.guestTick();
     check(w.eval("lang") === "de" && w.guestQuestion === "language", "SQL ends with its guest");
     w.lastTouch = Date.now();
-    choices.splice(0, 99, ...element("guest-langs").children);
     w.guestSince = 0;
-    choices[1].click();
+    [...element("guest-langs").children].find(c => c.lang === "en").click();
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
     element("guest-loud").click();
     check(w.guestQuestion === "alcohol", "Double tap on the language must not answer the next question");

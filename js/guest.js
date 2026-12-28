@@ -24,8 +24,29 @@ const GUEST_FIRST = "language";  // its text is in Main.html, the same in every 
 
 var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
+var guestLanguages = [];         // the real languages in the order of the first question
+var guestRanks = {};             // drink id -> its random place in the menu of this guest
 var guestSince = 0;              // last change of the question
 var guestAll = null;             // the complete drink list as it came from the backend
+
+// Another order for every guest, so that no language is always the first. Only a new question shuffles:
+// the buttons must not move under a finger, also not on the way back from the languages for fun.
+function shuffleLanguages() {
+    guestLanguages = LANGUAGES.filter(function (l) { return !l.fun; });
+    for (let i = guestLanguages.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [guestLanguages[i], guestLanguages[j]] = [guestLanguages[j], guestLanguages[i]];
+    }
+}
+
+// The menu, too: once per guest, so that a drink stays where it was while they look around, change their
+// mind about alcohol, or a new list arrives. Doom is a game and stays behind the drinks.
+function shuffleDrinks(drinks) {
+    drinks.forEach(function (d) {
+        if (!(d.id in guestRanks)) guestRanks[d.id] = isDoomDrink(d.name) ? 1 : Math.random();
+    });
+    drinks.sort(function (a, b) { return guestRanks[a.id] - guestRanks[b.id]; });
+}
 
 // Called by generateButtons(): leaves only the drinks this guest may see. A drink without a clear
 // "no alcohol" from the backend counts as alcoholic.
@@ -34,6 +55,7 @@ function guestDrinks(json) {
     if (!guestAdult) {
         json.drinks = json.drinks.filter(function (d) { return d.alcohol === false; });
     }
+    shuffleDrinks(json.drinks);
 }
 
 // drinks: a new list from the backend, otherwise the same one for another guest
@@ -58,6 +80,8 @@ function guestShow(question) {
     document.body.classList.toggle("asking-lang", question === "language");
     if (!question) return;
     if (question === "language") {
+        shuffleLanguages();
+        guestRanks = {};         // the menu is drawn again after the last answer
         fillLanguages("guestLanguage", false);
         return;
     }

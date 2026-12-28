@@ -26,12 +26,15 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
 #### With or without alcohol
 
 Before every drink the page asks first "Welche Sprache sprichst du?" / "Which language do you speak?" with every
-language in its own name, then "with or without alcohol", and for alcohol "are you 18 or older"
+language in its own name and in a new random order for every guest, then "with or without alcohol", and for alcohol "are you 18 or older"
 (`js/guest.js`). Guests who say no see only drinks without alcohol. The question comes back after
 every drink and after 60 s without a touch, beginning with the language; the glass button in the header asks only about
 alcohol again. Drinks the
 backend does not clearly mark as alcohol-free count as alcoholic. It is a question, not an age
 check: nobody verifies the answer, the people at the bar still have to look.
+
+The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
+joke "AfD" on the first page and Doom last.
 
 #### Screen saver
 
