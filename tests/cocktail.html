@@ -660,6 +660,16 @@ async function run() {
     }
     check(!w.eval("noAlcohol") && !element("alcohol-but").classList.contains("armed"), "Alcohol unlocked again");
     if (alcoholWas) w.toggleNoAlcohol();
+    // from the web interface: LED mode and colours, taken over without sending them again
+    const ledWas = w.eval("ledIndex"), themeWas = w.eval("themeIndex");
+    sent.length = 0;
+    w.handleMessage("Hector9000/LEDStrip/ambient", "idle");
+    w.handleMessage("Hector9000/LEDStrip/theme", "pink");
+    w.handleMessage("Hector9000/LEDStrip/theme", "nonsense");
+    check(w.eval("LED_MODES[ledIndex]") === "idle" && doc.documentElement.dataset.theme === "pink", "LED mode and colours from the web");
+    check(!sent.some(s => s.startsWith("Hector9000/LEDStrip/")), "Colours are not sent back: " + sent);
+    w.applyLedMode(ledWas);
+    w.applyTheme(themeWas);
     w.handleMessage("Hector9000/event/chat_text", JSON.stringify({text: "<b>Hallo</b> 40C3 " + "W".repeat(40), s: 600}));
     w.startSaver();
     const line = element("saver-fact"), lineBox = line.getBoundingClientRect();
