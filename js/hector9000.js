@@ -887,8 +887,9 @@ function openModal() {
 
 function hidePanels() {
     stopWander();
+    stopSilly();
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-ice", "mod-cup", "mod-drunk", "mod-stats", "mod-stock", "mod-update", "mod-scale"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-ice", "mod-silly", "mod-cup", "mod-drunk", "mod-stats", "mod-stock", "mod-update", "mod-scale"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -1022,10 +1023,12 @@ function showIngredientsAndButton(json) {
     startWander();
 }
 
-// "Order" asks for the ice (js/guest.js), then for the cup: the ice goes in before the cup stands on the scale.
+// "Order" asks for the ice (js/guest.js), then nonsense (js/silly.js), then for the cup: the ice goes in before the cup stands on the scale.
 function orderDrink(drinkinfo) {
     if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
-    askIce(function () { askCup(drinkinfo); });
+    askIce(function () {
+        if (!refuseAlcohol(drinkinfo.id)) askSilly(function () { askCup(drinkinfo); });
+    });
 }
 
 // Only "yes" starts the drink. Nobody answers: guestTick() closes the window.

@@ -56,6 +56,34 @@ const MASS = {
     rite_putIce: ["Gabenbereitung: Bringt eure Gaben!", "Offertory: Bring your gifts!", "שְׂאוּ מִנְחָה", "Ἄρατε θυσίας"],
     putIce: ["Gib jetzt bitte Eis in deinen Becher", "Please put ice into your cup now", "שִׂים קֶרַח בַּכּוֹס", "Βάλε κρύσταλλον εἰς τὸ ποτήριον"],
     iceDone: ["Es ist getan", "It is done", "עָשִׂיתִי", "Πεποίηκα"],
+    // examination, for whoever wants it (js/silly.js): vanity of vanities, and nothing new under the sun (Ecclesiastes 1)
+    rite_silly: ["Prüfung: Erforsche mich!", "Examination: Search me!", "חָקְרֵנִי", "Δοκίμασόν με"],
+    sillyAsk: ["Begehrst du weitere nutzlose Fragen?", "Do you desire more useless questions?", "הֲבֵל הֲבָלִים", "Ματαιότης ματαιοτήτων"],
+    sillySkip: ["Genug! (Alle Fragen überspringen)", "Enough! (Skip all questions)", "רַב־לָךְ", "Ἀρκεῖ"],
+    silly_yes: ["Ja, Amen", "Yes, amen", "אָמֵן", "Ἀμήν"],
+    silly_no: ["Nein, wahrlich", "No, verily", "לֹא", "Οὔ"],
+    sillyWater: ["Hast du heute schon Wasser getrunken?", "Have you drunk water today?", "הֲשָׁתִיתָ מַיִם", "Ἔπιες ὕδωρ;"],
+    sillyMate: ["Mate zählt", "Mate counts", "גַּם־זֶה מַיִם", "Καὶ τοῦτο ὕδωρ"],
+    sillyTabs: ["Tabs oder Spaces? Wähle!", "Tabs or spaces? Choose!", "בַּחֲרוּ לָכֶם", "Ἐκλέξασθε"],
+    sillyWrong: ["Falsch. Du irrst!", "Wrong. You err!", "נִסְכַּלְתָּ", "Πλανᾶσθε"],
+    sillyRobot: ["Bist du ein Roboter?", "Are you a robot?", "הֲגֹלֶם אַתָּה", "Αὐτόματος εἶ;"],
+    sillyFriend: ["Bruder!", "Brother!", "אָחִי", "Ἀδελφέ"],
+    sillyPity: ["Wehe! Wie schade.", "Woe! What a pity.", "אוֹי", "Οὐαί"],
+    sillyBackup: ["Ist dein Backup aktuell?", "Is your backup up to date?", "הֲשָׁמַרְתָּ", "Ἐτήρησας;"],
+    sillyWhich: ["Welches Backup?", "What backup?", "לֹא יָדַעְתִּי", "Οὐκ οἶδα"],
+    sillyTerms: ["Hast du die AGB gelesen?", "Have you read the terms?", "הֲקָרָאתָ", "Οὐκ ἀνέγνωτε;"],
+    sillyLie: ["Ich lüge", "I am lying", "כִּזַּבְתִּי", "Ἐψευσάμην"],
+    sillySleep: ["Wann hast du zuletzt geschlafen?", "When did you last sleep?", "מָתַי יָשַׁנְתָּ", "Πότε ἐκοιμήθης;"],
+    sillyToday: ["Heute", "Today", "הַיּוֹם", "Σήμερον"],
+    sillyDns: ["Ist es DNS?", "Is it DNS?", "הֲזֶה הוּא", "Μήτι οὗτός ἐστιν;"],
+    sillyAlways: ["Es ist immer DNS", "It is always DNS", "לְעוֹלָם", "Εἰς τὸν αἰῶνα"],
+    sillyPine: ["Gehört Ananas in den Cocktail?", "Does pineapple belong in a cocktail?", "הֲטוֹב הַפְּרִי", "Καλὸς ὁ καρπός;"],
+    sillyPump: ["Wer Ohren hat: Die Pumpe hört mit.", "He that has ears: the pump is listening.", "הַאֲזִינוּ", "Ὁ ἔχων ὦτα ἀκουέτω"],
+    sillyLess: ["Soll ich nächstes Mal weniger fragen?", "Shall I ask less next time?", "הַאֶחְדַּל", "Παύσωμαι;"],
+    sillyNoted: ["Notiert und gelöscht.", "Noted and deleted.", "מָחִיתִי", "Ἀπήλειψα"],
+    sillyReal: ["Ist auch das eine nutzlose Frage?", "Is this, too, a useless question?", "הֲגַם־זֶה הָבֶל", "Καὶ τοῦτο ματαιότης;"],
+    sillyMore: ["Möchtest du noch mehr nutzlose Fragen?", "Would you like even more useless questions?", "הַעוֹד", "Ἔτι;"],
+    sillyThanks: ["Danke, das hat nichts verändert.", "Thanks, that changed nothing.", "אֵין כָּל־חָדָשׁ", "Οὐκ ἔστιν πᾶν πρόσφατον"],
     // the change of the ingredients: "with an outstretched arm", "she has mixed her wine" (Proverbs 9:2)
     waiting: ["Stille …", "Silence …", "הַס", "Σιγησάτω"],
     armOut: ["Der Arm streckt sich aus", "The arm is stretched out", "זְרוֹעַ נְטוּיָה", "Βραχίων ὑψηλός"],
@@ -102,7 +130,7 @@ function fillText(e) {
 
 // which part of the service a question to the guest belongs to (js/guest.js)
 function renderRite() {
-    [["guest-rite", guestQuestion], ["ice-rite", iceQuestion]].forEach(function (e) {
+    [["guest-rite", guestQuestion], ["ice-rite", iceQuestion], ["silly-rite", sillyQuestion ? "silly" : null]].forEach(function (e) {
         let key = "rite_" + e[1];
         document.getElementById(e[0]).innerHTML = TEXT[lang][key] ? textHtml(key) : "";
     });

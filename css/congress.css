@@ -191,7 +191,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -222,7 +222,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -496,11 +496,11 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 5vh;
 }
 
-#guest-rite, #ice-rite {
+#guest-rite, #ice-rite, #silly-rite {
     display: none;
 }
 
-.mass .asking:not(.asking-lang) #guest-rite, .mass #ice-rite {
+.mass .asking:not(.asking-lang) #guest-rite, .mass #ice-rite, .mass #silly-rite {
     display: flex;
     justify-content: center;
     align-items: baseline;
@@ -509,7 +509,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 6vh;
 }
 
-.mass :is(#guest-rite, #ice-rite) > .now {
+.mass :is(#guest-rite, #ice-rite, #silly-rite) > .now {
     font-size: 0.85em;
 }
 
@@ -532,7 +532,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.1;
 }
 
-.mass :is(#wizard-buttons, #DM_buttons, #ice-back, #cup-back, #live-close) .now {
+.mass :is(#wizard-buttons, #DM_buttons, #ice-back, #silly-skip, #cup-back, #live-close) .now {
     font-size: 0.75em;
 }
 
@@ -1894,7 +1894,7 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+#mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -2389,6 +2389,57 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
 .mass #ice-text {
     margin: 0;
     font-size: 8vh;
+}
+
+/* then pointless questions (js/silly.js); the button to skip them is small, but high enough for a finger */
+#silly-text {
+    margin: 3vh 0 1vh;
+    text-align: center;
+    font-size: 9vh;
+}
+
+#silly-buttons {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 3vh;
+}
+
+#silly-buttons > div {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    text-align: center;
+    font-size: 10vh;
+}
+
+#silly-skip {
+    flex: none;
+    align-self: center;
+    width: auto;
+    height: 11vh;
+    padding: 0 3vw;
+    font-size: 4.5vh;
+}
+
+.fun #silly-buttons > div {
+    font-size: 8vh;
+}
+
+.fun #silly-text, .mass #silly-text {
+    margin: 0;
+    font-size: 7.5vh;
+}
+
+/* Hector comments: only the text */
+#mod-silly.says :is(#silly-buttons, #silly-skip, #silly-rite) {
+    display: none;
+}
+
+#mod-silly.says #silly-text {
+    margin: auto 0;
+    font-size: 13vh;
 }
 
 /* then for a cup: one big answer */

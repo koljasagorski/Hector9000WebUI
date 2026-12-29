@@ -28,7 +28,7 @@ const GUEST_QUESTIONS = {
     // a joke for pirates after their age: both answers go on, nothing is kept or counted; texts in js/nerds.js
     downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"}
 };
-// In the window of the drink, between "order" and "is there a cup under it". The machine has no ice. Who
+// In the window of the drink, after "order". The machine has no ice. Who
 // wants some puts it in before the drink: later it would lift the drink over the rim.
 const ICE_QUESTIONS = {
     ice: {text: "askIce", loud: "yes", quiet: "no"},
@@ -119,7 +119,7 @@ function guestShow(question) {
 // the next guest: forget the answers and ask from the beginning
 function askGuest(question) {
     let redraw = guestAdult;
-    guestAdult = guestMinor = iceAnswered = false;
+    guestAdult = guestMinor = iceAnswered = sillyAnswered = false;
     closeWizard();
     guestShow(question || GUEST_FIRST);
     if (redraw) guestRedraw();

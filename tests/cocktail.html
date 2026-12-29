@@ -417,6 +417,7 @@ async function run() {
     w.publish = (...message) => { if (message.join().includes('"ice"')) iceSent.push(JSON.parse(message[1]).detail); return beforeIce(...message); };
     for (const [answers, told] of [[[["ice", false], ["wantIce", false]], "none"], [[["ice", false], ["wantIce", true], ["putIce", true]], "added"], [[["ice", true]], "had"]]) {
         w.iceAnswered = false;
+        w.sillyAnswered = true;
         element("mod-cup").className = "inv";
         element("mod-drink").className = "";
         element("DM_zubereiten").click();
@@ -467,10 +468,108 @@ async function run() {
     w.eval("noAlcohol = false");
     w.guestAll = listedDrinks;
     element("mod-sorry").className = "inv";
+    // then pointless questions: no and skip lead to the cup, never to the drink; yes brings two random ones and always the same last one
+    const silly = w.eval("SILLY"), sillyList = w.eval("SILLY_QUESTIONS"), beforeSilly = w.publish, sillySent = [];
+    w.publish = (...message) => { sillySent.push(message.join()); return beforeSilly(...message); };
+    const startSilly = () => {
+        w.sillyAnswered = false;
+        ["mod-cup", "mod-ice", "mod-silly"].forEach(id => element(id).className = "inv");
+        element("mod-drink").className = "";
+        element("DM_zubereiten").click();
+        check(visible("mod-silly") && !visible("mod-drink") && !visible("mod-cup") && w.sillyQuestion === "ask", "Pointless questions after the ice");
+    };
+    const tapSilly = id => { w.sillySince = -1000; element(id).click(); };
+    const atCup = why => check(visible("cup-yes") && !visible("mod-silly") && !visible("mod-drink") && !orders.length && w.sillyTimer === null, "Only the cup is left: " + why);
+    startSilly();
+    ["silly-yes", "silly-no", "silly-skip"].forEach(id => element(id).click());
+    check(w.sillyQuestion === "ask", "Double tap answers a pointless question");
+    tapSilly("silly-no");
+    atCup("no");
+    for (let round = 0; round < 12; round++) {
+        startSilly();
+        tapSilly("silly-yes");
+        const seen = [];
+        while (w.sillyQuestion) {
+            const now = w.sillyQuestion, loud = round % 2 === 0, say = sillyList[now].say;
+            seen.push(now);
+            check(visible("silly-skip") && visible("silly-yes") && visible("silly-no"), "Buttons of " + now);
+            tapSilly(loud ? "silly-yes" : "silly-no");
+            if (!say) continue;
+            check(w.sillyQuestion === null && !visible("silly-yes") && !visible("silly-skip") && element("silly-text").textContent === texts.de[say[loud ? 0 : 1]], "Comment on " + now);
+            element("mod-silly").click();
+            check(w.sillyQuestion === null, "Double tap ends the comment");
+            tapSilly("mod-silly");
+        }
+        check(seen.length === 3 && new Set(seen).size === 3 && !seen.includes("ask") && seen[2] === "more", "Drawn: " + seen);
+        check(element("silly-text").textContent === texts.de.sillyThanks, "Thanks for nothing");
+        tapSilly("mod-silly");
+        atCup("all answered");
+    }
+    startSilly();
+    tapSilly("silly-yes");
+    tapSilly("silly-skip");
+    atCup("skipped");
+    // nobody answers; nobody ends the comment either
+    silly.waitMs = 200;
+    startSilly();
+    await sleep(500);
+    atCup("no answer");
+    silly.waitMs = 15000;
+    silly.sayMs = 200;
+    startSilly();
+    w.sillyShow("tabs");
+    tapSilly("silly-no");
+    check(w.sillyQuestion === null, "Comment on tabs");
+    await sleep(500);
+    check(visible("mod-silly") && element("silly-text").textContent === texts.de.sillyThanks || visible("cup-yes"), "The comment ends by itself");
+    await sleep(500);
+    atCup("comment over");
+    silly.sayMs = 2000;
+    startSilly();
+    w.stopSilly();
+    check(w.sillyTimer === null, "Nothing goes on in a closed window");
+    startSilly();
+    w.guestAll = JSON.stringify({drinks: [{id: 5, alcohol: true}]});
+    w.eval("noAlcohol = true");
+    tapSilly("silly-no");
+    check(visible("mod-sorry") && !visible("mod-silly") && !visible("mod-cup"), "Alcohol locked during the pointless questions");
+    w.eval("noAlcohol = false");
+    w.guestAll = listedDrinks;
+    element("mod-sorry").className = "inv";
+    check(!sillySent.some(m => /silly|"ice"/i.test(m)), "Pointless answers are not sent: " + sillySent);
+    w.publish = beforeSilly;
+    // every question, answer and comment fits in every language and has a text of its own there
+    startSilly();
+    for (const id of nerds) for (const key in texts.de) if (/^silly/.test(key) && !["sillyTab", "sillySpace", "sillyLast"].includes(key))
+        check(id === "leet" || (id === "terminal" && !/^silly(Mate|Which|Lie|Today|Always)$/.test(key) ? key in texts[id] : id === "terminal" || key in texts[id]), "Pointless text " + id + "." + key);
+    for (const [base, id] of real.map(id => ["de", id]).concat(nerds.flatMap(id => [["de", id], ["en", id], ["it", id]]))) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        const inside = (part, where) => {
+            const box = part.getBoundingClientRect();
+            check(box.top >= iceWindow.top && box.bottom <= iceWindow.bottom && part.scrollWidth <= part.clientWidth + 1 && part.scrollHeight <= part.clientHeight + 12, "Pointless question does not fit: " + part.id + where);
+        };
+        for (const question in sillyList) {
+            const where = " " + question + " " + id + " after " + base;
+            w.sillyShow(question);
+            ["silly-rite", "silly-text", "silly-yes", "silly-no", "silly-skip"].filter(visible).map(element).forEach(part => inside(part, where));
+            for (const part of ["silly-loud", "silly-quiet"].map(element)) check(part.innerText && part.offsetHeight <= part.parentNode.clientHeight && part.scrollWidth <= part.parentNode.clientWidth && part.offsetWidth <= part.parentNode.clientWidth, "Pointless answer" + where + " " + part.innerText);
+            const skip = element("silly-skip");
+            check(skip.offsetHeight >= 50 && skip.clientWidth >= 120 && skip.firstElementChild.offsetHeight <= skip.clientHeight && element("silly-yes").clientHeight > 110, "Size of the buttons" + where);
+            check(visible("silly-rite") === ["hbo", "grc"].includes(id), "Part of the service" + where);
+        }
+        for (const say of ["sillyThanks"].concat(Object.values(sillyList).flatMap(q => q.say || []))) {
+            w.sillySay(say, () => {});
+            inside(element("silly-text"), " " + say + " " + id + " after " + base);
+        }
+    }
+    w.applyLanguage("de");
+    w.stopSilly();
+    element("mod-silly").className = "inv";
     // the same guest is not asked twice, the next one is
     element("mod-drink").className = "";
     element("DM_zubereiten").click();
-    check(visible("cup-yes") && !visible("mod-ice") && !orders.length, "Ice asked twice");
+    check(visible("cup-yes") && !visible("mod-ice") && !visible("mod-silly") && !orders.length, "Ice or nonsense asked twice");
     element("cup-yes").click();
     check(!orders.length, "Double tap on order must not answer the question");
     const window_ = element("mainModal").getBoundingClientRect();
@@ -800,6 +899,9 @@ async function run() {
     check(visible("mod-ice") && w.iceQuestion === "ice", "The next guest is asked for the ice");
     w.iceSince = -1000;
     element("ice-yes").click();
+    check(visible("mod-silly") && w.sillyQuestion === "ask", "The next guest is asked for pointless questions");
+    w.sillySince = -1000;
+    element("silly-no").click();
     check(visible("cup-yes") && ask() === "free", "Nothing was ordered yet");
     check(visible("mod-update") && !visible("update-close") && !visible("mod-cup") && w.DM_status === 0, "Locked at once");
     w.cupSince = -1000;
