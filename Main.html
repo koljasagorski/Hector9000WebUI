@@ -15,6 +15,7 @@
     <script src="js/hector9000.js"></script>
     <script src="js/guest.js"></script>
     <script src="js/wizard.js"></script>
+    <script src="js/swipe.js"></script>
     <script src="js/saver.js"></script>
     <script src="js/talks.js"></script>
     <script src="js/recipes.js"></script>
@@ -119,10 +120,14 @@
             <i class="fas fa-caret-left fas-s"></i>
         </div>
     </div>
-    <!-- Which page of the drinks is shown (showPage()) -->
+    <!-- Which page of the drinks is shown (showPage()); without alcohol also why there are so few (js/guest.js) -->
     <div id="pages">
         <div id="page-dots"></div>
         <div id="page-number"></div>
+        <div id="free-hint">
+            <span data-text="freeOnly"></span>
+            <span id="free-change" onclick="guestButton()"><span data-text="freeChange"></span> <i class="fas fa-cocktail"></i></span>
+        </div>
     </div>
     <!-- Before every drink: which language, with or without alcohol, 18 or not (js/guest.js) -->
     <div id="guest">

@@ -105,6 +105,12 @@ countdown in localStorage. The simulator has a separate, temporary count. `Main.
 forces the joke after every successful simulated order. Serve the repository over HTTP and open
 `tests/cocktail.html` in a fresh Chrome profile to run the browser checks.
 
+#### Turning the pages
+
+The arrows at the sides and swiping to the left or right (`js/swipe.js`) turn the pages of the drinks. A swipe is a movement over 8 % of
+the width of the display; anything shorter is a tap. Without alcohol a line at the bottom tells that these are all drinks without it, and that
+the glass at the top left asks again. The second part is not shown to guests who said that they are under 18, or while alcohol is locked.
+
 #### Language
 
 The UI is German; the language button in the header opens a menu with German, "Einfache Sprache", English, Spanish, Italian, Dutch,

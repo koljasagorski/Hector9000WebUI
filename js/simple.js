@@ -9,6 +9,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     loading: "Die Getränke kommen gleich", ingredients: "Das ist drin", back: "Zurück", order: "Bestellen",
     // with or without alcohol
     askAlcohol: "Was möchtest du trinken?", askAge: "Bist du 18 Jahre alt oder älter?",
+    freeOnly: "Alle Getränke hier sind ohne Alkohol.", freeChange: "Neu wählen: oben links",
     sorry: "Das geht leider nicht", noAlcoholNow: "Am Tag gibt es hier keinen Alkohol. Komm bitte am Abend wieder.",
     // help to choose
     wizard: "Du weißt nicht, was du willst? Wir helfen dir.", wizardAny: "Ist mir egal", wizardMenu: "Alle Getränke", wizardAgain: "Noch einmal",

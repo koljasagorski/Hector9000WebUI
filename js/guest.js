@@ -6,13 +6,15 @@ Object.assign(TEXT.de, {
     guestTitle: "Mit oder ohne Alkohol", askAlcohol: "Was darf es sein?", withAlcohol: "Mit Alkohol",
     withoutAlcohol: "Ohne Alkohol", askAge: "Bist du 18 oder älter?", yes: "Ja", no: "Nein",
     askIce: "Ist schon Eis im Becher?", askWantIce: "Möchtest du Eis?", putIce: "Gib jetzt bitte Eis in den Becher", iceDone: "Fertig",
-    heavyGlass: "Der Becher ist zu voll", lessGlass: "Der Drink passt nicht mehr hinein. Nimm bitte etwas heraus, dann geht es von selbst los."
+    heavyGlass: "Der Becher ist zu voll", lessGlass: "Der Drink passt nicht mehr hinein. Nimm bitte etwas heraus, dann geht es von selbst los.",
+    freeOnly: "Hier sind alle Drinks ohne Alkohol.", freeChange: "Neu wählen: oben links"
 });
 Object.assign(TEXT.en, {
     guestTitle: "With or without alcohol", askAlcohol: "What would you like?", withAlcohol: "With alcohol",
     withoutAlcohol: "Without alcohol", askAge: "Are you 18 or older?", yes: "Yes", no: "No",
     askIce: "Is there ice in your cup already?", askWantIce: "Would you like ice?", putIce: "Please put ice into your cup now", iceDone: "Done",
-    heavyGlass: "The cup is too full", lessGlass: "The drink no longer fits. Please take some out, then it starts by itself."
+    heavyGlass: "The cup is too full", lessGlass: "The drink no longer fits. Please take some out, then it starts by itself.",
+    freeOnly: "These are all drinks without alcohol.", freeChange: "Choose again: top left"
 });
 
 const GUEST = {         // an object, so that tests can shorten the times
@@ -34,6 +36,7 @@ const GUEST_FIRST = "language";  // its text is in Main.html, the same in every 
 
 var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
+var guestMinor = false;          // said "no" to the age: the menu does not tell how to answer again
 var guestLanguages = [];         // the real languages in the order of the first question
 var guestRanks = {};             // drink id -> its random place in the menu of this guest
 var guestSince = 0;              // clock() of the last change of the question; Date.now() can jump back, then no tap would count
@@ -87,6 +90,8 @@ function guestShow(question) {
     guestQuestion = question;
     guestSince = clock();
     document.body.classList.toggle("asking", question !== null);
+    document.body.classList.toggle("free", !guestAdult);
+    document.body.classList.toggle("minor", guestMinor);
     document.body.classList.toggle("asking-lang", question === "language");
     document.body.classList.toggle("asking-one", !!question && question !== "language" && !GUEST_QUESTIONS[question].quiet);
     if (!question) return;
@@ -109,7 +114,7 @@ function guestShow(question) {
 // the next guest: forget the answers and ask from the beginning
 function askGuest(question) {
     let redraw = guestAdult;
-    guestAdult = false;
+    guestAdult = guestMinor = false;
     closeWizard();
     guestShow(question || GUEST_FIRST);
     if (redraw) guestRedraw();
@@ -145,6 +150,7 @@ function guestAnswer(loud) {
     }
     let age = guestQuestion === "age";
     guestAdult = age && loud;
+    guestMinor = age && !loud;
     uiEvent("guest", guestAdult ? "alcohol" : "free");
     guestRedraw();
     guestShow(age && lang === "pirate" ? "downloads" : "ice");
