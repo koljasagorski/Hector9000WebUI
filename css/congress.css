@@ -2754,6 +2754,21 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     object-fit: cover;
 }
 
+/* film before a "Don Hector" (js/film.js) */
+#film {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    background: #000;
+}
+
+#film video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 /* switched off (js/service.js): over everything */
 #power-off {
     position: fixed;

@@ -39,6 +39,14 @@ same way and are neither stored nor counted; after a yes the LED strip is blue a
 The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
 joke "AfD" on the first page and Doom last.
 
+#### The film of "Don Hector"
+
+After "the cup is there" a film fills the screen for this one drink, and the real bell strikes along with the bell in the film
+(`js/film.js`). The order is sent when it is over or somebody taps on it. The film is **not** in this public repository: upload it
+as MP4 on `/admin`, "Einstellungen"; the statistics service gives it only to the display of the same machine. Without a film the drink is
+made at once. `FILM.strokes` holds the seconds of the strokes, they fit one film only. If the bell is early or late, move it on
+`/admin`. For a Raspberry Pi 3: H.264, at most 854x480.
+
 #### Screen saver
 
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for

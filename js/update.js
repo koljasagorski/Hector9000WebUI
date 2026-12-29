@@ -153,7 +153,7 @@ function endUpdate() {
 // choosing has to wait for the update. A window that opens or closes takes a second: "free" next time.
 function updatePause() {
     return [MM_State.CLOSED, MM_State.RUNNING].includes(MM_status) && DM_status !== DM_State.OPENING && DM_status !== DM_State.CLOSING
-        && !live && !machineBusy && !pump && !thanksOverlay
+        && !live && !machineBusy && !pump && !thanksOverlay && !filmRuns()
         && !(updateVisible() && ["ask"].concat(UPDATE_PENDING).includes(updateShown))
         && !((ownUnsaved() || stockUnsaved()) && secondsIdle() < UPDATE.editS);
 }
@@ -162,6 +162,7 @@ function updatePause() {
 function takeOver() {
     stopDoom("update");
     stopJoke();
+    dropFilm();
     if (wizard) closeWizard();
     if (MM_status === MM_State.CLOSED) {
         openUpdate();

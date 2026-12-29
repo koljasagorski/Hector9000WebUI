@@ -96,6 +96,7 @@ function applyFault() {
         stopSaver();
         stopDoom("fault");
         stopJoke();
+        dropFilm();
         closeWizard();
     }
 }
