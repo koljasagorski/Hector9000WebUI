@@ -900,9 +900,14 @@ async function run() {
     for (const adult of [true, false]) {
         w.eval(`guestAdult = ${adult}; guestRedraw(JSON.stringify({drinks: testDrinks}))`);
         const [joke, hector] = ["joke-afd", "film-hector"].map(id => doc.querySelector(`.button[d_id="${id}"]`));
+        check(menu().slice(0, 6).join().endsWith("film-hector,joke-afd") && menu()[0] === "wizard", "Both on the first page: " + menu());
         const label = e => w.getComputedStyle(e, "::after").content;
         check(joke && hector && [joke, hector].every(e => e.classList.contains("loud") && !e.classList.contains("alc")), "Green for adult = " + adult);
         check(label(hector) === '"NEW"' && label(joke) === "none", "Flag: " + label(hector) + label(joke));
+        for (const n of [0, 1, 2, 30]) {
+            w.eval(`guestRedraw(JSON.stringify({drinks: Array.from({length: ${n}}, (_, i) => Object.assign({}, testDrinks.find(d => !d.alcohol), {id: 100 + i}))}))`);
+            check(["film-hector", "joke-afd"].every(id => menu().indexOf(id) >= 0 && menu().indexOf(id) < 6), n + " drinks: " + menu());
+        }
     }
     // the film: no drink, the bell follows the time of the video, then the first question again
     w.eval('live = null; machineBusy = false; MM_status = MM_State.CLOSED; filmInfo = {size: 1, version: 1, offset_ms: 100}');

@@ -35,9 +35,9 @@ function askFilm() {
     }).catch(function () { filmInfo.size = 0; });   // no service: the film from here, the bell where it was
 }
 
-// Behind the joke, which keeps its place on the first page.
+// On the first page as well: the wizard comes before the drinks and the joke behind this one, so it has the fifth place.
 function addFilm(json) {
-    json.drinks.splice(5, 0, {name: "Don Hector", id: FILM_ID, alcohol: false});
+    json.drinks.splice(3, 0, {name: "Don Hector", id: FILM_ID, alcohol: false});
 }
 
 // Not while the machine works: the bell would shake the scale.
