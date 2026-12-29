@@ -6,7 +6,6 @@ Object.assign(TEXT.en, {talksNext: "Next up at {event}", talksState: "As of {n}"
 
 const TALKS = {
     rows: 5,
-    lockedRows: 3,          // room for the hint of the locked display
     oldS: 2 * 3600          // not confirmed by the server for so long: tell how old the schedule is
 };
 var talks = {};             // last Hector9000/event/talks: {event, at, talks: [{start, room, title}]}
@@ -19,7 +18,7 @@ function upcomingTalks() {
     let now = Date.now() / 1000;
     return (Array.isArray(talks.talks) ? talks.talks : []).filter(function (talk) {
         return talk && talk.start > now && talk.title;
-    }).slice(0, outOfService ? TALKS.lockedRows : TALKS.rows);
+    }).slice(0, TALKS.rows);
 }
 
 // the congress is in Germany, whatever the clock of the device is set to

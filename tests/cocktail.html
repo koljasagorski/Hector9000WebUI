@@ -619,35 +619,23 @@ async function run() {
     await sleep(1500);
     check(w.MM_status === 0, "Result closes itself");
     w.publish = publish;
-    // locked: where guests find the team, between the text and the facts, and on top of clips and schedule
-    const inside = (node, top, bottom) => [...node.children].every(e => {
-        const r = e.getBoundingClientRect();
-        return e.innerText && r.top >= top && r.bottom <= bottom && e.scrollWidth <= e.clientWidth;
-    });
+    // locked: the text between the header and the facts, in every language; the whole schedule in the screen saver
     const soon = Math.floor(Date.now() / 1000) + 3600;
     w.talksArrived(JSON.stringify({event: "40C3", at: soon - 3600, talks: [1, 2, 3, 4, 5].map(n => ({start: soon + n, room: "Saal " + n, title: "Talk " + n}))}));
     w.applyOutOfService(true);
     element("closed-fact").innerText = "Insgesamt 1.234 Drinks gemixt";
     for (const id of w.eval("LANGUAGES").map(l => l.id)) {
         w.applyLanguage(id);
-        const hint = element("closed-hint");
-        check(visible("closed-hint") && hint.innerText.includes("c3RE e.V.") && hint.innerText.includes(texts[id === "en" ? "de" : "en"].closedWhere), "Hint " + id);
-        check(element("closed-title").getBoundingClientRect().top >= element("header").getBoundingClientRect().bottom - 1 &&
-            inside(hint, 0, element("closed-fact").getBoundingClientRect().top), "Hint does not fit " + id);
-        for (const withTalks of [false, true]) {
-            w.saverTalksNext = withTalks;
-            w.startSaver();
-            check(inside(element("saver-hint"), 0, 120), "Hint on the screen saver " + id);
-            const rows = [...doc.querySelectorAll("#saver-talks .talk")];
-            check(rows.length === (withTalks ? 3 : 0) && rows.every(r => r.getBoundingClientRect().bottom <= 360), "Talks below the hint");
-            w.stopSaver();
-        }
+        const title = element("closed-title").getBoundingClientRect(), text = element("closed-text").getBoundingClientRect();
+        check(title.top >= element("header").getBoundingClientRect().bottom - 1 && text.top >= title.bottom && text.left >= 0 && text.right <= 800 &&
+            text.bottom <= element("closed-fact").getBoundingClientRect().top, "Locked text does not fit " + id);
     }
     w.applyLanguage("de");
-    w.applyOutOfService(false);
+    w.saverTalksNext = true;
     w.startSaver();
-    check(!visible("closed-hint") && !element("saver-hint"), "Hint only while locked");
+    check(doc.querySelectorAll("#saver-talks .talk").length === 5, "All talks while locked");
     w.stopSaver();
+    w.applyOutOfService(false);
     // the state of the backend: locked, off (dark until a touch), open
     const sent = [], servicePublish = w.publish;
     w.publish = (topic, payload) => { sent.push(topic + "=" + payload); return true; };
@@ -719,7 +707,7 @@ async function run() {
     const reason = JSON.stringify({state: "locked", fault: {reason: "Waage tot", by: "auto", ts: 1}});
     w.serviceArrived(reason);
     const box = element("fault").getBoundingClientRect();
-    check(w.outOfService && visible("fault") && !visible("closed-title") && !visible("closed-hint") && !w.saverMayRun(), "Out of order");
+    check(w.outOfService && visible("fault") && !visible("closed-title") && !w.saverMayRun(), "Out of order");
     check(element("fault-title").innerText === "Out of order atm" && element("fault-sub").innerText === "technician informed", "Text of out of order");
     const before = w.eval("lang");
     for (const id of real.concat(nerds)) {

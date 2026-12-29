@@ -78,13 +78,6 @@ function startSaver() {
     box.id = "saver";
     if (withTalks) main.id = "saver-talks";
     box.appendChild(main);
-    if (outOfService) {         // locked: whom to ask for a cocktail stays in sight
-        let hint = document.createElement("div");
-        hint.id = "saver-hint";
-        renderClosedHint(hint);
-        box.appendChild(hint);
-        box.classList.add("locked");
-    }
     let line = document.createElement("div"), fact = document.createElement("div"), donate = document.createElement("div");
     let code = document.createElement("img");
     line.id = "saver-line";
@@ -160,7 +153,7 @@ function stopSaver(keepBox) {
         old.video.load();        // frees the decoder
         old.video.remove();
     }
-    if (keepBox) old.box.classList.add("woken"); else old.box.remove();
+    if (keepBox) old.box.className = "woken"; else old.box.remove();
 }
 
 function saverTick() {
