@@ -136,7 +136,7 @@ async function run() {
         w.applyLanguage(id);
         const oj = w.eval("INGREDIENTS").find(i => i.en === "Orange Juice")[id];
         check(listed(5).textContent.startsWith(oj + ", "), "Ingredients in the menu " + id + ": " + listed(5).textContent);
-        check(listed("joke-afd").textContent === texts[id].jokeDare, "Dare below the joke " + id);
+        check(!listed("joke-afd"), "Text below the joke " + id);
         for (const button of doc.querySelectorAll(".button.listed")) {
             const list = button.querySelector(".ingredients"), name = button.querySelector(".name");
             check(button.scrollHeight <= button.clientHeight && list.scrollWidth <= list.clientWidth &&

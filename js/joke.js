@@ -2,18 +2,17 @@
 // A tap shows "No drinks for Nazis" over the whole page while the LED strip blinks red, then the page is back at
 // its first question. It is not a drink: not in the wizard, the costs or the statistics.
 
-// jokeDare: in the menu, where the other drinks list their ingredients. jokeNo: after the tap; not in the
+// Nothing stands below its name in the menu, or guests expect a real drink. jokeNo: after the tap; not in the
 // languages for fun, they show it in the last real language, so that everybody understands it
-Object.assign(TEXT.de, {jokeDare: "Traust du dich?", jokeNo: "Keine Drinks für Nazis"});
-Object.assign(TEXT.en, {jokeDare: "Do you dare?", jokeNo: "No drinks for Nazis"});
-Object.assign(TEXT.es, {jokeDare: "¿Te atreves?", jokeNo: "No hay tragos para nazis"});
-Object.assign(TEXT.it, {jokeDare: "Hai il coraggio?", jokeNo: "Niente drink per i nazisti"});
-Object.assign(TEXT.nl, {jokeDare: "Durf je het aan?", jokeNo: "Geen drankjes voor nazi's"});
-Object.assign(TEXT.tr, {jokeDare: "Cesaretin var mı?", jokeNo: "Nazilere içki yok"});
-Object.assign(TEXT.hi, {jokeDare: "हिम्मत है?", jokeNo: "नाज़ियों के लिए कोई ड्रिंक नहीं"});
-Object.assign(TEXT.la, {jokeDare: "Audesne?", jokeNo: "Nullae potiones Nazistis"});
-Object.assign(TEXT.eo, {jokeDare: "Ĉu vi kuraĝas?", jokeNo: "Neniuj trinkaĵoj por nazioj"});
-Object.assign(TEXT.tlh, {jokeDare: "bIyoH'a'?"});
+Object.assign(TEXT.de, {jokeNo: "Keine Drinks für Nazis"});
+Object.assign(TEXT.en, {jokeNo: "No drinks for Nazis"});
+Object.assign(TEXT.es, {jokeNo: "No hay tragos para nazis"});
+Object.assign(TEXT.it, {jokeNo: "Niente drink per i nazisti"});
+Object.assign(TEXT.nl, {jokeNo: "Geen drankjes voor nazi's"});
+Object.assign(TEXT.tr, {jokeNo: "Nazilere içki yok"});
+Object.assign(TEXT.hi, {jokeNo: "नाज़ियों के लिए कोई ड्रिंक नहीं"});
+Object.assign(TEXT.la, {jokeNo: "Nullae potiones Nazistis"});
+Object.assign(TEXT.eo, {jokeNo: "Neniuj trinkaĵoj por nazioj"});
 
 const JOKE_ID = "joke-afd";     // the backend counts its drinks with numbers
 const JOKE = {                  // an object, so that tests can change the time
