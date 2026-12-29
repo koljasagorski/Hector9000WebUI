@@ -848,6 +848,7 @@ async function run() {
     fakeFilm();
     const cover = element("film").getBoundingClientRect();
     check(cover.width === 800 && cover.height === 480 && !w.updatePause(), "The film fills the screen, no update meanwhile");
+    check(video.src.includes(":8080/film.mp4"), "An uploaded film comes first: " + video.src);
     w.filmTick();
     check(!strokes.length, "No bell before the film runs");
     for (let ms = 20; ms <= 22000; ms += 20) { video.currentTime = ms / 1000; w.filmTick(); }
@@ -856,7 +857,9 @@ async function run() {
     check(element("film"), "A double tap does not skip the film");
     video.onended();
     check(!element("film") && w.guestQuestion === "language", "First question after the film");
+    w.eval("filmInfo.size = 0");
     fakeFilm();
+    check(video.src === "media/don-hector.mp4", "Nothing uploaded, the film from here: " + video.src);
     w.eval("film.since = -10000");
     element("film").click();
     check(!element("film") && w.guestQuestion === "language", "A tap skips the film");

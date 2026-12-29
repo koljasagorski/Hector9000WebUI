@@ -43,8 +43,8 @@ joke "AfD" on the first page and Doom last.
 
 "Don Hector" stands in the menu but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
 the bell in the film (`js/film.js`). Nothing is mixed. When it is over, or after a tap, the page is back at its first question. The
-film is **not** in this public repository: upload it as MP4 on `/admin`, "Einstellungen"; the statistics service gives it only to the
-display of the same machine. Without a film the button is not there. `FILM.strokes` holds the seconds of the strokes, they fit one
+film is `media/don-hector.mp4`. Another one can be uploaded as MP4 on `/admin`, "Einstellungen", and takes its place; the statistics
+service gives it only to the display of the same machine. `FILM.strokes` holds the seconds of the strokes, they fit one
 film only. If the bell is early or late, move it on `/admin`. For a Raspberry Pi 3: H.264, at most 854x480.
 
 #### Screen saver
