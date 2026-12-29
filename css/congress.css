@@ -369,6 +369,89 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-muted);
 }
 
+/* ---------- the flags behind the languages, switched on in the settings (js/flags.js) ----------
+   Languages without a country have colours of their own. The name has a dark plate, so that it can be
+   read on every colour. */
+.flags [data-flag] {
+    position: relative;
+    background-clip: padding-box !important;
+}
+
+.flags [data-flag] > span {
+    padding: 0.12em 0.3em;
+    background-color: var(--bg);
+    color: var(--fg);
+}
+
+.flags [data-flag]:has(.old) > span {
+    padding: 0 0.4em 0.1em;
+}
+
+.flags [data-flag].loud > span {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.flags [data-flag]:active > span {
+    background-color: var(--muted);
+    color: var(--on-muted);
+}
+
+.flags [data-flag="de"] { background: linear-gradient(#000 33.3%, #DD0000 33.3% 66.6%, #FFCE00 66.6%); }
+.flags [data-flag="de-simple"] { background: linear-gradient(#2F7FD1 50%, #FFF 50%); }
+.flags [data-flag="en"] { background: url("../media/flags/en.svg") 0 0 / 100% 100%; }
+.flags [data-flag="es"] { background: linear-gradient(#AA151B 25%, #F1BF00 25% 75%, #AA151B 75%); }
+.flags [data-flag="it"] { background: linear-gradient(90deg, #009246 33.3%, #FFF 33.3% 66.6%, #CE2B37 66.6%); }
+.flags [data-flag="nl"] { background: linear-gradient(#AE1C28 33.3%, #FFF 33.3% 66.6%, #21468B 66.6%); }
+.flags [data-flag="tr"] { background: url("../media/flags/tr.svg") 0 0 / auto 100% no-repeat, #E30A17; }
+.flags [data-flag="hi"] { background: url("../media/flags/hi.svg") 0 0 / auto 100% no-repeat, linear-gradient(#FF9933 33.3%, #FFF 33.3% 66.6%, #138808 66.6%); }
+.flags [data-flag="la"] { background: linear-gradient(#8E1B2B 7%, #E3B23C 7% 14%, #8E1B2B 14% 86%, #E3B23C 86% 93%, #8E1B2B 93%); }
+.flags [data-flag="eo"] { background: url("../media/flags/eo.svg") 0 0 / auto 50% no-repeat, #009900; }
+.flags [data-flag="python"] { background: linear-gradient(115deg, #3776AB 50%, #FFD43B 50%); }
+.flags [data-flag="sql"] { background: linear-gradient(115deg, #00618A 50%, #E48E00 50%); }
+.flags [data-flag="terminal"] { background: repeating-linear-gradient(#000 0 3px, #0C3D12 3px 5px); }
+.flags [data-flag="pirate"] { background: #000; }
+.flags [data-flag="bork"] { background: linear-gradient(90deg, transparent 14%, #FECC02 14% 23%, transparent 23%), linear-gradient(#006AA7 39%, #FECC02 39% 61%, #006AA7 61%); }
+.flags [data-flag="hbo"] { background: linear-gradient(90deg, #1F4E9E 16%, #E9D9B0 16% 84%, #1F4E9E 84%); }
+.flags [data-flag="grc"] { background: url("../media/flags/grc.svg") 0 0 / 100% 100%; }
+.flags [data-flag="tlh"] { background: linear-gradient(115deg, #000 28%, #B00012 28% 72%, #000 72%); }
+.flags [data-flag="leet"] { background: linear-gradient(115deg, #FF2BD6, #6A00FF 50%, #00E5FF); }
+
+/* the star stays beside the name */
+.flags [data-flag="eo"] > span {
+    margin-left: 7vh;
+    font-size: 0.88em;
+}
+
+.flags [data-flag="de-simple"] > span {
+    width: min-content;
+    line-height: 0.85;
+    font-size: 0.9em;
+}
+
+.flags [data-flag="pirate"]::before, .flags [data-flag="pirate"]::after {
+    content: "\f714";
+    position: absolute;
+    left: 1.2vw;
+    font: 900 6vh "Font Awesome 5 Free";
+    letter-spacing: 0;
+    color: #FFF;
+}
+
+.flags [data-flag="pirate"]::after {
+    left: auto;
+    right: 1.2vw;
+}
+
+.flags [data-flag="terminal"]::before {
+    content: ">_";
+    position: absolute;
+    left: 0.4vw;
+    font: bold 3.4vh "Hack";
+    letter-spacing: 0;
+    color: #33FF33;
+}
+
 /* upper and lower case are different letters in Klingon, and code is written in small ones */
 :lang(tlh) *:not(#h9), .code *:not(#h9) {
     text-transform: none !important;

@@ -127,6 +127,9 @@ old texts were not checked by a scholar. All nine end after
 60 s without a touch, and what matters (age, errors, the red button, ingredients, the settings except in Leetspeak) stays in the
 last real language (Leetspeak after Hindi is made from English). Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
+"Länderflaggen" in the settings (`js/flags.js`, off by default, also on `/admin`) puts flags behind the languages; those without a country
+have colours of their own. It stays after a restart and an update. `Hector9000/set_flags` takes `1`, `0` or `?` and is answered on `/return`.
+
 #### Back to normal when nobody is there
 
 Five minutes after the last touch and the last drink (`js/away.js`) the page is German again, the LED modes "Idle" and "Off" go

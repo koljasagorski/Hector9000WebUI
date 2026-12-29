@@ -320,6 +320,7 @@ function applyLanguage(id, first) {
     document.getElementById("lock-keys").innerHTML = "";   // built again when it is needed
     applyOutOfService(outOfService);
     applyNoAlcohol(noAlcohol);
+    applyFlags(flags);
     renderGlassCheck();
     renderWizard();
     renderLive();
@@ -2257,6 +2258,8 @@ function handleMessage(topic, payload) {
         settingsAsked();
     } else if (topic === TopicNoAlcohol) {
         noAlcoholAsked(payload);
+    } else if (topic === TopicFlags) {
+        flagsAsked(payload);
     } else if (topic === TopicLED + "ambient" || topic === TopicLED + "theme") {
         ledTold(topic, payload);
     } else if (topic === TopicFacts) {
@@ -2303,6 +2306,7 @@ function onConnect() {
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicChatText);
     mqtt.subscribe(TopicNoAlcohol, {qos: 1});
+    mqtt.subscribe(TopicFlags, {qos: 1});
     mqtt.subscribe(TopicOpenSettings);
     mqtt.subscribe(TopicNotice, {qos: 1});
     mqtt.subscribe(TopicLED + "ambient");
