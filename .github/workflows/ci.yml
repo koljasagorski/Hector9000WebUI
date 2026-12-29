@@ -67,7 +67,7 @@ jobs:
           test "$(git ls-files media/math | wc -l)" -eq 18
           grep -q 'js/flags.js' Main.html
           test "$(git ls-files media/flags | wc -l)" -eq 5
-          test "$(git ls-files media/drinks | wc -l)" -eq 15
+          test "$(git ls-files media/drinks | wc -l)" -eq 21
           grep -q 'js/chatmenu.js' Main.html
           grep -q 'js/notice.js' Main.html
           test "$(git ls-files media/saver | wc -l)" -eq 8
