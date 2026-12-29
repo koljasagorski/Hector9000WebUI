@@ -467,6 +467,9 @@ function applyOutOfService(on) {
     outOfService = on;
     document.body.classList.toggle("closed", on);
     document.getElementById("service-but").classList.toggle("armed", on);
+    let second = document.getElementById("closed-second");   // nobody chooses a language on a locked display
+    second.lang = baseLang === "en" ? "de" : "en";
+    second.innerText = TEXT[second.lang].closedText;
     document.getElementById("service-label").innerText = t(on ? "unlockDevice" : "lockDevice");
     applyFault();
 }

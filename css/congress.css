@@ -2653,7 +2653,7 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6vh;
+    gap: 5vh;
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-head);
@@ -2721,6 +2721,10 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     background-color: var(--accent);
     color: var(--on-accent);
     font-size: 13vh;
+}
+
+#closed-second {
+    font-size: 8vh;
 }
 
 /* a touch here is a touch on the page */
