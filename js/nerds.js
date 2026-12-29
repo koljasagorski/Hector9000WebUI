@@ -143,6 +143,34 @@ TEXT.bork = {
     thanks: ["Danke für die Spende, bork bork!", "Thanks før zee dønatiøn, bork bork!"]
 };
 
+// Quenya, the High Elvish of Tolkien, in Latin letters; one text for everybody, as in Klingon. The words are nearly all
+// his own, most of them checked in the glossaries of Eldamo and Ardalambion: say it with a simpler word before you take
+// one that fans have made up, like "cupta-" (to lie). The forms and sentences are made for this page, nobody checked them.
+// "alwarë quettar" are "useless words", "anga" is iron: he left no word for a question, a robot or a pump.
+TEXT.qya = {
+    langName: "Quenya", langTitle: "Lambë",
+    loading: "Yuldar tulir …", ingredients: "Mi i yulma", back: "Á entulë", order: "Ánin anta!", close: "Namárië",
+    waiting: "Sérë …", mixing: "Yuldalya tulë …", armOut: "I ranco lelya", armIn: "I ranco entulë",
+    done: "Cárina!", cheers: "Merin sa haryalyë alassë!",
+    guestTitle: "Limpë", askAlcohol: "Mana merilyë?", withAlcohol: "As limpë", withoutAlcohol: "Ú limpeo",
+    wizard: "Ma istalyë ya merilyë?", wizardOf: "{n} / {all}", wizardAny: "Ilqua mára", wizardBack: "Á entulë",
+    wizardMenu: "Ilyë yuldar", wizardAgain: "Ata", wizardResult: "Yuldalya", wizardBest: "I arya",
+    wizSweet: "Ma merilyë lissë?", wizSweetYes: "Lissë", wizSweetNo: "Sára",
+    wizFizzy: "Ma merilyë vingë?", wizFizzyYes: "As vingë", wizFizzyNo: "Ú vingeo",
+    wizStrong: "Manen taura?", wizStrongYes: "Taura", wizStrongNo: "Limpa",
+    wizAwake: "Ma merilyë cuivië?", wizAwakeYes: "Cuivië", wizAwakeNo: "Lórë",
+    wizSpirit: "Mana limpë?", tasteTitle: "Tyávë",
+    askIce: "Ma ëa helcë yulmalyassë?", askWantIce: "Ma merilyë helcë?", putIce: "Á anta helcë yulmalyan!", iceDone: "Cárina",
+    askDrunk: "Ma nalyë quanta limpeo?", mathAsk: "Á notë ar lelya!", mathRight: "Téra!",
+    sillyAsk: "Ma merilyë alwarë quettar?", sillySkip: "Öa ilyë quettar!", sillyWater: "Ma uyúlielyë nén síra?", sillyMate: "Mate nén ná",
+    sillyTabs: "Mana arya?", sillyWrong: "Raica!", sillyRobot: "Ma nalyë angaina?", sillyFriend: "Meldonya!", sillyPity: "Ai!",
+    sillyBackup: "Ma etécielyë ilqua ata?", sillyWhich: "Mana?", sillyTerms: "Ma ecendielyë ilyë quettar?", sillyLie: "Cuptan",
+    sillySleep: "Mallumë lornelyë?", sillyToday: "Síra", sillyDns: "Ma DNS ná?", sillyAlways: "Illumë DNS",
+    sillyPine: "Ma ananas mára yuldassë?", sillyPump: "I anga lasta.", sillyLess: "Ma nauvan quilda?", sillyNoted: "Técina. Sí vanwa.",
+    sillyReal: "Ma quetta sina alwara ná?", sillyMore: "Ma merilyë ambë alwarë quettar?", sillyThanks: "Hantanyel. Lá ahyanë.",
+    thanks: "Hantanyel annalyan!"
+};
+
 const NERD_CODE = ["python", "sql", "terminal"];   // upper and lower case matter, see css/congress.css
 
 // [German, English] and "{}", see above

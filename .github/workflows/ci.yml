@@ -64,7 +64,7 @@ jobs:
           grep -q 'js/wander.js' Main.html
           grep -q 'js/silly.js' Main.html
           grep -q 'js/flags.js' Main.html
-          test "$(git ls-files media/flags | wc -l)" -eq 5
+          test "$(git ls-files media/flags | wc -l)" -eq 6
           grep -q 'js/chatmenu.js' Main.html
           grep -q 'js/notice.js' Main.html
           test "$(git ls-files media/saver | wc -l)" -eq 8

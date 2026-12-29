@@ -118,12 +118,12 @@ Turkish, Hindi, Latin and Esperanto, and the ones for fun. German and English te
 scripts), the other real ones in `js/languages.js`: add new ones in all of them (`tests/cocktail.html` checks that) and read them with `t("key")`, or put
 `data-text="key"` on the element. The real ones are stored in the browser.
 "Einfache Sprache" (`js/simple.js`) is German in short, easy sentences for guests; a text that is missing there, like most of the settings,
-is the German one. Write a new guest text there as well if the German one is hard to read. Python, SQL, Terminal, Pirate, Bork (the Swedish chef), Klingon and
-Leetspeak are for fun (`js/nerds.js`) and have a dashed frame. All 19 are on one page over the whole display, for the first question
-in another order for every guest, in the menu always in the same one. All but the last two also
+is the German one. Write a new guest text there as well if the German one is hard to read. Python, SQL, Terminal, Pirate, Bork (the Swedish chef), Quenya, Klingon and
+Leetspeak are for fun (`js/nerds.js`) and have a dashed frame. All 20 are on one page over the whole display, for the first question
+in another order for every guest, in the menu always in the same one. All but the last three also
 change how the drinks are written in the menu (`gin_and_tonic()`); orders and statistics keep the real name. Biblical Hebrew and
 ancient Greek (`js/mass.js`) run the order like a church service, with a German or English line below every old text; the
-old texts were not checked by a scholar. All nine end after
+old texts were not checked by a scholar. Quenya uses the words that Tolkien left, but the sentences are our own and nobody has checked them. All ten end after
 60 s without a touch, and what matters (age, errors, the red button, ingredients, the settings except in Leetspeak) stays in the
 last real language (Leetspeak after Hindi is made from English). Ingredient names come from the backend; `INGREDIENTS` translates the ones it knows.
 
