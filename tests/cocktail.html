@@ -626,9 +626,10 @@ async function run() {
     element("closed-fact").innerText = "Insgesamt 1.234 Drinks gemixt";
     for (const id of w.eval("LANGUAGES").map(l => l.id)) {
         w.applyLanguage(id);
-        const title = element("closed-title").getBoundingClientRect(), text = element("closed-text").getBoundingClientRect();
+        const title = element("closed-title").getBoundingClientRect(), text = element("closed-text").getBoundingClientRect(), second = element("closed-second").getBoundingClientRect();
         check(title.top >= element("header").getBoundingClientRect().bottom - 1 && text.top >= title.bottom && text.left >= 0 && text.right <= 800 &&
-            text.bottom <= element("closed-fact").getBoundingClientRect().top, "Locked text does not fit " + id);
+            second.top >= text.bottom && second.bottom <= element("closed-fact").getBoundingClientRect().top, "Locked text does not fit " + id);
+        check(element("closed-second").innerText === texts[id === "en" ? "de" : "en"].closedText, "Second language while locked " + id);
     }
     w.applyLanguage("de");
     w.saverTalksNext = true;
