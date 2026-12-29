@@ -661,50 +661,80 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     left: 0;
 }
 
-/* an ingredient is empty: crossed out, a tap tells which one */
-.button.gone {
-    opacity: 0.5;
-}
-
-.button.gone > .name {
-    text-decoration: line-through;
-    text-decoration-thickness: 0.14em;
-}
-
-/* says why, across the box and not dimmed with it */
+/* an ingredient is empty or locked: a red banner across the box, a tap tells which one. The box around the
+   banner cuts its ends off, the picture may still stick out of the button */
 .gone-note {
     display: none;
-}
-
-.button.gone {
-    opacity: 1;
-}
-
-.button.gone > .name,
-.button.gone > .symbol,
-.button.gone::after {
-    opacity: 0.45;
 }
 
 .button.gone > .gone-note {
     display: block;
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 1vh;
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-size: 3.6vh;
-    line-height: 1.1;
+    inset: 0;
+    overflow: hidden;
+}
+
+.gone-note > div {
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    top: 76%;
+    height: 8vh;
+    margin-top: -4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1vw;
+    transform: rotate(-14deg);
+    box-sizing: border-box;
+    border: solid var(--on-danger);
+    border-width: 0.5vh 0;
+    background-color: var(--danger);
+    color: var(--on-danger);
+    font-family: var(--font-head);
+    font-size: 7vh;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
     text-transform: uppercase;
-    background-color: var(--bg);
-    color: var(--fg);
+}
+
+/* the longer words of the languages for fun, the taller letters of Hindi */
+.fun .gone-note > div {
+    font-size: 6.2vh;
+}
+
+.gone-note > div:lang(hi) {
+    font-size: 5.6vh;
+}
+
+.gone-note :is(.old, .now) {
+    font-size: 0.8em;
+    line-height: 1;
+}
+
+.button.gone > .symbol,
+.button.gone::after {
+    opacity: 0.45;
 }
 
 .button.gone > .ingredients {
-    visibility: hidden;     /* the note is where they were, a tap tells which one is empty */
+    visibility: hidden;     /* the banner is where they were */
+}
+
+/* the name moves up, away from the banner, and the picture makes room for it */
+.button.gone > .symbol {
+    width: 7.5vh;
+    height: 7.5vh;
+}
+
+.button.listed.gone:not(.flag-ua) {
+    padding-top: 4.6vh;
+}
+
+.button.listed.gone:not(.flag-ua) > .name {
+    margin-top: 0;
+    margin-bottom: auto;
 }
 
 .button[d_id="wizard"] {

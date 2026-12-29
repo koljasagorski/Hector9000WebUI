@@ -79,7 +79,7 @@ away for everybody. A running drink is finished first. It locks nothing in the b
 #### Empty bottles
 
 If nothing comes out of a bottle, the backend publishes `Hector9000/event/bottles` (retained). Every drink that needs it is
-crossed out and cannot be ordered; a tap tells what is empty. After the bottle was changed: settings, "Flaschen & Wartung" /
+under a red banner ("Leer") and cannot be ordered; a tap tells what is empty. After the bottle was changed: settings, "Flaschen & Wartung" /
 "Bottles & service", "Aufgefüllt" / "Refilled" next to the bottle (`Hector9000/bottle_refilled`).
 
 #### Cocktail wizard

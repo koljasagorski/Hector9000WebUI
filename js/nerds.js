@@ -9,7 +9,7 @@
 
 TEXT.python = {
     langName: "Python",
-    loading: "import drinks", ingredients: ["drink.zutaten", "drink.ingredients"], back: "return", order: ["if becher: mix()", "if cup: mix()"], close: "exit()",
+    loading: "import drinks", emptyBanner: "is_empty", ingredients: ["drink.zutaten", "drink.ingredients"], back: "return", order: ["if becher: mix()", "if cup: mix()"], close: "exit()",
     waiting: "await hector", mixing: "hector.mix(drink)", armOut: "arm.extend()", armIn: "arm.retract()",
     done: "done = True", cheers: 'print("{}")', noGlass: ["BecherNotFoundError", "CupNotFoundError"],
     askAlcohol: 'input("{}")', withAlcohol: ["alkohol = True", "alcohol = True"], withoutAlcohol: ["alkohol = False", "alcohol = False"], freeOnly: "# {}",
@@ -28,7 +28,7 @@ TEXT.python = {
 };
 TEXT.sql = {
     langName: "SQL",
-    loading: "SELECT * FROM bar;", ingredients: ["SELECT zutat, ml", "SELECT ingredient, ml"], back: "ROLLBACK;", order: "COMMIT;", close: "EXIT;",
+    loading: "SELECT * FROM bar;", emptyBanner: "Empty set", ingredients: ["SELECT zutat, ml", "SELECT ingredient, ml"], back: "ROLLBACK;", order: "COMMIT;", close: "EXIT;",
     waiting: "BEGIN;", mixing: ["INSERT INTO becher …", "INSERT INTO cup …"], armOut: ["UPDATE arm SET pos = 'raus';", "UPDATE arm SET pos = 'out';"],
     armIn: ["UPDATE arm SET pos = 'rein';", "UPDATE arm SET pos = 'in';"],
     done: ["1 Drink eingefügt", "1 drink inserted"], cheers: "SELECT '{}';",
@@ -48,7 +48,7 @@ TEXT.sql = {
 };
 TEXT.terminal = {
     langName: "Terminal",
-    loading: "apt install drinks", ingredients: ["cat zutaten.txt", "cat ingredients.txt"], back: "cd ..", order: "./mix.sh", close: "exit",
+    loading: "apt install drinks", emptyBanner: ["[LEER]", "[EMPTY]"], ingredients: ["cat zutaten.txt", "cat ingredients.txt"], back: "cd ..", order: "./mix.sh", close: "exit",
     waiting: "[ .. ] {}", mixing: "[ .. ] {}", armOut: "[ .. ] {}", armIn: "[ .. ] {}", done: "[ OK ] {}", cheers: 'echo "{}"',
     askAlcohol: 'read -p "{}"', withAlcohol: ["mix --alkohol", "mix --alcohol"], withoutAlcohol: ["mix --ohne-alkohol", "mix --no-alcohol"], freeOnly: "# {}",
     wizard: "man drinks | less", wizardOf: "[{n}/{all}]", wizardAny: "/dev/random", wizardBack: "cd ..",
@@ -85,7 +85,7 @@ TEXT.pirate = {
     askIce: ["Schon Eisberge im Becher?", "Icebergs in yer mug already?"], askWantIce: ["Willste Eis, Matrose?", "D'ye want ice, matey?"],
     putIce: ["Eis an Bord! Rin in den Becher damit!", "Ice aboard! Put it in yer mug now!"], iceDone: ["Aye, is' drin!", "Aye, 'tis in!"],
     askDrunk: ["Haste einen sitzen?", "Be ye drunk?"], mathAsk: ["Rechne, oder ab über die Planke!", "Solve this or walk the plank!"], mathRight: ["Aye, stimmt!", "Aye, that be right!"],
-    goneNote: ["Fass is' leer", "Barrel be empty"], allEmpty: ["Alle Fässer leer, arrr!", "All barrels be empty, arrr!"],
+    goneNote: ["Fass is' leer", "Barrel be empty"], emptyBanner: ["Leer, arrr!", "Empty, arrr!"], allEmpty: ["Alle Fässer leer, arrr!", "All barrels be empty, arrr!"],
     tasteTitle: ["So schmeckt die Beute", "How the loot tastes"], sorry: ["Arrr, tut mir leid!", "Arrr, sorry matey!"],
     blueMessage: ["Dein Grog is' fertig. Hector muss kurz Luft holen.", "Yer grog be ready. Hector needs to catch his breath."],
     sillyAsk: ["Noch mehr Seemannsgarn, Matrose?", "More useless yarns, matey?"], sillySkip: ["Alle Fragen über Bord!", "All questions overboard!"],
@@ -125,7 +125,7 @@ TEXT.bork = {
     askIce: ["Schøn Eis im Becher, bork?", "Ice in zee cup ålready, bork?"], askWantIce: ["Eisi eisi, bork?", "Vant zee ice, bork?"],
     putIce: ["Jetzt Eis in den Becher, bork!", "Nøw put zee ice in zee cup, bork!"], iceDone: ["Færtig, bork!", "Døne, bork!"],
     askDrunk: ["Betrunki, bork?", "Drunky, bork?"], mathAsk: ["Erst rechni rechni, bork!", "First zee mäths, bork!"], mathRight: ["Richti richti, bork!", "Cørrect, bork!"],
-    goneNote: ["Zutåt fehlt, bork", "Nø ingredient, bork"], allEmpty: ["Ålles leer, bork!", "Åll empty, bork!"],
+    goneNote: ["Zutåt fehlt, bork", "Nø ingredient, bork"], emptyBanner: ["Leer, bork!", "Empty, bork!"], allEmpty: ["Ålles leer, bork!", "Åll empty, bork!"],
     tasteTitle: ["Sø schmeckt's, bork", "Høw it tastes, bork"], sorry: ["Tut mir leid, bork!", "Sø sørry, bork!"],
     blueMessage: ["Dein Drink ist færtig. Hector braucht ein Päuschen, bork.", "Yøur drink is ready. Hector needs a leettle rest, bork."],
     sillyAsk: ["Nøch mehr Quatschi-Fragen, bork?", "Møre silly questiøns, bork?"], sillySkip: ["Ålle Fragen überspringen, bork", "Skip åll questiøns, bork"],
@@ -149,7 +149,7 @@ TEXT.bork = {
 // "alwarë quettar" are "useless words", "anga" is iron: he left no word for a question, a robot or a pump.
 TEXT.qya = {
     langName: "Quenya", langTitle: "Lambë",
-    loading: "Yuldar tulir …", ingredients: "Mi i yulma", back: "Á entulë", order: "Ánin anta!", close: "Namárië",
+    loading: "Yuldar tulir …", emptyBanner: "Lusta", ingredients: "Mi i yulma", back: "Á entulë", order: "Ánin anta!", close: "Namárië",
     waiting: "Sérë …", mixing: "Yuldalya tulë …", armOut: "I ranco lelya", armIn: "I ranco entulë",
     done: "Cárina!", cheers: "Merin sa haryalyë alassë!",
     guestTitle: "Limpë", askAlcohol: "Mana merilyë?", withAlcohol: "As limpë", withoutAlcohol: "Ú limpeo",
