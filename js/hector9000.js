@@ -162,7 +162,7 @@ const TEXT = {
         pumpBusy: "Die Maschine arbeitet gerade", pumpFailed: "Der Auslass lässt sich nicht pumpen", bell: "Glocke", toSettings: "Zurück", empty: "leer",
         bottleEmpty: "Flasche leer", changeBottle: "Bitte dem Team Bescheid geben: Flasche wechseln, dann weiter.",
         goOn: "Gewechselt, weiter", goWithout: "Ohne weiter", goingOn: "Geht weiter …",
-        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", goneNote: "Zutat fehlt", allEmpty: "Gerade ist nichts verfügbar",
+        refilled: "Aufgefüllt", isEmpty: "Gerade aus. Leer:", goneNote: "Zutat fehlt", emptyBanner: "Leer", allEmpty: "Gerade ist nichts verfügbar",
         askBottles: "Frage die Maschine …", noBottles: "Keine Antwort. Vielleicht arbeitet die Maschine gerade.",
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
@@ -204,7 +204,7 @@ const TEXT = {
         pumpBusy: "The machine is busy", pumpFailed: "This outlet cannot be pumped", bell: "Bell", toSettings: "Back", empty: "empty",
         bottleEmpty: "Bottle empty", changeBottle: "Please tell the team: change the bottle, then go on.",
         goOn: "Changed, go on", goWithout: "Go on without", goingOn: "Going on …",
-        refilled: "Refilled", isEmpty: "Not available. Empty:", goneNote: "Ingredient missing", allEmpty: "Nothing is available right now",
+        refilled: "Refilled", isEmpty: "Not available. Empty:", goneNote: "Ingredient missing", emptyBanner: "Empty", allEmpty: "Nothing is available right now",
         askBottles: "Asking the machine …", noBottles: "No answer. The machine may be busy.",
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
@@ -786,7 +786,7 @@ function generateButton(drink) {
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === FILM_ID ? '<div class="ingredients">Ding! Ding! Ding!</div>' : "") +
         (list || drink.id === FILM_ID ? '<img class="symbol" src="' + (drink.id === FILM_ID ? "media/bell.svg" : symbolFile(drink.name)) + '" alt="">' : "") +
-        '<div class="gone-note" data-text="goneNote">' + escapeHtml(t("goneNote")) + "</div>" +   // shown when crossed out
+        '<div class="gone-note"><div data-text="emptyBanner">' + textHtml("emptyBanner") + "</div></div>" +   // shown when an ingredient is missing
         "</div>";
 }
 
@@ -865,7 +865,7 @@ function missingFor(id) {
     return Array.isArray(names) ? names : [];
 }
 
-// a drink that misses an ingredient is crossed out
+// a drink that misses an ingredient stays in the menu, with a red banner across it
 function showMissing() {
     document.querySelectorAll(".button").forEach(function (b) {
         b.classList.toggle("gone", missingFor(b.getAttribute("d_id")).length > 0);

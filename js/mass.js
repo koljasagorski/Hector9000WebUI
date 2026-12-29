@@ -100,6 +100,7 @@ const MASS = {
     thanks: ["Danke für deine Spende! Gehe hin in Frieden.", "Thank you for your donation! Go in peace.", "לֵךְ לְשָׁלוֹם", "Πορεύου εἰς εἰρήνην"],
     close: ["Schließen", "Close", "סְגֹר", "Ἀπόκλεισον"],
     blueMessage: ["Dein Drink ist fertig. Hector ruht kurz, wie am siebten Tag.", "Your drink is ready. Hector rests for a moment, as on the seventh day."],
+    emptyBanner: ["Leer", "Empty", "רֵיק", "Κενόν"],
     allEmpty: ["Fastenzeit! Gerade ist nichts verfügbar", "Lent! Nothing is available right now"]
 };
 const MASS_LANGS = {hbo: 2, grc: 3};    // where their old text is in MASS

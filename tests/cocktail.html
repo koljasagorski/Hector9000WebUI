@@ -1175,18 +1175,35 @@ async function run() {
     check(bottleName(7).textContent === w.ingredientName("Pineapple Juice"), "Position 7 changed");
     w.bottlesArrived('{"positions":[{"position":7,"code":"lemon","name":"Lemon Juice"}]}');
     check(!bottleName(7).hasAttribute("onclick"), "Old backend: no change");
-    // a drink that misses an ingredient is crossed out and says why, in every language
+    // a drink that misses an ingredient stays in the menu under a red banner, in every language; name and word are readable
     w.bottlesArrived(w.testPositions);
-    const firstDrink = doc.querySelector('.button:not([d_id="wizard"]):not([d_id="joke"])'), firstId = firstDrink.getAttribute("d_id");
-    const note = firstDrink.querySelector(".gone-note");
-    check(note && w.getComputedStyle(note).display === "none", "No note on a drink that can be made");
+    const firstDrink = doc.querySelector('.button.listed[d_id]:not([d_id="film-hector"])'), firstId = firstDrink.getAttribute("d_id");
+    const note = firstDrink.querySelector(".gone-note"), banner = note.firstElementChild;
+    check(w.getComputedStyle(note).display === "none", "No banner on a drink that can be made");
     w.emptyArrived(JSON.stringify({empty: ["rum"], drinks: {[firstId]: ["Rum"]}}));
-    check(firstDrink.classList.contains("gone") && w.getComputedStyle(note).display === "block" && note.textContent === "Zutat fehlt", "Crossed out: " + note.textContent);
-    ["de", "en", "es", "it", "nl", "tr", "hi", "la", "eo", "de-simple"].forEach(id => {
-        check(w.eval("TEXT")[id].goneNote, "goneNote in " + id);
-    });
+    check(doc.querySelectorAll(".button.gone").length === 1 && firstDrink.classList.contains("gone") && w.getComputedStyle(note).display === "block" && banner.textContent === "Leer", "Banner: " + banner.textContent);
+    check(w.getComputedStyle(banner).backgroundColor === "rgb(196, 0, 26)" && w.getComputedStyle(banner).transform !== "none", "The banner is red and diagonal");
+    w.emptyArrived(JSON.stringify({empty: ["rum"], drinks: Object.fromEntries(w.testDrinks.map(d => [d.id, ["Rum"]]))}));
+    for (const [base, id] of every.flatMap(id => [["de", id], ["en", id]])) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        check(id === "leet" || texts[id].emptyBanner, "emptyBanner in " + id);
+        for (const button of doc.querySelectorAll(".button.gone")) {
+            const box = button.getBoundingClientRect(), band = button.querySelector(".gone-note > div"), word = doc.createRange(), name = doc.createRange();
+            const where = id + " after " + base + " " + button.getAttribute("d_name");
+            word.selectNodeContents(band);
+            const letters = [...word.getClientRects()].filter(r => r.width);
+            check(letters.length && letters.every(r => r.left >= box.left - 3 && r.right <= box.right + 3), "Word is cut off: " + where);
+            // the upper edge of the banner rises to the right; the last pixels of a line are below its letters
+            const matrix = new w.DOMMatrix(w.getComputedStyle(band).transform), bandBox = band.getBoundingClientRect();
+            const middle = (bandBox.top + bandBox.bottom) / 2, center = (bandBox.left + bandBox.right) / 2;
+            name.selectNodeContents(button.querySelector(".name"));
+            check([...name.getClientRects()].every(r => r.bottom - 6 <= middle + (r.right - center) * matrix.b / matrix.a - band.offsetHeight / 2 / matrix.a), "Banner over the name: " + where);
+            check(button.scrollHeight <= button.clientHeight, "Banner makes the button too full: " + where);
+        }
+    }
     w.applyLanguage("en");
-    check(note.textContent === "Ingredient missing", "Note in English: " + note.textContent);
+    check(banner.textContent === "Empty", "Banner in English: " + banner.textContent);
     w.applyLanguage("de");
     const mark = doc.querySelector('.bottle-refilled.is-empty[data-code="vodka"]');
     check(mark, "Button: this bottle is empty");
@@ -1203,7 +1220,7 @@ async function run() {
     w.bottlesArrived(w.testPositions);
     check(!w.bottleLocks().length && !doc.querySelector(".bottle.gone"), "Bottle unlocked");
     w.emptyArrived('{"empty": [], "drinks": {}}');
-    check(!firstDrink.classList.contains("gone"), "Refilled: not crossed out");
+    check(!firstDrink.classList.contains("gone"), "Refilled: no banner");
     // "AfD" and "Don Hector" are as green as drinks with alcohol, for every guest, but are not labelled as such
     for (const adult of [true, false]) {
         w.eval(`guestAdult = ${adult}; guestRedraw(JSON.stringify({drinks: testDrinks}))`);
