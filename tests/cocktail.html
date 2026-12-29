@@ -956,6 +956,36 @@ async function run() {
     w.stockBack();
     check(!visible("mod-stock"), "Stock window closed");
     check(w.stockMoney(null).length === 0 && w.stockMoney({income_cents: 400, income_today_cents: 0, priced: 0, unpriced: []}).join() === "Erwartete Spenden: 4,00\u00a0€, heute 0,00\u00a0€", "Money without prices");
+    // "!wichtig 2" in the chat: the page stays until "Enter", the levels only choose
+    {
+    const noticePublish = w.publish;
+    w.publish = (topic, payload) => { sent.push(topic + "=" + payload); return true; };
+    const tell = (id, level) => w.handleMessage("Hector9000/event/notice", JSON.stringify({id, level}));
+    const levels = () => [...element("notice-levels").children], chosen = () => levels().map(b => b.classList.contains("chosen") ? 1 : 0).join("");
+    w.startSaver();
+    tell(1, 2);
+    check(element("notice") && !element("saver") && !w.saverMayRun() && chosen() === "010", "Maintenance page");
+    const parts = [element("notice-text"), ...levels(), element("notice-enter")];
+    check(parts.every(p => { const r = p.getBoundingClientRect(); return r.top >= 0 && r.bottom <= 480 && r.left >= 0 && r.right <= 800 && p.scrollWidth <= p.clientWidth && p.scrollHeight <= p.clientHeight; }), "Maintenance page fits");
+    sent.length = 0;
+    for (const [i, marks] of [[0, "100"], [2, "001"]]) {
+        levels()[i].click();
+        check(element("notice") && chosen() === marks && !sent.length, "A level only chooses: " + sent);
+    }
+    w.eval("live = {id: '1'}; noticeTick()");
+    check(!element("notice"), "Not over a drink");
+    w.eval("live = null; noticeTick()");
+    check(element("notice") && chosen() === "001", "After the drink");
+    element("notice-enter").click();
+    check(!element("notice") && sent.includes("Hector9000/event/notice="), "Enter: " + sent);
+    tell(1, 2);
+    check(!element("notice"), "Confirmed is confirmed");
+    tell(2, 0);
+    check(element("notice") && chosen() === "000", "The next one, without a level");
+    w.handleMessage("Hector9000/event/notice", "");
+    check(!element("notice"), "Taken away from the chat");
+    w.publish = noticePublish;
+    }
     // "!menü" in the chat: the settings without the password, once, and closed again when nobody is there
     {
     const second = document.createElement("iframe");

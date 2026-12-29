@@ -2797,6 +2797,64 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     background: #000;
 }
 
+/* "!wichtig" in the chat (js/notice.js): over the page and its windows, the same colours in every theme */
+#notice {
+    position: fixed;
+    inset: 0;
+    z-index: 4500;
+    display: flex;
+    flex-direction: column;
+    gap: 4vh;
+    box-sizing: border-box;
+    padding: 8vh 4vw 4vh;
+    background: repeating-linear-gradient(-45deg, #ffd000 0 4vh, #000 4vh 8vh) top / 100% 4vh no-repeat #ffd000;
+    color: #000;
+    font-family: var(--font-head);
+    letter-spacing: 0.025em;
+    line-height: 1;
+    text-align: center;
+}
+
+#notice-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 11vh;
+}
+
+#notice-text > small {
+    margin-top: 2vh;
+    font-size: 5vh;
+}
+
+#notice-levels {
+    display: flex;
+    gap: 2vw;
+}
+
+#notice-levels > div, #notice-enter {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 16vh;
+    border: var(--border) solid #000;
+    font-size: 7vh;
+}
+
+#notice-enter {
+    flex: none;
+    background: #000;
+    color: #ffd000;
+    font-size: 9vh;
+}
+
+#notice-levels > .chosen, #notice-levels > div:active {
+    background: #000;
+    color: #ffd000;
+}
+
 /* next talks, above the line with the donation code */
 #saver-talks {
     position: absolute;

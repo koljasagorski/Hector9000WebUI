@@ -2247,6 +2247,8 @@ function handleMessage(topic, payload) {
         controllerArrived(payload);
     } else if (topic === TopicChatText) {
         chatTextArrived(payload);
+    } else if (topic === TopicNotice) {
+        noticeArrived(payload);
     } else if (topic === TopicOpenSettings) {
         settingsAsked();
     } else if (topic === TopicNoAlcohol) {
@@ -2298,6 +2300,7 @@ function onConnect() {
     mqtt.subscribe(TopicChatText);
     mqtt.subscribe(TopicNoAlcohol, {qos: 1});
     mqtt.subscribe(TopicOpenSettings);
+    mqtt.subscribe(TopicNotice, {qos: 1});
     mqtt.subscribe(TopicLED + "ambient");
     mqtt.subscribe(TopicLED + "theme");
     mqtt.subscribe(TopicStats + "/return");

@@ -67,6 +67,12 @@ upcoming talks there are only clips. If the server has not confirmed the schedul
 A quiet line over the clips tells how many drinks Hector has made (`Hector9000/event/facts` from the statistics service,
 nothing without it) and shows the small donation code.
 
+#### Maintenance page
+
+`!wichtig 1`, `2` or `3` in the Matrix chat covers the whole display: a technician is on the way (`js/notice.js`,
+`Hector9000/event/notice`, retained). The buttons "Support Level 1" to "3" only choose, "Enter" below them takes the page
+away for everybody. A running drink is finished first. It locks nothing in the backend.
+
 #### Empty bottles
 
 If nothing comes out of a bottle, the backend publishes `Hector9000/event/bottles` (retained). Every drink that needs it is
