@@ -217,7 +217,15 @@ cocktails are changed here, they are not in the list "Alcohol amounts". Spirits 
 "Statistik" / "Statistics" shows drinks and litres today and in total, the last hour, yesterday, the five most popular drinks and
 the five most used ingredients (both in total), the best day and how many drinks had alcohol. The statistics service of the backend
 answers `Hector9000/get_stats`; the page asks again every 10 s while the window is open and says so if there is no answer, for
-example from a backend that is too old. (`js/stats.js`)
+example from a backend that is too old. (`js/stats.js`) Below that: the worth of what was used and what is in stock (from the
+prices that were entered; then the lists have three rows) and the expected donations (suggestion times drinks, not real income).
+
+#### Settings: stock and shopping
+
+"Bestand & Einkauf" / "Stock & shopping" shows for every ingredient what is left now, what was used on the last three days, what was
+left last evening and what to buy for tomorrow. Tap an ingredient to enter a count, a purchase or only a price, or to take the last
+entry back. The statistics service of the backend keeps and calculates all of it (`Hector9000/get_inventory`,
+`Hector9000/save_inventory`; how: `docs/stats.md` there). (`js/stock.js`)
 
 #### LED strip
 

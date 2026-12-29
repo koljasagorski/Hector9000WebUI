@@ -824,6 +824,35 @@ async function run() {
     check(!w.bottleLocks().length && !doc.querySelector(".bottle.gone"), "Bottle unlocked");
     w.emptyArrived('{"empty": [], "drinks": {}}');
     check(!firstDrink.classList.contains("gone"), "Refilled: not crossed out");
+    // stock and shopping: the table, a purchase, and a second answer that belongs to nobody
+    w.eval('MM_status = MM_State.RUNNING');
+    w.openStock();
+    w.stockArrived(JSON.stringify(w.testStock()));
+    const stockRow = code => doc.querySelector('.stock-row[data-code="' + code + '"]');
+    check(stockRow("vodka").textContent.includes("2 × 0,70 l") && stockRow("lemon").textContent.includes("Bestand fehlt") && stockRow("gin").textContent.includes("Preis fehlt"), "Shopping list");
+    check([...doc.querySelectorAll(".stock-row")].every(r => r.children.length === 7 && r.scrollWidth <= r.clientWidth), "Stock table does not fit");
+    stockRow("vodka").click();
+    check(!w.stockUnsaved(), "Nothing typed yet");
+    check(element("stock-undo-text").textContent === "Rückgängig: Ist-Bestand 6 ×", "Undo says what: " + element("stock-undo-text").textContent);
+    ["6", ",", "5", "⌫", "⌫"].forEach(k => w.stockKey(k));
+    w.setStockField("euro");
+    ["1", "1", ",", "4", "9"].forEach(k => w.stockKey(k));
+    check(w.stockUnsaved() && w.eval("[stockEntry.kind, stockEntry.packs, stockEntry.size, stockEntry.euro].join()") === "buy,6,0,7,11,49", "Entry: " + w.eval("JSON.stringify(stockEntry)"));
+    w.closeEitherModal();
+    check(visible("mod-stock"), "A tap next to the window must not close an entry");
+    w.saveStock();
+    const ref = w.eval("stockEntry.ref");
+    w.saveStock();
+    check(ref && w.eval("stockEntry.ref") === ref, "The same entry again needs the same ref");
+    w.stockSaved('{"ok":true,"name":"Vodka","stock_ml":1,"ref":"other"}');
+    check(w.eval("!!stockEntry"), "Answer for somebody else");
+    w.stockSaved(JSON.stringify({ok: false, reason: "packs", ref}));
+    check(w.eval("!!stockEntry"), "Refused: the entry stays");
+    w.stockSaved(JSON.stringify({ok: true, name: "Vodka", stock_ml: 5100, ref}));
+    check(w.eval("!stockEntry") && element("toast").textContent === "Vodka: jetzt 5,10 l", "Saved: " + element("toast").textContent);
+    w.stockBack();
+    check(!visible("mod-stock"), "Stock window closed");
+    check(w.stockMoney(null).length === 0 && w.stockMoney({income_cents: 400, income_today_cents: 0, priced: 0, unpriced: []}).join() === "Erwartete Spenden: 4,00\u00a0€, heute 0,00\u00a0€", "Money without prices");
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });

@@ -50,6 +50,7 @@ jobs:
           grep -q 'js/alarm.js' Main.html
           grep -q 'js/owndrinks.js' Main.html
           grep -q 'js/stats.js' Main.html
+          grep -q 'js/stock.js' Main.html
           grep -q 'js/closed.js' Main.html
           grep -q 'js/service.js' Main.html
           grep -q 'js/update.js' Main.html
