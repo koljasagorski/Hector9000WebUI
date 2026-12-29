@@ -2670,6 +2670,48 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     display: none;
 }
 
+/* out of order: in the place of all that */
+#fault {
+    display: none;
+    align-self: stretch;
+    padding: 4vh 2vw;
+    background-color: var(--danger);
+    color: var(--on-danger);
+}
+
+.broken #fault, .broken #closed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5vh;
+}
+
+.broken #closed {
+    padding-bottom: 3vh;
+}
+
+.broken #closed > :not(#fault), .broken #guest-but {
+    display: none;
+}
+
+#fault > i {
+    font-size: 11vh;
+}
+
+#fault-title {
+    font-size: 17vh;
+}
+
+#fault-sub {
+    font-size: 10vh;
+}
+
+#fault-text {
+    margin-top: 1vh;
+    font-size: 5vh;
+    line-height: 1.15;
+}
+
 #closed-title {
     font-size: 6vh;
 }

@@ -1,6 +1,7 @@
 // Locked in the settings ("Please come back later!") and somebody taps on the display anyway: the first
 // touch does nothing special, the second one lets the whole LED strip flash red once and rings the bell.
-// On purpose also with the strip or its blinking switched off. The way into the settings stays silent.
+// On purpose also with the strip or its blinking switched off. The way into the settings stays silent,
+// and so does everything while Hector is out of order: then hands are at the machine, also at the bell.
 
 const ALARM = {             // an object, so that tests can change the times
     withinMs: 5000,         // the second touch counts for this long after the first
@@ -11,7 +12,7 @@ var alarmLast = -ALARM.pauseMs;
 
 function alarmTap(e) {
     if (!e.isPrimary) return;                       // a second finger is no second touch
-    if (!outOfService || poweredOff || MM_status !== MM_State.CLOSED || live || machineBusy || pump || doomOverlay
+    if (!outOfService || broken() || poweredOff || MM_status !== MM_State.CLOSED || live || machineBusy || pump || doomOverlay
         || e.target.closest("#config-but, #secret-exit")) {
         alarmTouch = null;
         return;

@@ -163,6 +163,8 @@ const TEXT = {
         closedTitle: "Gerade geschlossen", closedText: "Bitte später wiederkommen!",
         lockDevice: "Gerät sperren", unlockDevice: "Gerät entsperren",
         deviceLocked: "Gerät ist gesperrt", deviceUnlocked: "Gerät ist wieder frei",
+        faultText: "Hector ist gerade außer Betrieb. Die Technik weiß Bescheid.",
+        faultReport: "Außer Betrieb melden", faultOver: "Wieder in Betrieb",
         noGlass: "Kein Glas erkannt", putGlass: "Bitte ein leeres Glas hinstellen, dann geht es von selbst los.",
         oldGlass: "Der letzte Drink steht noch da", swapGlass: "Bitte wegnehmen und ein leeres Glas hinstellen.",
         liftGlass: "Steht schon eins da? Kurz hochheben.", mixAnyway: "Trotzdem mixen", glassOn: "Glas prüfen: an", glassOff: "Glas prüfen: aus",
@@ -203,6 +205,8 @@ const TEXT = {
         closedTitle: "Closed right now", closedText: "Please come back later!",
         lockDevice: "Lock device", unlockDevice: "Unlock device",
         deviceLocked: "Device is locked", deviceUnlocked: "Device is unlocked",
+        faultText: "Hector is out of order at the moment. The technician has been informed.",
+        faultReport: "Report out of order", faultOver: "Back in service",
         noGlass: "No glass found", putGlass: "Please put an empty glass there, then it starts by itself.",
         oldGlass: "The last drink is still there", swapGlass: "Please take it away and put an empty glass there.",
         liftGlass: "Already there? Lift it for a moment.", mixAnyway: "Mix anyway", glassOn: "Check glass: on", glassOff: "Check glass: off",
@@ -456,6 +460,7 @@ function applyOutOfService(on) {
     document.getElementById("service-but").classList.toggle("armed", on);
     renderClosedHint(document.getElementById("closed-hint"));
     document.getElementById("service-label").innerText = t(on ? "unlockDevice" : "lockDevice");
+    applyFault();
 }
 
 // tell the LED server someone is using Hector (ends the idle animation)
@@ -2206,6 +2211,8 @@ function handleMessage(topic, payload) {
         scaleArrived(payload);
     } else if (topic === TopicService) {
         serviceArrived(payload);
+    } else if (topic === TopicController) {
+        controllerArrived(payload);
     } else if (topic === TopicChatText) {
         chatTextArrived(payload);
     } else if (topic === TopicNoAlcohol) {
@@ -2249,6 +2256,7 @@ function onConnect() {
     mqtt.subscribe(TopicWeight + "/return");
     mqtt.subscribe(TopicRaw + "/return");
     mqtt.subscribe(TopicService, {qos: 1});
+    mqtt.subscribe(TopicController, {qos: 1});
     mqtt.subscribe(TopicFacts);
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicChatText);
