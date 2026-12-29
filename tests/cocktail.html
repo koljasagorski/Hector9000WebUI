@@ -95,6 +95,18 @@ async function run() {
     await doc.fonts.ready;
     const listed = id => doc.querySelector('.button[d_id="' + id + '"] > .ingredients');
     check(["wizard", "doom"].every(id => doc.querySelector('.button[d_id="' + id + '"]') && !listed(id)), "Ingredients of no drink");
+    // the picture of the drink: in the corner, not over the name or the ingredients, a neutral glass for drinks made on the display
+    const pictureFree = button => {
+        const edge = button.querySelector(".symbol")?.getBoundingClientRect(), range = doc.createRange();
+        return !edge || [...button.querySelectorAll(".name, .ingredients")].every(part => {
+            range.selectNodeContents(part);
+            return [...range.getClientRects()].every(r => r.right <= edge.left + 2 || r.top >= edge.bottom - 3);
+        });
+    };
+    const pictures = [...doc.querySelectorAll(".button[d_id]")].map(b => [b.getAttribute("d_id"), b.getAttribute("d_name"), b.querySelector(".symbol")]);
+    check(pictures.every(([id, name, img]) => !!img === !["wizard", "doom", "film-hector", "joke-afd"].includes(id) &&
+        (!img || img.getAttribute("src").endsWith("/other.svg") === ["Extra Schuss Mate", "Kolja Spezial Mischung X"].includes(name))), "Pictures of the drinks: " + pictures.map(p => p[1] + " " + (p[2] && p[2].getAttribute("src"))));
+    for (const file of w.eval("SYMBOLS").concat("other")) check((await fetch("../media/drinks/" + file + ".svg")).ok, "Picture is missing: " + file);
     for (const [base, id] of nerds.flatMap(id => [["de", id], ["en", id], ["it", id]])) {
         w.applyLanguage(base);
         w.applyLanguage(id);
@@ -104,6 +116,7 @@ async function run() {
             const plain = text => text.toLowerCase().replace(/ & /g, " and ").replace(/[^a-z]/g, "");
             check(["AfD", "Kyjiw Mule"].includes(real) ? name.textContent === real : plain(name.textContent).includes(plain(real)), where + "changes " + real + " to " + name.textContent);
             titles.push(name.textContent);
+            check(pictureFree(button), "Picture over the text " + where + name.textContent);
             check(button.scrollHeight <= button.clientHeight && list.scrollWidth <= list.clientWidth && name.scrollWidth <= name.clientWidth &&
                 name.getBoundingClientRect().top >= button.getBoundingClientRect().top && name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + where + name.textContent);
         }
@@ -139,6 +152,7 @@ async function run() {
         check(!listed("joke-afd"), "Text below the joke " + id);
         for (const button of doc.querySelectorAll(".button.listed")) {
             const list = button.querySelector(".ingredients"), name = button.querySelector(".name");
+            check(pictureFree(button), "Picture over the text " + id + " " + name.textContent);
             check(button.scrollHeight <= button.clientHeight && list.scrollWidth <= list.clientWidth &&
                 name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + id + " " + name.textContent);
         }
