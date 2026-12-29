@@ -8,7 +8,7 @@
 Object.assign(TEXT.de, {
     update: "Update einspielen", updateConfirm: "Nochmal tippen: Update", updateTitle: "Update",
     upd_ask: "Frage die Maschine …", upd_checking: "Suche nach einem Update …", upd_loading: "Update gefunden, wird geladen …",
-    upd_installing: "Update wird eingespielt. Das dauert ein paar Minuten, das Display startet dabei neu und der Arm bewegt sich. Bitte noch nichts bestellen!",
+    upd_installing: "Update wird eingespielt. Das dauert circa 60 Sekunden, das Display startet dabei neu und der Arm bewegt sich. Bitte noch nichts bestellen!",
     upd_updated: "Update ist eingespielt!", upd_current: "Alles schon auf dem neuesten Stand.",
     upd_busy: "Update liegt bereit, aber Hector arbeitet gerade. Bitte warten, bis er fertig ist, dann nochmal tippen.",
     upd_ci: "Die neue Version ist noch nicht fertig geprüft. Bitte in ein paar Minuten nochmal tippen.",
@@ -21,7 +21,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
     update: "Install update", updateConfirm: "Tap again to update", updateTitle: "Update",
     upd_ask: "Asking the machine …", upd_checking: "Looking for an update …", upd_loading: "Update found, loading …",
-    upd_installing: "Installing the update. This takes a few minutes, the display restarts and the arm moves. Please do not order yet!",
+    upd_installing: "Installing the update. This takes about 60 seconds, the display restarts and the arm moves. Please do not order yet!",
     upd_updated: "The update is installed!", upd_current: "Everything is up to date.",
     upd_busy: "There is an update, but Hector is busy right now. Please wait until it is done, then tap again.",
     upd_ci: "The new version is still being checked. Please tap again in a few minutes.",

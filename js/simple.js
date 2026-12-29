@@ -48,7 +48,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     // closed
     closedTitle: "Jetzt geschlossen", closedText: "Komm bitte später wieder.",
     faultText: "Hector ist gerade kaputt. Die Technik weiß Bescheid.",
-    upd_installing: "Hector bekommt neue Programme. Das dauert ein paar Minuten. Der Arm bewegt sich dabei. Bitte bestell jetzt nichts.",
+    upd_installing: "Hector bekommt neue Programme. Das dauert etwa 60 Sekunden. Der Arm bewegt sich dabei. Bitte bestell jetzt nichts.",
     upd_updated: "Hector ist wieder bereit.",
     // the line at the bottom
     talksNext: "Das kommt bald beim {event}",
