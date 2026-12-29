@@ -63,7 +63,7 @@ async function run() {
     // flags behind the languages: off by default, and everything still fits with them
     check(!w.eval("flags") && !doc.documentElement.classList.contains("flags") && element("flags-label").textContent === "Länderflaggen: aus", "Flags are off by default");
     const flagPublish = w.publish, flagsTold = [];
-    w.publish = (topic, message) => flagsTold.push(topic + "=" + message);
+    w.publish = (topic, message) => { if (topic !== "logging") flagsTold.push(topic + "=" + message); return true; };
     for (const ask of ["?", "1", "1", "x"]) w.handleMessage("Hector9000/set_flags", ask);
     check(flagsTold.join() === [0, 1, 1].map(n => "Hector9000/set_flags/return=" + n).join() && w.localStorage.getItem("hector9000.flags") === "1", "Flags switched on: " + flagsTold);
     for (const id of every) {
