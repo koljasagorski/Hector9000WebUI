@@ -21,7 +21,9 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
   tokens at the top of the stylesheet; only the red of the abort button and of warnings
   (`--danger`) is the same in all of them.
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
-  non-alcoholic drinks are outlined boxes.
+  non-alcoholic drinks are outlined boxes. In the corner is a picture of the drink (`media/drinks/`, list `SYMBOLS` in
+  `js/hector9000.js`, the file is named after the drink); one without a picture of its own gets `other.svg`. The monkey is from
+  [Twemoji](https://github.com/jdecked/twemoji), (c) Twitter, Inc. and other contributors, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 #### With or without alcohol
 

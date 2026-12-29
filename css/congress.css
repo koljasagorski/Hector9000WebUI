@@ -648,17 +648,31 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2.4vh 50%);
 }
 
-/* "AfD": a vomiting face instead of a label; a picture, the Raspberry Pi may have no font with emoji */
+/* a picture in the corner: the glass of the drink (media/drinks), at "AfD" a vomiting face; no emoji in the text,
+   the Raspberry Pi may have no font for them. The dark edge: some of them are as green as the box */
+.symbol,
+.sick::after {
+    position: absolute;
+    top: -2.6vh;
+    right: -1.8vh;
+    width: 12vh;
+    height: 12vh;
+    filter: drop-shadow(0.35vh 0 0 var(--on-accent)) drop-shadow(-0.35vh 0 0 var(--on-accent)) drop-shadow(0 0.35vh 0 var(--on-accent)) drop-shadow(0 -0.35vh 0 var(--on-accent));
+}
+
+.symbol {
+    pointer-events: none;
+}
+
 .sick::after {
     content: "";
-    position: absolute;
-    top: -1.6vh;
-    right: -1.6vh;
-    width: 10vh;
-    height: 10vh;
     background: url("../media/vomit.svg") center / contain no-repeat;
-    /* dark edge: the vomit is as green as the box */
-    filter: drop-shadow(0.35vh 0 0 var(--on-accent)) drop-shadow(-0.35vh 0 0 var(--on-accent)) drop-shadow(0 0.35vh 0 var(--on-accent)) drop-shadow(0 -0.35vh 0 var(--on-accent));
+}
+
+/* the label makes room for the picture */
+.pictured.alc::after {
+    right: auto;
+    left: 0;
 }
 
 /* an ingredient is empty: crossed out, a tap tells which one */
@@ -681,6 +695,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 .button.gone > .name,
+.button.gone > .symbol,
 .button.gone::after {
     opacity: 0.45;
 }
@@ -759,6 +774,15 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     padding-top: 3.4vh;
 }
 
+/* and below the picture */
+.button.listed.pictured {
+    padding-top: 8vh;
+}
+
+.button.listed.pictured > .name {
+    font-size: 5.7vh;
+}
+
 /* own drinks have up to six ingredients */
 .button.listed.many > .name {
     font-size: 5vh;
@@ -795,20 +819,37 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 8.5vh;
 }
 
+/* the text needs the room: a smaller picture */
+.button.listed.many.pictured,
+.fun .button.listed.pictured {
+    padding-top: 5vh;
+}
+
+.fun .symbol {
+    width: 9vh;
+    height: 9vh;
+}
+
+.code .symbol,
+.many > .symbol {
+    width: 7.5vh;
+    height: 7.5vh;
+}
+
 /* the flag of Ukraine: the name on the blue half, the ingredients on the yellow one, in every theme */
 .button.flag-ua:not(:active) {
     background-image: linear-gradient(#0057B7 50%, #FFD700 50%);
     color: #FFFFFF !important;
 }
 
-.button.listed.flag-ua {
+.button.listed.flag-ua.pictured {
     padding-top: 0;
 }
 
 .button.flag-ua > .name {
     height: 50%;
     margin: 0;
-    padding-top: 2.6vh;             /* below the label "ALC" */
+    padding: 2.6vh 9vh 0 0.5vw;     /* below the label "ALC", beside the picture */
     box-sizing: border-box;
     display: flex;
     align-items: center;
