@@ -104,8 +104,8 @@ async function run() {
         });
     };
     const pictures = [...doc.querySelectorAll(".button[d_id]")].map(b => [b.getAttribute("d_id"), b.getAttribute("d_name"), b.querySelector(".symbol")]);
-    check(pictures.every(([id, name, img]) => !!img === !["wizard", "doom", "film-hector", "joke-afd"].includes(id) &&
-        (!img || img.getAttribute("src").endsWith("/other.svg") === ["Extra Schuss Mate", "Kolja Spezial Mischung X"].includes(name))), "Pictures of the drinks: " + pictures.map(p => p[1] + " " + (p[2] && p[2].getAttribute("src"))));
+    check(pictures.every(([id, name, img]) => !!img === !["wizard", "doom", "joke-afd"].includes(id) &&
+        (!img || id === "film-hector" || img.getAttribute("src").endsWith("/other.svg") === ["Extra Schuss Mate", "Kolja Spezial Mischung X"].includes(name))), "Pictures of the drinks: " + pictures.map(p => p[1] + " " + (p[2] && p[2].getAttribute("src"))));
     for (const file of w.eval("SYMBOLS").concat("other")) check((await fetch("../media/drinks/" + file + ".svg")).ok, "Picture is missing: " + file);
     for (const [base, id] of nerds.flatMap(id => [["de", id], ["en", id], ["it", id]])) {
         w.applyLanguage(base);
@@ -879,9 +879,15 @@ async function run() {
     w.blueRemaining = 100;
     step("end", {status: "ok"});
     check(!thanks(), "Donation code first");
+    const colours = [], coloursPublish = w.publish, theme = () => doc.documentElement.dataset.theme;
+    w.applyTheme(2);
+    w.publish = (topic, payload) => { if (/theme|ui/i.test(topic + payload)) colours.push(topic + "=" + payload); return true; };
     w.closeLive();
     check(thanks(), "Thanks when somebody closes the window");
+    check(theme() === "pink" && !colours.length, "Colours stay during the thanks");
     await sleep(400);
+    check(!theme() && w.localStorage.getItem("hector9000.theme") === "dark" && colours.join() === "Hector9000/LEDStrip/theme=dark", "Standard colours for the next guest: " + colours);
+    w.publish = coloursPublish;
     check(!thanks() && w.guestQuestion === "language", "First question after the thanks");
     const ring = () => w.handleMessage("Hector9000/Hardware/ping", "3");
     await sleep(700);
@@ -897,11 +903,13 @@ async function run() {
     element("mod-live").dispatchEvent(new w.PointerEvent("pointerdown", {bubbles: true}));
     element("mod-live").click();
     check(w.live, "Double tap on the thanks must not close the donation code");
+    w.applyTheme(2);
     ring();
     await sleep(200);
     check(!thanks(), "Another ring brings no second thanks");
     w.closeLive();
     check(!w.live && !thanks(), "Thanks only once");
+    check(!theme(), "Standard colours when the donation code closes");
     ring();
     await sleep(200);
     check(!thanks(), "Bell without a drink");
@@ -1197,7 +1205,7 @@ async function run() {
         check(menu().slice(0, 6).join().endsWith("film-hector,joke-afd") && menu()[0] === "wizard", "Both on the first page: " + menu());
         const label = e => w.getComputedStyle(e, "::after").content;
         check(joke && hector && [joke, hector].every(e => e.classList.contains("loud") && !e.classList.contains("alc")), "Green for adult = " + adult);
-        check(label(hector) === '"NEW"' && w.getComputedStyle(joke, "::after").backgroundImage.includes("media/vomit.svg"), "Flag: " + label(hector) + label(joke));
+        check(label(hector) === "none" && hector.querySelector(".symbol").getAttribute("src") === "media/bell.svg" && w.getComputedStyle(joke, "::after").backgroundImage.includes("media/vomit.svg"), "Flag: " + label(hector) + label(joke));
         for (const n of [0, 1, 2, 30]) {
             w.eval(`guestRedraw(JSON.stringify({drinks: Array.from({length: ${n}}, (_, i) => Object.assign({}, testDrinks.find(d => !d.alcohol), {id: 100 + i}))}))`);
             check(["film-hector", "joke-afd"].every(id => menu().indexOf(id) >= 0 && menu().indexOf(id) < 6), n + " drinks: " + menu());

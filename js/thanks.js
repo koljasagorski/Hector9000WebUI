@@ -69,4 +69,5 @@ function stopThanks() {
     thanksOverlay = null;
     guestSince = clock();    // a tap meant for the text must not answer the question below
     if (live) live.tapped = clock();   // or close the donation code
+    else resetTheme();   // the window is closed already: the next guest
 }

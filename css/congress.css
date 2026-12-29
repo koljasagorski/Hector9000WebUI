@@ -321,8 +321,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     right: 2vw;
 }
 
-/* All languages on one page. 19 of them: four in a row, and the three of the last row are wider, so
-   that there is no hole. A number that leaves another rest needs another rule for the last row. */
+/* All languages on one page. 20 of them: five full rows of four. The rule below makes the last row wider if
+   it has only three. A number that leaves another rest needs another rule for it, so that there is no hole. */
 #lang-list, #guest-langs {
     height: 100%;
     display: grid;
@@ -412,6 +412,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 .flags [data-flag="terminal"] { background: repeating-linear-gradient(#000 0 3px, #0C3D12 3px 5px); }
 .flags [data-flag="pirate"] { background: #000; }
 .flags [data-flag="bork"] { background: linear-gradient(90deg, transparent 14%, #FECC02 14% 23%, transparent 23%), linear-gradient(#006AA7 39%, #FECC02 39% 61%, #006AA7 61%); }
+.flags [data-flag="qya"] { background: url("../media/flags/qya.svg") 0 0 / 100% 100%; }
 .flags [data-flag="hbo"] { background: linear-gradient(90deg, #1F4E9E 16%, #E9D9B0 16% 84%, #1F4E9E 84%); }
 .flags [data-flag="grc"] { background: url("../media/flags/grc.svg") 0 0 / 100% 100%; }
 .flags [data-flag="tlh"] { background: linear-gradient(115deg, #000 28%, #B00012 28% 72%, #000 72%); }
@@ -620,8 +621,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-accent) !important;
 }
 
-.alc::after,
-.new::after {
+.alc::after {
     content: "ALC";
     position: absolute;
     top: 0;
@@ -634,20 +634,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--accent);
 }
 
-/* a flag that sticks out of the right upper corner; red on purpose, no theme has it */
-.new::after {
-    content: "NEW";
-    top: -1.6vh;
-    right: -1.6vh;
-    padding: 0.8vh 2vh 0.8vh 4.4vh;
-    font-size: 4.4vh;
-    line-height: 1.1;
-    background-color: #E2001A;
-    color: #FFFFFF;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2.4vh 50%);
-}
-
-/* a picture in the corner: the glass of the drink (media/drinks), at "AfD" a vomiting face; no emoji in the text,
+/* a picture in the corner: the glass of the drink (media/drinks), at "Don Hector" his bell, at "AfD" a vomiting face; no emoji in the text,
    the Raspberry Pi may have no font for them. The dark edge: some of them are as green as the box */
 .symbol,
 .sick::after {
@@ -767,9 +754,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.15;
 }
 
-/* the name stays below the label "ALC" or "New" */
-.button.listed.alc,
-.button.listed.new {
+/* the name stays below the label "ALC" */
+.button.listed.alc {
     padding-top: 3.4vh;
 }
 

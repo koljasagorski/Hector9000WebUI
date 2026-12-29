@@ -128,7 +128,7 @@ const LANGUAGES = [
     {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
     {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
     {id: "eo", locale: "de-DE"},                                         // and maybe no Esperanto
-    {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true},   // js/nerds.js
+    {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true}, {id: "qya", fun: true},   // js/nerds.js
     {id: "hbo", fun: true}, {id: "grc", fun: true},                      // js/mass.js
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
@@ -372,6 +372,11 @@ function nextTheme() {
     applyTheme(themeIndex + 1);
     uiEvent("theme", THEMES[themeIndex].id);
     showToast(THEMES[themeIndex].name);
+}
+
+// The next guest starts with the standard colours. Not a choice of anybody: nothing for the statistics.
+function resetTheme() {
+    if (themeIndex !== 0) applyTheme(0);
 }
 
 // apply as early as possible (script runs in <head>) to avoid a colour flash
@@ -773,14 +778,14 @@ function symbolFile(name) {
 
 function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
-    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + (list ? " pictured" : "") +
-        (drink.id === JOKE_ID || drink.id === FILM_ID ? " loud" : "") + (drink.id === FILM_ID ? " new" : "") + (drink.id === JOKE_ID ? " sick" : "") + '" d_id="' + escapeHtml(drink.id) +
+    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + (list || drink.id === FILM_ID ? " pictured" : "") +
+        (drink.id === JOKE_ID || drink.id === FILM_ID ? " loud" : "") + (drink.id === JOKE_ID ? " sick" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
         (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + textHtml(drink.id)
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === FILM_ID ? '<div class="ingredients">Ding! Ding! Ding!</div>' : "") +
-        (list ? '<img class="symbol" src="' + symbolFile(drink.name) + '" alt="">' : "") +
+        (list || drink.id === FILM_ID ? '<img class="symbol" src="' + (drink.id === FILM_ID ? "media/bell.svg" : symbolFile(drink.name)) + '" alt="">' : "") +
         '<div class="gone-note" data-text="goneNote">' + escapeHtml(t("goneNote")) + "</div>" +   // shown when crossed out
         "</div>";
 }
@@ -1623,6 +1628,7 @@ function closeLive() {
     let blue = live.blue;
     live = null;
     askGuest();   // the next guest
+    if (!thanksOverlay) resetTheme();   // otherwise after the thanks: stopThanks()
     if (blue) {
         // Reveal the welcome screen directly, without animating the result window behind it.
         hidePanels();
