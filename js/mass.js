@@ -43,6 +43,9 @@ const MASS = {
     back: ["Kehre um! (Zurück)", "Repent! (Back)", "שׁוּבוּ", "Μετανοεῖτε"],
     order: ["Amen! (Bestellen)", "Amen! (Order)", "אָמֵן", "Ἀμήν"],
     askDrunk: ["Bist du betrunken? Bekenne!", "Are you drunk? Confess!", "הֲשִׁכּוֹר אַתָּה", "Μεθύεις;"],
+    // a riddle for the guests (Judges 14:12), "you have spoken well" (Exodus 10:29) and "rightly answered" (Luke 10:28)
+    mathAsk: ["Löse dieses Rätsel, um fortzufahren", "Solve this riddle to continue", "אָחוּדָה־נָּא לָכֶם חִידָה", "Πρόβλημα ὑμῖν προβάλλομαι"],
+    mathRight: ["Richtig!", "Correct!", "כֵּן דִּבַּרְתָּ", "Ὀρθῶς ἀπεκρίθης"],
     sorry: ["Mea culpa!", "Mea culpa!", "סְלַח־נָא", "Συγγνώμην ἔχε"],
     // after "order": intercessions, praise, offertory
     rite_ice: ["Fürbitten: Erbarme dich unser!", "Intercessions: Have mercy on us!", "חָנֵּנוּ", "Κύριε, ἐλέησον"],

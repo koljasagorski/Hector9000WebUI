@@ -35,6 +35,7 @@
     <script src="js/film.js"></script>
     <script src="js/thanks.js"></script>
     <script src="js/wander.js"></script>
+    <script src="js/math.js"></script>
     <script src="js/silly.js"></script>
     <script src="js/flags.js"></script>
     <script src="js/chatmenu.js"></script>
@@ -392,6 +393,15 @@
             <div id="drunk-buttons">
                 <div class="CM_button loud" id="drunk-yes" onclick="drunkAnswer()"><div data-text="yes">Ja</div></div>
                 <div class="CM_button loud" id="drunk-no" onclick="drunkAnswer()"><div data-text="no">Nein</div></div>
+            </div>
+        </div>
+        <!-- Then a terrible math problem, both solutions are right (js/math.js) -->
+        <div class="inv" id="mod-math">
+            <div id="math-text"></div>
+            <div class="formula" id="math-sum"></div>
+            <div id="math-buttons">
+                <div class="CM_button loud" onclick="mathAnswer()"><div class="formula" id="math-a"></div></div>
+                <div class="CM_button loud" onclick="mathAnswer()"><div class="formula" id="math-b"></div></div>
             </div>
         </div>
         <!-- "Order" asks for the ice first (askIce() in js/guest.js) -->

@@ -654,8 +654,54 @@ async function run() {
         element("mod-drunk").className = "";
         w.drunkSince = -Infinity;
         element(answer).click();
-        check(!visible("mod-drunk") && visible("mod-drink") && w.DM_status === 3, "Both answers lead back to the drink");
+        check(!visible("mod-drunk") && visible("mod-math") && !visible("mod-drink") && w.mathOpen, "Both answers lead to the math problem");
+        // a double tap is no solution; both solutions are right, then the drink is back
+        const solution = element(answer === "drunk-yes" ? "math-a" : "math-b"), problem = w.mathProblem;
+        check(element("math-text").textContent === texts.de.mathAsk && [..."-ab"].every(p => element("math-" + (p === "-" ? "sum" : p)).style.webkitMaskImage.includes("math/" + problem + p.replace("-", "") + ".svg")), "Math problem " + problem);
+        solution.click();
+        w.closeEitherModal();
+        check(w.mathOpen && w.DM_status === 3 && element("math-text").textContent === texts.de.mathAsk, "Double tap solves the problem");
+        w.mathSince = -Infinity;
+        w.eval("MATH").rightMs = 100;
+        solution.click();
+        check(!w.mathOpen && !visible("math-sum") && !visible("math-a") && element("math-text").textContent === texts.de.mathRight, "Both solutions are right");
+        await sleep(200);
+        check(!visible("mod-math") && visible("mod-drink") && w.DM_status === 3 && w.mathTimer === null, "Back to the drink");
+        w.eval("MATH").rightMs = 1500;
     }
+    // every problem and both texts fit in every language, and no problem comes twice in a row
+    element("mod-drink").className = "inv";
+    for (let i = 1; i <= w.eval("MATH").problems; i++) for (const part of ["", "a", "b"]) check((await fetch("../media/math/" + i + part + ".svg")).ok, "Formula is missing: " + i + part);
+    for (let i = 0, last = 0; i < 40; i++, last = w.mathProblem) {
+        w.startMath();
+        check(w.mathProblem !== last && w.mathProblem >= 1 && w.mathProblem <= w.eval("MATH").problems, "Problem " + w.mathProblem + " after " + last);
+    }
+    for (const [base, id] of real.map(id => [id, id]).concat(nerds.flatMap(id => ["de", "en", "it"].map(base => [base, id])))) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        check(id === "leet" || (texts[id].mathAsk && texts[id].mathRight), "Math text " + id);
+        for (const key of ["mathAsk", "mathRight"]) {
+            element("mod-math").className = key === "mathAsk" ? "" : "right";
+            w.guestText("math-text", "math", key);
+            const text = element("math-text"), lines = text.children.length ? [...text.children] : [text], where = " " + key + " " + id + " after " + base;
+            check(text.scrollWidth <= text.clientWidth + 1 && lines.every(l => l.getBoundingClientRect().height < 90), "Math text in one line" + where);
+            for (const part of ["math-text", "math-sum", "math-a", "math-b"].filter(visible)) {
+                const box = element(part).getBoundingClientRect();
+                check(box.top >= asked.top && box.bottom <= asked.bottom && box.left >= asked.left && box.right <= asked.right && (part !== "math-sum" || box.height > 130), "Math " + part + " " + box.height + where);
+            }
+        }
+    }
+    w.applyLanguage("de");
+    // nobody answers: back to the drink; and nothing goes on in a closed window
+    w.eval("MATH").waitMs = 100;
+    w.startMath();
+    await sleep(200);
+    check(!visible("mod-math") && visible("mod-drink") && w.mathTimer === null, "Goes on without an answer");
+    w.eval("MATH").waitMs = 15000;
+    w.startMath();
+    w.hidePanels();
+    check(w.mathTimer === null && !w.mathOpen && !visible("mod-math"), "Math ends with its window");
+    element("mod-drink").className = "";
     const again = order.getBoundingClientRect();
     check(w.wanderTimer === null && Math.abs(again.left - homeBox.left) < 2 && Math.abs(again.top - homeBox.top) < 2, "Button is back");
     w.iceAnswered = false;
