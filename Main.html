@@ -35,6 +35,7 @@
     <script src="js/film.js"></script>
     <script src="js/thanks.js"></script>
     <script src="js/wander.js"></script>
+    <script src="js/flags.js"></script>
     <script src="js/chatmenu.js"></script>
     <script src="js/notice.js"></script>
     <script src="js/settings.js"></script>
@@ -311,6 +312,11 @@
                     <div class="CM_button" onclick="nextTheme()">
                         <div><span data-text="color">Farbe</span>: <span id="theme-name">Dark</span></div>
                         <div class="CM_desc" data-text="d_color"></div>
+                    </div>
+                    <!-- Flags behind the languages (js/flags.js) -->
+                    <div class="CM_button" id="flags-but" onclick="toggleFlags()">
+                        <div id="flags-label"></div>
+                        <div class="CM_desc" data-text="d_flags"></div>
                     </div>
                     <div class="CM_button" onclick="nextLedMode()">
                         <div>LED: <span id="led-name"></span></div>

@@ -691,7 +691,7 @@ function fillLanguages(action) {
     let first = action === "guestLanguage", german = first || germanBase();     // the language of the guest before does not count
     document.getElementById(LANGUAGE_LISTS[action]).innerHTML = (first ? guestLanguages : LANGUAGES).map(function (l) {
         return '<div lang="' + (l.fun && l.id !== "tlh" ? first ? LANGUAGES[0].id : baseLang : l.id) + '" class="' + (l.fun ? "nerd" : "") + (!first && l.id === lang ? " loud" : "") +
-            '" onclick="' + action + "('" + l.id + '\')">' + oldHtml("langName", l.id) + escapeHtml(funText(l.id, "langName", german)) + "</div>";
+            '" data-flag="' + l.id + '" onclick="' + action + "('" + l.id + '\')"><span>' + oldHtml("langName", l.id) + escapeHtml(funText(l.id, "langName", german)) + "</span></div>";
     }).join("");
 }
 

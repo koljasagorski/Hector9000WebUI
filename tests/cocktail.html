@@ -60,6 +60,30 @@ async function run() {
         w.langMenuSince = -1000;
     }
     w.applyLanguage("de");
+    // flags behind the languages: off by default, and everything still fits with them
+    check(!w.eval("flags") && !doc.documentElement.classList.contains("flags") && element("flags-label").textContent === "Länderflaggen: aus", "Flags are off by default");
+    const flagPublish = w.publish, flagsTold = [];
+    w.publish = (topic, message) => { if (topic !== "logging") flagsTold.push(topic + "=" + message); return true; };
+    for (const ask of ["?", "1", "1", "x"]) w.handleMessage("Hector9000/set_flags", ask);
+    check(flagsTold.join() === [0, 1, 1].map(n => "Hector9000/set_flags/return=" + n).join() && w.localStorage.getItem("hector9000.flags") === "1", "Flags switched on: " + flagsTold);
+    for (const id of every) {
+        w.applyLanguage(id);
+        w.langMenuSince = -1000;
+        w.toggleLanguageMenu(true);
+        check(allFit("lang-list"), "Languages with flags do not fit: " + id);
+        w.langMenuSince = -1000;
+        w.toggleLanguageMenu(false);
+    }
+    w.applyLanguage("de");
+    w.guestShow("language");
+    for (const c of element("guest-langs").children) {
+        const style = w.getComputedStyle(c);
+        check(style.backgroundImage !== "none" || c.dataset.flag === "pirate", "No flag for " + c.dataset.flag);
+    }
+    check(allFit("guest-langs"), "First question with flags does not fit");
+    w.toggleFlags();
+    check(!w.eval("flags") && w.localStorage.getItem("hector9000.flags") === "0" && flagsTold.pop() === "Hector9000/set_flags/return=0" && [...element("guest-langs").children].every(c => w.getComputedStyle(c).backgroundImage === "none"), "Flags switched off");
+    w.publish = flagPublish;
     // the menu says what is in the drinks, in every language and also with the longest own drink
     const long = ["Orange Juice", "Pineapple Juice", "Lemon Juice", "Lime Juice", "Tonic Water", "Vodka"].map(name => ({code: name, name, ml: 40, alcohol: name === "Vodka"}));
     w.guestAdult = true;
