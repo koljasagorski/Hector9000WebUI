@@ -41,6 +41,8 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     sillyLess: "Soll ich weniger fragen?", sillyNoted: "Das habe ich schon vergessen.",
     sillyReal: "Ist das eine dumme Frage?", sillyMore: "Möchtest du noch viel mehr Fragen?",
     sillyThanks: "Danke! Es hat sich nichts geändert.",
+    // the math problem (js/math.js)
+    mathAsk: "Löse bitte diese Aufgabe", mathRight: "Das ist richtig!",
     // the machine works
     waiting: "Bitte warte kurz …", mixing: "Dein Getränk kommt …", armOut: "Der Arm bewegt sich", armIn: "Der Arm bewegt sich",
     done: "Fertig!", cheers: "Lass es dir schmecken!", partial: "Fertig, aber etwas fehlt", itsMissing: "Das fehlt",

@@ -2,8 +2,8 @@
 // screen for 4 seconds and cannot be pressed, then it walks home and works as always. It is due until
 // the third drink is made, so whoever only looks at a drink and goes back does not use it up.
 // Each display counts for itself, only drinks that were really made (deservesThanks()).
-// Back at home Hector asks whether the guest is drunk. Just for fun: both answers lead back to the drink,
-// nothing is stored or sent.
+// Back at home Hector asks whether the guest is drunk. Just for fun: both answers lead to a math problem
+// (js/math.js) and then back to the drink, nothing is stored or sent.
 
 Object.assign(TEXT.de, {askDrunk: "Bist du betrunken?"});
 Object.assign(TEXT.en, {askDrunk: "Are you drunk?"});
@@ -84,7 +84,7 @@ function drunkSettles() {
 function drunkAnswer() {
     if (DM_status !== DM_State.RUNNING || live || drunkSettles()) return;
     document.getElementById("mod-drunk").className = "inv";
-    document.getElementById("mod-drink").className = "";
+    startMath();        // js/math.js, then back to the drink
 }
 
 // at home again, or the window closes, or the live window takes its place

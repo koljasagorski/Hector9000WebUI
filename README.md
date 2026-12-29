@@ -284,7 +284,8 @@ serves the UI over `http://127.0.0.1`, so Chromium needs no special flag.
 #### Wandering "order" button
 
 After two drinks the "order" button of the next one wanders across the screen for 4 seconds and cannot be pressed, then it goes
-back to its place and works (`js/wander.js`). There Hector asks "Are you drunk?"; both answers lead back to the drink, nothing is stored. "Back" works all the time. The joke stays due until that third drink is made; then
+back to its place and works (`js/wander.js`). There Hector asks "Are you drunk?"; both answers lead to a terrible, invented math problem with two solutions (`js/math.js`). Both are "Correct!", then the drink is back,
+also after 15 seconds without an answer; nothing is stored. The formulas are SVG files in `media/math/`, drawn by `tools/math_svg.js` with [MathJax](https://www.mathjax.org/) (Apache 2.0). "Back" works all the time. The joke stays due until that third drink is made; then
 the count starts again. Each kiosk counts in localStorage. `Main.html?testing=wander` shows it for every drink.
 
 #### Joke cocktail "AfD"
