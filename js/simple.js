@@ -46,6 +46,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     jokeDare: "Hast du Mut?", jokeNo: "Keine Getränke für Nazis",
     // closed
     closedTitle: "Jetzt geschlossen", closedText: "Komm bitte später wieder.",
+    faultText: "Hector ist gerade kaputt. Die Technik weiß Bescheid.",
     closedAsk: "Möchtest du einen Cocktail?", closedWhere: "Sprich mit uns. Wir sind hinter der Maschine.",
     upd_installing: "Hector bekommt neue Programme. Das dauert ein paar Minuten. Der Arm bewegt sich dabei. Bitte bestell jetzt nichts.",
     upd_updated: "Hector ist wieder bereit.",

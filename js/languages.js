@@ -35,6 +35,8 @@ TEXT.es = {
     closedAsk: "¿Quieres un cóctel?", closedWhere: "Habla con nosotros, aquí mismo, detrás del robot.",
     lockDevice: "Bloquear equipo", unlockDevice: "Desbloquear equipo",
     deviceLocked: "Equipo bloqueado", deviceUnlocked: "Equipo desbloqueado",
+    faultText: "Hector no funciona en este momento. El servicio técnico ya está avisado.",
+    faultReport: "Avisar: fuera de servicio", faultOver: "Vuelve a funcionar",
     guestTitle: "Con o sin alcohol", askAlcohol: "¿Qué te apetece?", withAlcohol: "Con alcohol",
     withoutAlcohol: "Sin alcohol", askAge: "¿Tienes 18 años o más?", yes: "Sí", no: "No",
     askIce: "¿Ya hay hielo en el vaso?", askWantIce: "¿Quieres hielo?", putIce: "Pon ahora hielo en el vaso, por favor", iceDone: "Listo", heavyGlass: "El vaso está demasiado lleno", lessGlass: "La bebida ya no cabe. Saca un poco, por favor. Luego empieza solo.",
@@ -126,6 +128,8 @@ TEXT.it = {
     closedAsk: "Vuoi un cocktail?", closedWhere: "Parla con noi, proprio qui dietro al robot.",
     lockDevice: "Blocca dispositivo", unlockDevice: "Sblocca dispositivo",
     deviceLocked: "Dispositivo bloccato", deviceUnlocked: "Dispositivo sbloccato",
+    faultText: "Hector al momento è fuori servizio. Il tecnico è stato avvisato.",
+    faultReport: "Segnala fuori servizio", faultOver: "Di nuovo in servizio",
     guestTitle: "Con o senza alcol", askAlcohol: "Cosa ti va?", withAlcohol: "Con alcol",
     withoutAlcohol: "Senza alcol", askAge: "Hai 18 anni o più?", yes: "Sì", no: "No",
     askIce: "C'è già ghiaccio nel bicchiere?", askWantIce: "Vuoi del ghiaccio?", putIce: "Metti ora il ghiaccio nel bicchiere", iceDone: "Fatto", heavyGlass: "Il bicchiere è troppo pieno", lessGlass: "Il drink non ci sta più. Togli qualcosa, poi parte da solo.",
@@ -217,6 +221,8 @@ TEXT.nl = {
     closedAsk: "Wil je een cocktail?", closedWhere: "Spreek ons aan, hier vlak achter de barrobot.",
     lockDevice: "Apparaat blokkeren", unlockDevice: "Apparaat vrijgeven",
     deviceLocked: "Apparaat is geblokkeerd", deviceUnlocked: "Apparaat is weer vrij",
+    faultText: "Hector is op dit moment buiten werking. De technicus is op de hoogte.",
+    faultReport: "Buiten werking melden", faultOver: "Weer in werking",
     guestTitle: "Met of zonder alcohol", askAlcohol: "Wat mag het zijn?", withAlcohol: "Met alcohol",
     withoutAlcohol: "Zonder alcohol", askAge: "Ben je 18 of ouder?", yes: "Ja", no: "Nee",
     askIce: "Zit er al ijs in de beker?", askWantIce: "Wil je ijs?", putIce: "Doe nu ijs in de beker", iceDone: "Klaar", heavyGlass: "De beker is te vol", lessGlass: "Het drankje past er niet meer in. Haal er iets uit, dan begint het vanzelf.",
@@ -308,6 +314,8 @@ TEXT.tr = {
     closedAsk: "Kokteyl ister misin?", closedWhere: "Bizimle konuş, hemen burada, bar robotunun arkasındayız.",
     lockDevice: "Cihazı kilitle", unlockDevice: "Cihazın kilidini aç",
     deviceLocked: "Cihaz kilitli", deviceUnlocked: "Cihazın kilidi açıldı",
+    faultText: "Hector şu anda hizmet dışı. Teknisyene haber verildi.",
+    faultReport: "Arıza bildir", faultOver: "Yeniden hizmette",
     guestTitle: "Alkollü veya alkolsüz", askAlcohol: "Ne istersin?", withAlcohol: "Alkollü",
     withoutAlcohol: "Alkolsüz", askAge: "18 yaşında veya daha büyük müsün?", yes: "Evet", no: "Hayır",
     askIce: "Bardakta buz var mı?", askWantIce: "Buz ister misin?", putIce: "Şimdi bardağa buz koy lütfen", iceDone: "Tamam", heavyGlass: "Bardak fazla dolu", lessGlass: "İçecek artık sığmıyor. Lütfen biraz boşalt, sonra kendiliğinden başlar.",
@@ -402,6 +410,8 @@ TEXT.hi = {
     closedAsk: "कॉकटेल चाहिए?", closedWhere: "हमसे बात करें, यहीं बार रोबोट के पीछे।",
     lockDevice: "मशीन लॉक करें", unlockDevice: "मशीन अनलॉक करें",
     deviceLocked: "मशीन लॉक है", deviceUnlocked: "मशीन अनलॉक है",
+    faultText: "हेक्टर अभी बंद है। तकनीशियन को सूचना दे दी गई है।",
+    faultReport: "खराबी की सूचना दें", faultOver: "फिर से चालू करें",
     guestTitle: "अल्कोहल के साथ या बिना", askAlcohol: "आप क्या लेंगे?", withAlcohol: "अल्कोहल के साथ",
     withoutAlcohol: "बिना अल्कोहल", askAge: "क्या आपकी उम्र 18 साल या उससे ज़्यादा है?", yes: "हाँ", no: "नहीं",
     askIce: "क्या गिलास में पहले से बर्फ़ है?", askWantIce: "क्या आपको बर्फ़ चाहिए?", putIce: "कृपया अब गिलास में बर्फ़ डालें", iceDone: "हो गया", heavyGlass: "गिलास बहुत भरा है", lessGlass: "ड्रिंक अब इसमें नहीं आएगा। कृपया थोड़ा निकालें, फिर यह अपने आप शुरू होगा।",
@@ -492,6 +502,8 @@ TEXT.la = {
     closedAsk: "Visne potionem mixtam?", closedWhere: "Nos alloquere, hic statim post machinam.",
     lockDevice: "Claude machinam", unlockDevice: "Aperi machinam",
     deviceLocked: "Machina clausa est", deviceUnlocked: "Machina aperta est",
+    faultText: "Hector nunc non operatur. Artifex certior factus est.",
+    faultReport: "Vitium nuntia", faultOver: "Rursus operatur",
     guestTitle: "Cum alcohole an sine", askAlcohol: "Quid bibere vis?", withAlcohol: "Cum alcohole",
     withoutAlcohol: "Sine alcohole", askAge: "Habesne 18 annos aut plures?", yes: "Ita", no: "Non",
     askIce: "Estne iam glacies in poculo?", askWantIce: "Visne glaciem?", putIce: "Quaeso, nunc glaciem in poculum pone", iceDone: "Factum", heavyGlass: "Poculum nimis plenum est", lessGlass: "Potio non iam capitur. Quaeso, aliquid deme, deinde sponte incipiet.",
@@ -582,6 +594,8 @@ TEXT.eo = {
     closedAsk: "Ĉu vi deziras koktelon?", closedWhere: "Alparolu nin, tuj ĉi tie malantaŭ la roboto.",
     lockDevice: "Ŝlosi aparaton", unlockDevice: "Malŝlosi aparaton",
     deviceLocked: "La aparato estas ŝlosita", deviceUnlocked: "La aparato estas malŝlosita",
+    faultText: "Hector nuntempe ne funkcias. La teknikisto estas informita.",
+    faultReport: "Raporti difekton", faultOver: "Denove funkcias",
     guestTitle: "Kun aŭ sen alkoholo", askAlcohol: "Kion vi deziras?", withAlcohol: "Kun alkoholo",
     withoutAlcohol: "Sen alkoholo", askAge: "Ĉu vi havas 18 jarojn aŭ pli?", yes: "Jes", no: "Ne",
     askIce: "Ĉu jam estas glacio en la glaso?", askWantIce: "Ĉu vi volas glacion?", putIce: "Bonvolu nun meti glacion en la glason", iceDone: "Preta", heavyGlass: "La glaso estas tro plena", lessGlass: "La trinkaĵo ne plu eniras. Bonvolu elpreni iom, poste ĝi komenciĝos mem.",
@@ -657,7 +671,7 @@ TEXT.tlh = {
 TEXT.leet = {langName: "1337 5p34k"};
 const LEET = {a: "4", e: "3", i: "1", o: "0", s: "5", t: "7", "ß": "55"};
 const LEET_NOT = ["noAlcoholNow", "stopAll", "stopSent", "closeValves", "openValves", "askAge", "yes", "no", "offline", "abort", "abortAgain", "aborting", "aborted", "takeGlass", "abortLate",
-    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "heavyGlass", "lessGlass", "oldGlass", "swapGlass", "liftGlass", "mixAnyway", "askCup", "cupRight", "cupMoved", "cupGo", "pumpHint", "upd_installing"];
+    "notConfirmed", "unplug", "noAnswer", "startsLate", "silent", "failed", "changeBottle", "noGlass", "putGlass", "heavyGlass", "lessGlass", "oldGlass", "swapGlass", "liftGlass", "mixAnyway", "askCup", "cupRight", "cupMoved", "cupGo", "pumpHint", "upd_installing", "faultText"];
 
 function leet(key, text) {
     if (LEET_NOT.includes(key)) return text;

@@ -175,6 +175,12 @@ everybody `open`, `locked` or `off`; orders are refused by the backend as well. 
 the display is black. A touch shows the locked page for 30 s, there "Gerät entsperren" switches Hector on again. With an older
 backend the lock is only a setting of this page (`localStorage`), as it was before.
 
+"Außer Betrieb melden" / "Report out of order" locks Hector and shows "Out of order atm, technician informed" instead (plus a line
+in the language of the display). It sends `Hector9000/set_fault`; the backend tells the Matrix chat and adds `fault` to
+`Hector9000/event/service`. The backend does the same by itself after a critical fault, and the chat has `!defekt`. "Wieder in Betrieb",
+"Gerät entsperren" or `!entsperren` end it. Without a connection the page locks itself and tells the backend later. If the
+controller is away for more than 60 s, the page shows the screen until it is back. No screen saver and no alarm meanwhile.
+
 Whoever taps twice within 5 s on the locked display sets off an alarm (`js/alarm.js`): the whole LED strip flashes red once
 (`Hector9000/LEDStrip/alarm`, payload `once`) and the bell rings, also with the strip or its blinking switched off. At most
 once in 3 s, not while the machine works. The settings button, everything in the settings and the secret corner do not count.

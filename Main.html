@@ -139,6 +139,13 @@
     </div>
     <!-- Switched off in the settings: covers the drinks, not the header (applyOutOfService()) -->
     <div id="closed">
+        <!-- Out of order (js/service.js): then only this is there -->
+        <div id="fault">
+            <i class="fas fa-tools"></i>
+            <div id="fault-title" lang="en">Out of order atm</div>
+            <div id="fault-sub" lang="en">technician informed</div>
+            <div id="fault-text" data-text="faultText"></div>
+        </div>
         <div id="closed-title" data-text="closedTitle">Gerade geschlossen</div>
         <div id="closed-text" data-text="closedText">Bitte später wiederkommen!</div>
         <!-- Where guests find the team (renderClosedHint() in js/closed.js) -->
@@ -307,6 +314,10 @@
                     <div class="CM_button" id="service-but" onclick="toggleOutOfService()">
                         <div id="service-label"></div>
                         <div class="CM_desc" data-text="d_service"></div>
+                    </div>
+                    <div class="CM_button" id="fault-but" onclick="toggleFault()">
+                        <div id="fault-label"></div>
+                        <div class="CM_desc" data-text="d_fault"></div>
                     </div>
                     <div class="CM_button" id="alcohol-but" onclick="toggleNoAlcohol()">
                         <div id="alcohol-label"></div>
