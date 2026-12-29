@@ -22,7 +22,7 @@ const JOKE = {                  // an object, so that tests can change the time
 var jokeOverlay = null;
 var jokeTimer = null;
 
-// Called with the drinks this guest may see. The wizard comes before them, so after four drinks
+// Called with the drinks this guest may see. The wizard comes before them, so after three drinks and "Don Hector"
 // it has the last of the six places on the first page.
 function addJokeDrink(json) {
     json.drinks.splice(4, 0, {name: "AfD", id: JOKE_ID, alcohol: false});

@@ -37,7 +37,7 @@ In Pirate a joke question follows the one about the age: have you ever downloade
 same way and are neither stored nor counted; after a yes the LED strip is blue and white for 4 s (`LEDStrip/police`).
 
 The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
-joke "AfD" on the first page and Doom last.
+joke "AfD" and "Don Hector" on the first page and Doom last.
 
 #### The film of "Don Hector"
 
