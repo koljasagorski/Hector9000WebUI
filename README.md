@@ -23,7 +23,8 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
   (`--danger`) is the same in all of them.
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
   non-alcoholic drinks are outlined boxes. In the corner is a picture of the drink (`media/drinks/`, list `SYMBOLS` in
-  `js/hector9000.js`, the file is named after the drink); one without a picture of its own gets `other.svg`. The monkey is from
+  `js/hector9000.js`, the file is named after the drink); one without a picture of its own gets `other`.
+  The page shows the PNG files; after a new or changed SVG draw them again with `node tools/symbol_png.js` (the dark edge as a CSS filter was too slow for the Raspberry Pi). The monkey is from
   [Twemoji](https://github.com/jdecked/twemoji), (c) Twitter, Inc. and other contributors, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 #### With or without alcohol
@@ -44,7 +45,7 @@ joke "AfD" and "Don Hector" on the first page and Doom last.
 
 #### The film of "Don Hector"
 
-"Don Hector" stands in the menu, with his bell in the corner (`media/bell.svg`), but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
+"Don Hector" stands in the menu, with his bell in the corner (`media/bell.png`), but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
 the bell in the film (`js/film.js`). Nothing is mixed. When it is over, or after a tap, the page is back at its first question. The
 film is `media/don-hector.mp4`. It is always muted: sound on the Raspberry Pi disturbs the LED strip (both use the PWM). Another one can be uploaded as MP4 on `/admin`, "Einstellungen", and takes its place; the statistics
 service gives it only to the display of the same machine. `FILM.strokes` holds the seconds of the strokes, they fit one
@@ -294,7 +295,7 @@ the count starts again. Each kiosk counts in localStorage. `Main.html?testing=wa
 Stands on the first page of the menu, for every guest (`js/joke.js`). Nothing stands below its name, so that nobody expects a real drink. A tap shows "No drinks for Nazis" across the whole screen for 4 seconds while the LED
 strip blinks red (`Hector9000/LEDStrip/alarm`), then the page is back at its first question. Nothing is mixed or counted.
 With blinking switched off (lightning button) the strip is steadily red.
-Its box has a vomiting face in the corner (`media/vomit.svg`, from [Twemoji](https://github.com/jdecked/twemoji), (c) Twitter, Inc. and other contributors, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Its box has a vomiting face in the corner (`media/vomit.png`, from [Twemoji](https://github.com/jdecked/twemoji), (c) Twitter, Inc. and other contributors, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 #### Fullscreen on boot
 
