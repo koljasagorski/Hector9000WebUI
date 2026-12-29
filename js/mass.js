@@ -1,4 +1,4 @@
-// Biblical Hebrew and ancient Greek, both in the "Nerd-Modus" (js/nerds.js): the whole order runs like a
+// Biblical Hebrew and ancient Greek, both for fun (js/nerds.js): the whole order runs like a
 // church service, from the entrance to "go in peace". Hardly any guest reads these languages, so every old
 // text has a German or English one below it, and that one says what a tap does.
 // Most of the old texts are short quotations from the Hebrew Bible, the Septuagint, the New Testament or the

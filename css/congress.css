@@ -305,34 +305,58 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 6vh;
 }
 
-/* covers the page, so that a tap next to the list only closes it */
+/* over the whole page, like the first question (#guest-langs) */
 #lang-menu {
     position: fixed;
     inset: 0;
     z-index: 96;
+    box-sizing: border-box;
+    padding: 14vh 2vw 3vh;
+    background-color: var(--bg);
 }
 
-#lang-list {
+#lang-close {
     position: absolute;
-    top: 14vh;
+    top: 3vh;
     right: 2vw;
+}
+
+/* All languages on one page. 19 of them: four in a row, and the three of the last row are wider, so
+   that there is no hole. A number that leaves another rest needs another rule for the last row. */
+#lang-list, #guest-langs {
+    height: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    box-sizing: border-box;
-    border: var(--border) solid var(--accent);
-    background-color: var(--bg);
-    color: var(--fg);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 1.8vh 1.2vw;
     font-family: var(--font-head);
     font-size: 7vh;
     line-height: 1;
     letter-spacing: 0.025em;
 }
 
-#lang-list > div {
-    height: 13vh;
-    padding: 0 3vh;
+#lang-list > div, #guest-langs > div {
+    grid-column: span 3;
     display: flex;
     align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: var(--border) solid var(--accent);
+}
+
+:is(#lang-list, #guest-langs) > div:nth-child(4n+1):nth-last-child(3),
+:is(#lang-list, #guest-langs) > div:nth-child(4n+1):nth-last-child(3) ~ div {
+    grid-column: span 4;
+}
+
+/* for fun (js/nerds.js) */
+#lang-list > .nerd, #guest-langs > .nerd {
+    border-style: dashed;
+}
+
+/* "Einfache Sprache" (js/simple.js): two words in two lines */
+#lang-list > div:lang(de-simple):not(.nerd), #guest-langs > div:lang(de-simple):not(.nerd) {
+    font-size: 6vh;
 }
 
 #lang-list > .loud {
@@ -340,7 +364,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-accent);
 }
 
-#lang-list > div:active {
+#lang-list > div:active, #guest-langs > div:active {
     background-color: var(--muted);
     color: var(--on-muted);
 }
@@ -380,7 +404,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 #guest-langs .old, #lang-list .old {
-    font-size: 0.7em;
+    font-size: 0.9em;
 }
 
 #guest-langs > div:has(.old), #lang-list > div:has(.old) {
@@ -413,10 +437,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 .mass #guest-buttons > div {
     padding: 0 1vw;
-}
-
-#lang-list > div:has(.old) {
-    align-items: flex-start;
 }
 
 /* low buttons */
@@ -2584,29 +2604,29 @@ html.rot180 #secret-exit {
     display: none;
 }
 
-/* the first question: all languages at once, so the language button in the header is not needed */
-#guest-lang-text, #guest-nerd-text {
-    font-size: 9vh;
-    margin-bottom: 4vh;
+/* the first question: all languages at once on the whole page, only the buttons of the header stay.
+   Nothing to tap in the top left corner, that is the secret exit. */
+.asking-lang:not(.closed) #guest {
+    top: 0;
+    height: 100%;
+    padding: 2vh 2vw 3vh;
 }
 
-#guest-lang-text > small, #guest-nerd-text > small {
-    display: block;
-    margin-top: 1.5vh;
+#guest-lang-text {
+    height: 12vh;
+    flex: none;
     font-size: 6vh;
+}
+
+#guest-lang-text > small {
+    display: block;
+    margin-top: 0.5vh;
+    font-size: 4.5vh;
 }
 
 #guest-langs {
     flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 1fr;
-    gap: 2.5vh 2vw;
-}
-
-/* "Einfache Sprache" (js/simple.js): two words in two lines */
-#guest-langs > div:lang(de-simple):not(.other) {
-    font-size: 6vh;
+    min-height: 0;
 }
 
 /* and what to do next is written bigger */
@@ -2614,42 +2634,7 @@ html.rot180 #secret-exit {
     font-size: 5.5vh;
 }
 
-/* to the languages for fun and back (js/nerds.js): the rest of the last row */
-#guest-langs > .other {
-    grid-column: span 2;
-}
-
-.nerds #guest-langs > .other {
-    grid-column: span 3;
-}
-
-#guest-langs > .other:not(:active) {
-    border-style: dashed;
-}
-
-#lang-list > .other:not(.loud) {
-    border: var(--border) dashed var(--accent);
-}
-
-.other > i {
-    margin-right: 2vh;
-}
-
-#guest-langs > div {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: var(--border) solid var(--accent);
-    font-size: 7vh;
-}
-
-#guest-langs > div:active {
-    background-color: var(--muted);
-    color: var(--on-muted);
-}
-
-body:not(.asking-lang) :is(#guest-lang-text, #guest-nerd-text, #guest-langs),
-body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
+body:not(.asking-lang) :is(#guest-lang-text, #guest-langs),
 .asking-lang :is(#guest-text, #guest-buttons) {
     display: none;
 }

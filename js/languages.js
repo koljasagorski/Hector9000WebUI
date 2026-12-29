@@ -682,16 +682,17 @@ function leet(key, text) {
 
 //--------- The menu behind the language button ---------------
 
-// every language in its own name; also for the first question to a guest (js/guest.js)
-// nerds: the languages for fun and the way back, otherwise the real ones and the way there (js/nerds.js)
-function languageButtons(action, current, nerds) {
+// what a tap calls: the list
+const LANGUAGE_LISTS = {guestLanguage: "guest-langs", pickLanguage: "lang-list"};
+
+// Every language in its own name, all on one page: in the menu and for the first question to a guest (js/guest.js).
+// The ones for fun (js/nerds.js) have a dashed frame, so that the real ones stay easy to find.
+function fillLanguages(action) {
     let first = action === "guestLanguage", german = first || germanBase();     // the language of the guest before does not count
-    let here = first && !nerds ? guestLanguages :     // shuffled for every guest
-        LANGUAGES.filter(function (l) { return !!l.fun === nerds; });
-    return here.map(function (l) {
-        return '<div lang="' + (l.fun && l.id !== "tlh" ? first ? LANGUAGES[0].id : baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + oldHtml("langName", l.id) + escapeHtml(funText(l.id, "langName", german)) + "</div>";
-    }).join("") + '<div class="other' + (current && !here.some(function (l) { return l.id === current; }) ? " loud" : "") + '" onclick="nerdPage(\'' + action + "', " + !nerds + ')">' +
-        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[german ? "de" : "en"]) + "</div>";
+    document.getElementById(LANGUAGE_LISTS[action]).innerHTML = (first ? guestLanguages : LANGUAGES).map(function (l) {
+        return '<div lang="' + (l.fun && l.id !== "tlh" ? first ? LANGUAGES[0].id : baseLang : l.id) + '" class="' + (l.fun ? "nerd" : "") + (!first && l.id === lang ? " loud" : "") +
+            '" onclick="' + action + "('" + l.id + '\')">' + oldHtml("langName", l.id) + escapeHtml(funText(l.id, "langName", german)) + "</div>";
+    }).join("");
 }
 
 function changeLanguage(id, first) {      // first: see applyLanguage()
@@ -706,7 +707,7 @@ function toggleLanguageMenu(open) {
     langMenuSince = clock();
     menu.className = open ? "" : "inv";
     if (open) {
-        fillLanguages("pickLanguage", false);   // the real ones first, also from Klingon
+        fillLanguages("pickLanguage");
     } else {
         guestSince = clock();   // the second tap must not hit what is below the menu
         if (wizard) wizard.since = clock();

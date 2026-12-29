@@ -105,8 +105,11 @@
             </div>
         </div>
     </div>
-    <!-- A tap next to the list closes it -->
+    <!-- All languages; a tap next to the list closes it -->
     <div id="lang-menu" class="inv" onclick="if (event.target === this) toggleLanguageMenu(false)">
+        <div class="icon-but" id="lang-close" onclick="toggleLanguageMenu(false)" data-title="close">
+            <i class="fas fa-times"></i>
+        </div>
         <div id="lang-list"></div>
     </div>
     <!-- Move the main-panel: the whole strip can be touched, not only the arrow -->
@@ -132,7 +135,6 @@
     <!-- Before every drink: which language, with or without alcohol, 18 or not (js/guest.js) -->
     <div id="guest">
         <div id="guest-lang-text">Welche Sprache sprichst du?<small lang="en">Which language do you speak?</small></div>
-        <div id="guest-nerd-text">Und welche sprichst du wirklich?<small lang="en">And which one do you really speak?</small></div>
         <div id="guest-langs"></div>
         <div id="guest-rite"></div>
         <div id="guest-text"></div>

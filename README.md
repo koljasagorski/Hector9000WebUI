@@ -119,7 +119,8 @@ scripts), the other real ones in `js/languages.js`: add new ones in all of them 
 `data-text="key"` on the element. The real ones are stored in the browser.
 "Einfache Sprache" (`js/simple.js`) is German in short, easy sentences for guests; a text that is missing there, like most of the settings,
 is the German one. Write a new guest text there as well if the German one is hard to read. Python, SQL, Terminal, Pirate, Bork (the Swedish chef), Klingon and
-Leetspeak are for fun and have their own page behind "Nerd-Modus" in both language lists (`js/nerds.js`). All but the last two also
+Leetspeak are for fun (`js/nerds.js`) and have a dashed frame. All 19 are on one page over the whole display, for the first question
+in another order for every guest, in the menu always in the same one. All but the last two also
 change how the drinks are written in the menu (`gin_and_tonic()`); orders and statistics keep the real name. Biblical Hebrew and
 ancient Greek (`js/mass.js`) run the order like a church service, with a German or English line below every old text; the
 old texts were not checked by a scholar. All nine end after
