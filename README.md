@@ -17,7 +17,8 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
 - **Colour themes:** the palette button in the header (and "Color" in the settings)
   cycles through the styleguide themes: Dark, Light, Zero Day Pink, Rabbit Green,
   Teal, Autumn, Danger Yellow, Cute Lilac. The choice is stored in the browser
-  (`localStorage`) and survives reloads and reboots. Every colour comes from the theme
+  (`localStorage`) and survives reloads and reboots, but only until the next drink is over: when its window (and the
+  thanks) closes, the page and the LED strip are back to Dark for the next guest. Every colour comes from the theme
   tokens at the top of the stylesheet; only the red of the abort button and of warnings
   (`--danger`) is the same in all of them.
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
