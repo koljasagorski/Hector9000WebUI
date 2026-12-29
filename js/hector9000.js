@@ -371,6 +371,11 @@ function nextTheme() {
     showToast(THEMES[themeIndex].name);
 }
 
+// The next guest starts with the standard colours. Not a choice of anybody: nothing for the statistics.
+function resetTheme() {
+    if (themeIndex !== 0) applyTheme(0);
+}
+
 // apply as early as possible (script runs in <head>) to avoid a colour flash
 applyTheme(loadThemeIndex());
 
@@ -1620,6 +1625,7 @@ function closeLive() {
     let blue = live.blue;
     live = null;
     askGuest();   // the next guest
+    if (!thanksOverlay) resetTheme();   // otherwise after the thanks: stopThanks()
     if (blue) {
         // Reveal the welcome screen directly, without animating the result window behind it.
         hidePanels();
