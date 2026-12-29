@@ -191,7 +191,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-math, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -222,7 +222,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-math, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -1936,7 +1936,7 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+#mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-silly, #mod-cup, #mod-drunk, #mod-math, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -2507,6 +2507,55 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
     width: auto;
     height: auto;
     font-size: 16vh;
+}
+
+/* then a math problem (js/math.js): the formulas are masks, so they have the colour of the text in every theme */
+#math-text {
+    flex: none;
+    text-align: center;
+    font-size: 7.5vh;
+}
+
+.formula {
+    background: currentColor;
+    -webkit-mask: center / contain no-repeat;
+}
+
+#math-sum {
+    flex: 1;
+    min-height: 0;
+}
+
+#math-buttons {
+    flex: none;
+    height: 20vh;
+    display: flex;
+    gap: 3vh;
+}
+
+#math-buttons > div {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+}
+
+#math-buttons .formula {
+    width: 90%;
+    height: 80%;
+}
+
+#mod-math.right > :not(#math-text) {
+    display: none;
+}
+
+#mod-math.right > #math-text {
+    margin: auto 0;
+    font-size: 16vh;
+}
+
+.fun #mod-math.right > #math-text {
+    font-size: 12vh;
 }
 
 #cup-text {

@@ -666,7 +666,7 @@ TEXT.tlh = {
     wizAwake: "bIvem DaneH'a'?", wizAwakeYes: "jIvem", wizAwakeNo: "jIQong",
     wizSpirit: "HIq yIwIv",
     askIce: "chuch ghaj'a' HIvje'lIj?", askWantIce: "chuch DaneH'a'?", putIce: "HIvje'lIjDaq chuch yIlan!", iceDone: "rIn",
-    askDrunk: "bIchech'a'?",
+    askDrunk: "bIchech'a'?", mathAsk: "mI'meyvam yISIm!", mathRight: "bIlugh!",
     sillyAsk: "Dap vIghel DaneH'a'?", sillySkip: "Hoch yIbuSHa'", sillyWater: "DaHjaj bIQ Datlhutlhpu''a'?", sillyMate: "yap mate",
     sillyTabs: "nuq DawIv?", sillyWrong: "bImuj!", sillyRobot: "qoq SoH'a'?", sillyFriend: "jup!", sillyPity: "Do'Ha'.",
     sillyBackup: "De' Dachoqpu''a'?", sillyWhich: "nuq De'?", sillyTerms: "chutmey DalaDpu''a'?", sillyLie: "jInep",
