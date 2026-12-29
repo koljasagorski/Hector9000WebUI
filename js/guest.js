@@ -98,9 +98,12 @@ function guestShow(question) {
     }
     let q = GUEST_QUESTIONS[question];
     [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet || q.loud]].forEach(function (e) {
-        document.getElementById(e[0]).dataset.text = e[1];   // applyLanguage() keeps it up to date
-        document.getElementById(e[0]).innerText = t(e[1]);
+        let part = document.getElementById(e[0]);
+        part.dataset.text = e[1];   // applyLanguage() keeps it up to date
+        part.dataset.own = question + "_" + e[1];
+        fillText(part);
     });
+    renderRite();
 }
 
 // the next guest: forget the answers and ask from the beginning

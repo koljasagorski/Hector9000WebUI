@@ -1,5 +1,5 @@
 // "Nerd-Modus": the languages for fun have their own page behind a button in both language lists, so that
-// the real ones stay easy to find. Klingon and Leetspeak are in js/languages.js, the others here.
+// the real ones stay easy to find. Klingon and Leetspeak are in js/languages.js, Hebrew and Greek in js/mass.js, the others here.
 // Here also the names of the drinks change (drinkTitle()), but the words in them stay: everybody has to
 // find their drink again, also one with a name of its own. Ingredients keep their real names (allergies!).
 //
@@ -129,7 +129,12 @@ const NAME_FORMS = {bork: [
     [function (n) { return "Käpt'n " + n; }, function (n) { return "Cap'n " + n; }],
     [function (n) { return n + ", arrr!"; }, function (n) { return n + ", arrr!"; }],
     [function (n) { return n + ", ahoi!"; }, function (n) { return n + ", ahoy!"; }]
+], hbo: [
+    [function (n) { return "Buch " + n; }, function (n) { return "Book of " + n; }],
+    [function (n) { return "Psalm " + n; }, function (n) { return "Psalm " + n; }],
+    [function (n) { return n + ", Amen"; }, function (n) { return n + ", amen"; }]
 ]};
+NAME_FORMS.grc = NAME_FORMS.hbo;
 
 // Only for the eyes: orders, statistics and everything that compares names use the real one.
 function drinkTitle(name) {
@@ -140,6 +145,8 @@ function drinkTitle(name) {
         case "sql": return "SELECT " + identifier(name, "_");
         case "terminal": return "sudo mix " + identifier(name, "-");
         case "pirate":
+        case "hbo":
+        case "grc":
         case "bork": {
             let sum = Array.from(name).reduce(function (s, c) { return s + c.codePointAt(0); }, 0), forms = NAME_FORMS[lang];
             return forms[sum % forms.length][germanBase() ? 0 : 1](name);

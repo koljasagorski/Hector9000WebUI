@@ -37,7 +37,7 @@ async function run() {
     // the languages for fun: what matters stays readable, only the missing cup has a name in Python
     const nerds = w.eval("LANGUAGES").filter(l => l.fun).map(l => l.id), every = real.concat(nerds);
     for (const id of nerds) for (const key of w.eval("LEET_NOT")) check(!(key in texts[id]) || (id === "python" && key === "noGlass"), "Must stay readable: " + id + "." + key);
-    const names = ids => ids.map(id => w.funText(id, "langName")).join();
+    const names = ids => ids.map(id => (["hbo", "grc"].includes(id) ? texts[id].langName[2] : "") + w.funText(id, "langName")).join();
     const shown = id => [...element(id).children].filter(c => !c.classList.contains("other")).map(c => c.textContent).join();
     const other = id => element(id).querySelector(".other");
     w.toggleLanguageMenu(true);
@@ -123,6 +123,30 @@ async function run() {
         check(box.top >= 0 && box.bottom <= 480 && text.scrollWidth <= text.clientWidth && parseInt(text.style.fontSize) >= 80, "Joke does not fit " + id + " " + text.style.fontSize);
         w.stopJoke();
     }
+    // the church service in Hebrew and Greek: every old text says below it what it means, and all of it fits
+    await doc.fonts.load('20px "Cardo"', "אΑἈ");
+    check([...doc.fonts].filter(f => f.family.includes("Cardo") && f.status === "loaded").length === 3, "Font for Hebrew and Greek");
+    const mass = w.eval("MASS"), script = {hbo: /^[\u0591-\u05F4 ]+$/, grc: /^[\u0370-\u03FF\u1F00-\u1FFF ,;]+$/};
+    for (const key in mass) {
+        check([2, 4].includes(mass[key].length) && mass[key].every(Boolean), "Mass text " + key);
+        for (const id of ["hbo", "grc"]) if (texts[id][key][2]) check(script[id].test(texts[id][key][2]) && texts[id][key][2] === texts[id][key][2].normalize(id === "grc" ? "NFC" : undefined), "Letters in " + id + "." + key);
+    }
+    for (const id of ["hbo", "grc"]) for (const base of ["de", "en"]) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        const where = " " + id + " after " + base;
+        for (const question of ["alcohol", "age", "ice", "wantIce", "putIce"]) {
+            w.guestShow(question);
+            const rite = element("guest-rite"), box = rite.getBoundingClientRect();
+            check(rite.querySelector(".old").lang === id && rite.querySelector(".now").textContent && rite.scrollWidth <= rite.clientWidth && box.height < 60 && box.top >= element("header").getBoundingClientRect().bottom - 1, "Part of the service " + question + where);
+        }
+        w.guestShow("ice");
+        check(element("guest-loud").querySelector(".now").textContent === texts[id].ice_yes[base === "de" ? 0 : 1], "Yes to the ice" + where);
+        w.applyLanguage(base);
+        check(element("guest-rite").textContent === "" && element("guest-loud").textContent === texts[base].yes && !doc.querySelector("#content .old"), "Something of the service is left" + where);
+        w.guestShow(null);
+    }
+    w.applyLanguage("de");
     await doc.fonts.load('20px "Teko"', "हिन्दी");
     check([...doc.fonts].some(f => f.family.includes("Teko") && f.status === "loaded"), "Font for Hindi");
     await doc.fonts.load('20px "Jersey 10"', "ĉĝĥĵŝ");
@@ -382,7 +406,8 @@ async function run() {
             const box = element(part).getBoundingClientRect();
             check(box.top >= asked.top && box.bottom <= asked.bottom && box.height > 40 && element(part).scrollWidth <= element(part).clientWidth + 1, "Drunk " + id + " " + part);
         }
-        check(element("drunk-text").getBoundingClientRect().height < 80, "Drunk in one line " + id);
+        const line = element("drunk-text"), lines = line.children.length ? [...line.children] : [line];   // Hebrew and Greek: the old text and what it means
+        check(lines.every(l => l.getBoundingClientRect().height < 80), "Drunk in one line " + id);
     }
     w.applyLanguage("de");
     for (const answer of ["drunk-yes", "drunk-no"]) {

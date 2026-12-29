@@ -126,6 +126,7 @@ const LANGUAGES = [
     {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
     {id: "eo", locale: "de-DE"},                                         // and maybe no Esperanto
     {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true},   // js/nerds.js
+    {id: "hbo", fun: true}, {id: "grc", fun: true},                      // js/mass.js
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
 
@@ -309,7 +310,9 @@ function applyLanguage(id, first) {
     document.documentElement.lang = fun && lang !== "tlh" ? baseLang : lang;
     document.documentElement.classList.toggle("fun", !!fun);
     document.documentElement.classList.toggle("code", NERD_CODE.includes(lang));
-    document.querySelectorAll("[data-text]").forEach(function (e) { e.innerText = t(e.dataset.text); });
+    document.documentElement.classList.toggle("mass", lang in MASS_LANGS);
+    document.querySelectorAll("[data-text]").forEach(fillText);
+    renderRite();
     document.querySelectorAll("[data-title]").forEach(function (e) { e.title = t(e.dataset.title); });
     document.querySelectorAll("[data-ingredients]").forEach(function (e) { e.innerText = ingredientList(JSON.parse(e.dataset.ingredients)); });
     document.querySelectorAll("[data-drink]").forEach(function (e) { e.innerText = drinkLabel(e.dataset.drink); });
@@ -760,7 +763,7 @@ function generateButton(drink) {
     return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") +
         (drink.id === JOKE_ID || drink.id === FILM_ID ? " loud" : "") + (drink.id === FILM_ID ? " new" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
-        (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + escapeHtml(drink.name)
+        (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + textHtml(drink.id)
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === JOKE_ID ? '<div class="ingredients" data-text="jokeDare">' + escapeHtml(t("jokeDare")) + "</div>" : "") +
@@ -1939,7 +1942,8 @@ function renderLive() {
     if (i.className !== icon) i.className = icon;   // setting it again would restart the spinning
     set("live-text", view[1]);
     set("live-ml", view[2]);
-    set("live-hint", view[3]);
+    let rite = riteHint(view[3]);
+    if (rite) document.getElementById("live-hint").innerHTML = rite; else set("live-hint", view[3]);
     let list = document.getElementById("live-list");
     list.className = live.items.length > 6 ? "many" : live.items.length < 5 ? "few" : "";
     list.innerHTML = live.items.map(liveRow).join("");

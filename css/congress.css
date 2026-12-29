@@ -1,7 +1,8 @@
 /*
  * Congress design for Hector9000 – based on the 40C3 "Model Citizens"
  * styleguide (CC0): https://events.ccc.de/congress/2026/infos/styleguide/
- * Fonts: Jersey 10 (SIL OFL 1.1), Hack (MIT), Teko (SIL OFL 1.1, only Devanagari for Hindi) – licenses in fonts/congress/.
+ * Fonts: Jersey 10 (SIL OFL 1.1), Hack (MIT), Teko (SIL OFL 1.1, only Devanagari for Hindi),
+ * Cardo (SIL OFL 1.1, only ancient Greek and Hebrew) – licenses in fonts/congress/.
  *
  * Every colour comes from the theme tokens below. The themes follow the
  * colour examples and dark/light interfaces from the styleguide.
@@ -72,6 +73,25 @@
     font-style: normal;
     size-adjust: 122%;
     unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+
+/* ancient Greek and Hebrew with all their signs, made for old texts (js/mass.js) */
+@font-face {
+    font-family: "Cardo";
+    src: url("../fonts/congress/cardo-greek-400-normal.woff2") format("woff2");
+    unicode-range: U+0370-03FF;
+}
+
+@font-face {
+    font-family: "Cardo";
+    src: url("../fonts/congress/cardo-greek-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+    font-family: "Cardo";
+    src: url("../fonts/congress/cardo-hebrew-400-normal.woff2") format("woff2");
+    unicode-range: U+0020, U+0591-05F4, U+FB1D-FB4F;
 }
 
 /* ---------- palette (styleguide sRGB values) ---------- */
@@ -343,6 +363,96 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     margin-bottom: -0.3em;
 }
 
+/* ---------- ancient Hebrew and Greek (js/mass.js): the old text, below it what it means ---------- */
+.old {
+    display: block;
+    font-family: "Cardo", serif !important;
+    font-size: 0.85em;
+    line-height: 1.25;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.now {
+    display: block;
+    font-size: 0.6em;
+    line-height: 1.05;
+}
+
+#guest-langs .old, #lang-list .old {
+    font-size: 0.7em;
+}
+
+#guest-langs > div:has(.old), #lang-list > div:has(.old) {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 5vh;
+}
+
+#guest-rite {
+    display: none;
+}
+
+.mass .asking:not(.asking-lang) #guest-rite {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 2vw;
+    margin-bottom: 1vh;
+    font-size: 6vh;
+}
+
+.mass #guest-rite > .now {
+    font-size: 0.85em;
+}
+
+.mass #guest-text {
+    font-size: 9vh;
+    margin-bottom: 3vh;
+}
+
+.mass #guest-buttons > div {
+    padding: 0 1vw;
+}
+
+#lang-list > div:has(.old) {
+    align-items: flex-start;
+}
+
+/* low buttons */
+.mass #wizard-buttons > div {
+    flex-direction: column;
+    font-size: 4.5vh;
+}
+
+.mass #wizard-buttons .old {
+    line-height: 1.1;
+}
+
+.mass :is(#wizard-buttons, #DM_buttons, #cup-back, #live-close) .now {
+    font-size: 0.75em;
+}
+
+.mass .wizard-name {
+    font-size: 7vh;
+}
+
+.mass #DM_recipe :is(.old, .now) {
+    text-align: left;
+    font-size: 1em;
+}
+
+.mass #live-hint > span {
+    display: inline;
+    font-size: 1em;
+    margin-right: 1vw;
+}
+
+.mass #thanks-overlay {
+    flex-direction: column;
+    font-size: min(20vh, 12vw);
+}
+
 /* blinking switched off: struck through */
 #calm-but {
     position: relative;
@@ -549,6 +659,10 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 .code .button.listed.many:not(.flag-ua) > .name {
     font-size: 4.2vh;
     line-height: 0.9;
+}
+
+.mass .button.listed.many:not(.flag-ua) > .name {
+    font-size: 4.8vh;
 }
 
 .code .many > .ingredients {
@@ -2484,7 +2598,7 @@ html.rot180 #secret-exit {
 }
 
 .nerds #guest-langs > .other {
-    grid-column: span 2;
+    grid-column: span 3;
 }
 
 #guest-langs > .other:not(:active) {
@@ -2497,10 +2611,6 @@ html.rot180 #secret-exit {
 
 .other > i {
     margin-right: 2vh;
-}
-
-.nerds #guest-langs {
-    grid-template-columns: repeat(3, 1fr);
 }
 
 #guest-langs > div {
