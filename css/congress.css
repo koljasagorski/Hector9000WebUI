@@ -171,7 +171,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -202,7 +202,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -1626,7 +1626,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-update, #mod-scale {
+#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -2915,4 +2915,162 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
 
 @keyframes blue-recover {
     from { transform: scaleX(0); }
+}
+
+/* worth and expected donations (js/stock.js) */
+#stats-money > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#stats-money {
+    font-size: 3.4vh;
+    line-height: 1.25;
+}
+
+/* stock and shopping (js/stock.js) */
+#stock-title {
+    flex: none;
+    margin: 0;
+    font-size: 6vh;
+}
+
+#stock-note {
+    margin: auto 0;
+    font-size: 6vh;
+    text-align: center;
+}
+
+#stock-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.stock-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 1.5vh;
+    min-height: 10vh;
+    border-bottom: 1px solid var(--accent);
+    font-size: 4vh;
+    text-align: right;
+}
+
+.stock-row:not(.stock-head):active {
+    background-color: var(--muted);
+}
+
+.stock-row > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stock-row > div:first-child {
+    text-align: left;
+}
+
+.stock-head {
+    position: sticky;
+    top: 0;
+    background-color: var(--bg);
+    font-size: 2.9vh;
+    line-height: 1.2;
+}
+
+.stock-buy, .stock-warn {
+    padding: 1vh;
+    border: var(--border) solid var(--accent);
+    white-space: nowrap;
+}
+
+.stock-warn {
+    border-style: dashed;
+    font-size: 3.2vh;
+    white-space: normal;
+}
+
+#stock-entry {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 3vh;
+}
+
+#stock-form {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
+}
+
+#stock-kinds {
+    flex: none;
+    display: flex;
+    gap: 1.5vh;
+    height: 11vh;
+}
+
+#stock-kinds > .CM_button {
+    flex: 1;
+    min-width: 0;
+    font-size: 4.2vh;
+}
+
+#stock-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5vh;
+}
+
+.stock-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 12vh;
+    padding: 0 2vh;
+    border: var(--border) solid var(--muted);
+    font-size: 4.2vh;
+}
+
+.stock-field.now {
+    border-color: var(--accent);
+}
+
+.stock-value {
+    font-size: 7vh;
+}
+
+#stock-hint {
+    font-size: 3.8vh;
+    line-height: 1.2;
+}
+
+#stock-keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5vh;
+}
+
+#stock-keys > .CM_button {
+    font-size: 7vh;
+}
+
+#stock-buttons {
+    flex: none;
+    display: flex;
+    gap: 3vh;
+    height: 11vh;
+}
+
+#stock-buttons > .CM_button {
+    flex: 1;
+    font-size: 5vh;
+}
+
+#stock-buttons > #stock-undo {
+    font-size: 3.8vh;
 }

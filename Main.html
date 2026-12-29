@@ -33,6 +33,7 @@
     <script src="js/thanks.js"></script>
     <script src="js/wander.js"></script>
     <script src="js/settings.js"></script>
+    <script src="js/stock.js"></script>
     <script src="js/simple.js"></script>
     <link href="css/fontawesome/fontawesome.css" rel="stylesheet" type="text/css"/>
     <link href="css/congress.css" rel="stylesheet" type="text/css">
@@ -332,6 +333,10 @@
                         <div data-text="own">Eigene Cocktails</div>
                         <div class="CM_desc" data-text="d_own"></div>
                     </div>
+                    <div class="CM_button" onclick="openStock()">
+                        <div data-text="stock">Bestand &amp; Einkauf</div>
+                        <div class="CM_desc" data-text="d_stock"></div>
+                    </div>
                     <div class="CM_button" onclick="openStats()">
                         <div data-text="stats">Statistik</div>
                         <div class="CM_desc" data-text="d_stats"></div>
@@ -418,8 +423,28 @@
                 <div id="stats-tiles"></div>
                 <div id="stats-rankings"></div>
                 <div id="stats-more"></div>
+                <div id="stats-money"></div>
             </div>
             <div class="CM_button loud" id="stats-back" onclick="closeStats()"><div data-text="toSettings">Zurück</div></div>
+        </div>
+        <!-- What is there, what to buy, and new entries, filled by renderStock() (js/stock.js) -->
+        <div class="inv" id="mod-stock">
+            <h1 id="stock-title"></h1>
+            <div id="stock-note"></div>
+            <div id="stock-list"></div>
+            <div class="inv" id="stock-entry">
+                <div id="stock-form">
+                    <div id="stock-kinds"></div>
+                    <div id="stock-fields"></div>
+                    <div id="stock-hint"></div>
+                </div>
+                <div id="stock-keys"></div>
+            </div>
+            <div id="stock-buttons">
+                <div class="CM_button" onclick="stockBack()"><div data-text="toSettings">Zurück</div></div>
+                <div class="inv" id="stock-undo" onclick="undoStock()"><div id="stock-undo-text"></div></div>
+                <div class="inv" id="stock-save" onclick="saveStock()"><div data-text="save">Speichern</div></div>
+            </div>
         </div>
         <!-- How the update goes (js/update.js) -->
         <div class="inv" id="mod-update">

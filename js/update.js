@@ -155,7 +155,7 @@ function updatePause() {
     return [MM_State.CLOSED, MM_State.RUNNING].includes(MM_status) && DM_status !== DM_State.OPENING && DM_status !== DM_State.CLOSING
         && !live && !machineBusy && !pump && !thanksOverlay
         && !(updateVisible() && ["ask"].concat(UPDATE_PENDING).includes(updateShown))
-        && !(ownUnsaved() && secondsIdle() < UPDATE.editS);
+        && !((ownUnsaved() || stockUnsaved()) && secondsIdle() < UPDATE.editS);
 }
 
 // the update takes the place of whatever is on the display

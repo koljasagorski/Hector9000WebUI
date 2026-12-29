@@ -855,7 +855,7 @@ function openModal() {
 function hidePanels() {
     stopWander();
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-update", "mod-scale"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-stock", "mod-update", "mod-scale"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -878,7 +878,7 @@ function closeModal() {
 
 function closeEitherModal() {
     if (wanderTimer !== null || drunkSettles()) return;   // somebody tried to catch the button and missed it
-    if (MM_status === MM_State.RUNNING && !ownUnsaved()) {
+    if (MM_status === MM_State.RUNNING && !ownUnsaved() && !stockUnsaved()) {
         if (DM_status !== DM_State.CLOSED) {
             closeDrinkModal();
         } else {
@@ -2156,6 +2156,10 @@ function handleMessage(topic, payload) {
         closedStatsArrived(payload);
         return;
     }
+    if (topic === TopicStock + "/return") {   // long
+        stockArrived(payload);
+        return;
+    }
     if (topic === TopicTalks) {   // every minute, and long
         talksArrived(payload);
         return;
@@ -2176,6 +2180,8 @@ function handleMessage(topic, payload) {
         ownArrived(payload);
     } else if (topic === TopicOwnSave + "/return") {
         ownSaved("save", payload);
+    } else if (topic === TopicStockSave + "/return") {
+        stockSaved(payload);
     } else if (topic === TopicOwnDelete + "/return") {
         ownSaved("delete", payload);
     } else if (topic === TopicIngredients + "/return") {
@@ -2248,6 +2254,8 @@ function onConnect() {
     mqtt.subscribe(TopicChatText);
     mqtt.subscribe(TopicNoAlcohol, {qos: 1});
     mqtt.subscribe(TopicStats + "/return");
+    mqtt.subscribe(TopicStock + "/return");
+    mqtt.subscribe(TopicStockSave + "/return");
     mqtt.subscribe(TopicAlcohol + "/return", {qos: 1});
     mqtt.subscribe(TopicOwnDrinks + "/return");
     mqtt.subscribe(TopicOwnSave + "/return", {qos: 1});

@@ -22,6 +22,7 @@ const STATS = {             // an object, so that tests can shorten the times
 const testStats = JSON.stringify({
     today: 84, today_ml: 15960, yesterday: 131, last_hour: 12, since_last_s: 260, total: 512, total_ml: 97300, alcoholic: 338,
     best_day: {date: "2026-12-26", count: 131},
+    money: {income_cents: 170000, income_today_cents: 27800, used_cents: 43148, used_today_cents: 9800, stock_cents: 26138, unpriced: ["Gin", "Lemon Juice"], priced: 7},
     drinks: [["Kyjiw Mule", 118], ["Tschunk", 97], ["Gin & Tonic", 74], ["Tequila Sunrise", 51], ["Virgin Sunrise", 38]].map(function (d) { return {name: d[0], count: d[1]}; }),
     ingredients: [["Ginger Ale", 24300], ["Orange Juice", 21800], ["Mate", 14900], ["Tonic Water", 9100], ["Vodka", 8200]].map(function (i) { return {name: i[0], ml: i[1]}; })
 });
@@ -122,12 +123,15 @@ function statsRanking(key, rows) {
 function renderStats(s) {
     document.getElementById("stats-tiles").innerHTML = statsTile("statToday", s.today, s.today_ml) + statsTile("statHour", s.last_hour) +
         statsTile("statYesterday", s.yesterday) + statsTile("statTotal", s.total, s.total_ml);
+    let money = stockMoney(s.money), rows = money.length ? 3 : 5;      // js/stock.js; its lines need the room of two rows
     document.getElementById("stats-rankings").innerHTML =
-        statsRanking("statDrinks", s.drinks.map(function (d) { return [d.name, d.count, statsNumber(d.count)]; })) +
-        statsRanking("statIngredients", s.ingredients.map(function (i) { return [ingredientName(i.name), i.ml, statsLiters(i.ml)]; }));
+        statsRanking("statDrinks", s.drinks.slice(0, rows).map(function (d) { return [d.name, d.count, statsNumber(d.count)]; })) +
+        statsRanking("statIngredients", s.ingredients.slice(0, rows).map(function (i) { return [ingredientName(i.name), i.ml, statsLiters(i.ml)]; }));
     let more = [];
     if (typeof s.since_last_s === "number") more.push(t("statLast").replace("{n}", statsSince(s.since_last_s)));
     if (s.best_day) more.push(statsBestDay(s.best_day));
     more.push(t("statAlcohol").replace("{n}", statsNumber(Math.round(100 * s.alcoholic / s.total))));
-    document.getElementById("stats-more").innerHTML = more.map(function (m) { return "<div>" + escapeHtml(m) + "</div>"; }).join("");
+    let lines = function (id, texts) { document.getElementById(id).innerHTML = texts.map(function (m) { return "<div>" + escapeHtml(m) + "</div>"; }).join(""); };
+    lines("stats-more", more);
+    lines("stats-money", money);
 }
