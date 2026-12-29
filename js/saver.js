@@ -83,6 +83,7 @@ function startSaver() {
     line.id = "saver-line";
     fact.id = "saver-fact";
     donate.id = "saver-donate";
+    donate.dataset.text = "donate";     // the language may change while it runs (js/away.js)
     donate.innerText = t("donate");
     code.src = "media/donate.svg";
     line.append(fact, donate, code);

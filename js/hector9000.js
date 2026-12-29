@@ -178,7 +178,7 @@ const TEXT = {
         password: "Password", wrongPassword: "Wrong password", cancel: "Cancel", del: "Del",
         settings: "Settings", dry: "Dry", clean: "Clean", stopAll: "Stop", stopSent: "Stop sent",
         closeValves: "Close all valves", openValves: "Open all valves",
-        color: "Color", themeTitle: "Change colors", reload: "Reload", close: "Close",
+        color: "Colour", themeTitle: "Change colours", reload: "Reload", close: "Close",
         reboot: "Reboot", rebootConfirm: "Tap again to reboot", rebooting: "Rebooting …",
         rebootOffline: "No reboot: not connected", rebootFailed: "Reboot failed",
         rebootMissing: "Reboot did not happen",
@@ -215,7 +215,8 @@ const TEXT = {
         cupGo: "Yes, go on", cupStop: "Cup stop: {n}", cupStopOff: "Cup stop: off"
     }
 };
-// Ingredient names come from the backend database, in German or in English. Others stay as they are.
+// Ingredient names come from the backend database, in German or in English; name: what it says there, if that is
+// neither. Others stay as they are (Cointreau, Ginger Ale).
 const INGREDIENTS = [
     {de: "Orangensaft", en: "Orange Juice", es: "Zumo de naranja", it: "Succo d'arancia", nl: "Sinaasappelsap", tr: "Portakal suyu", hi: "संतरे का जूस", la: "Sucus aurantii", eo: "Oranĝa suko"},
     {de: "Ananassaft", en: "Pineapple Juice", es: "Zumo de piña", it: "Succo d'ananas", nl: "Ananassap", tr: "Ananas suyu", hi: "अनानास का जूस", la: "Sucus ananasae", eo: "Ananasa suko"},
@@ -223,9 +224,13 @@ const INGREDIENTS = [
     {de: "Limettensaft", en: "Lime Juice", es: "Zumo de lima", it: "Succo di lime", nl: "Limoensap", tr: "Misket limonu suyu", hi: "लाइम का जूस", la: "Sucus limettae", eo: "Limea suko"},
     {de: "Zitronensaft", en: "Lemon Juice", es: "Zumo de limón", it: "Succo di limone", nl: "Citroensap", tr: "Limon suyu", hi: "नींबू का जूस", la: "Sucus limonis", eo: "Citrona suko"},
     {de: "Limette", en: "Lime", es: "Lima", it: "Lime", nl: "Limoen", tr: "Misket limonu", hi: "लाइम", la: "Limetta", eo: "Limeo"}, {de: "Himbeere", en: "Raspberry", es: "Frambuesa", it: "Lampone", nl: "Framboos", tr: "Ahududu", hi: "रास्पबेरी", la: "Rubum Idaeum", eo: "Frambo"},
-    {de: "Kokos", en: "Cocos", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi", hi: "नारियल", la: "Cocos", eo: "Kokoso"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom", hi: "रम", la: "Rhomium", eo: "Rumo"},
+    {name: "Cocos", de: "Kokos", en: "Coconut", es: "Coco", it: "Cocco", nl: "Kokos", tr: "Hindistan cevizi", hi: "नारियल", la: "Cocos", eo: "Kokoso"}, {de: "Rum", en: "Rum", es: "Ron", it: "Rum", nl: "Rum", tr: "Rom", hi: "रम", la: "Rhomium", eo: "Rumo"},
     {de: "Gin", en: "Gin", es: "Ginebra", it: "Gin", nl: "Gin", tr: "Cin", hi: "जिन", la: "Gin", eo: "Ĝino"}, {de: "Tonic Water", en: "Tonic Water", es: "Tónica", it: "Acqua tonica", nl: "Tonic", tr: "Tonik", hi: "टॉनिक वॉटर", la: "Aqua tonica", eo: "Tonika akvo"},
-    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin", hi: "ग्रेनाडीन", la: "Granatina", eo: "Grenadino"}
+    {de: "Grenadine", en: "Grenadine", es: "Granadina", it: "Granatina", nl: "Grenadine", tr: "Grenadin", hi: "ग्रेनाडीन", la: "Granatina", eo: "Grenadino"},
+    {de: "Wodka", en: "Vodka", es: "Vodka", it: "Vodka", nl: "Wodka", tr: "Votka", hi: "वोडका", la: "Vodka", eo: "Vodko"},
+    {de: "Tequila", en: "Tequila", es: "Tequila", it: "Tequila", nl: "Tequila", tr: "Tekila", hi: "टकीला", la: "Tequila", eo: "Tekilo"},
+    {name: "Cachaca", de: "Cachaça", en: "Cachaça", es: "Cachaza", it: "Cachaça", nl: "Cachaça", tr: "Cachaça", hi: "कशासा", la: "Cachaça", eo: "Kaĉaco"},
+    {name: "Coke", de: "Cola", en: "Cola", es: "Cola", it: "Cola", nl: "Cola", tr: "Kola", hi: "कोला", la: "Cola", eo: "Kolao"}
 ];
 // What the ingredients are called in the backend, lower case. The code comes first.
 const INGREDIENT_NAMES = [
@@ -283,15 +288,20 @@ function t(key) {
 }
 
 function ingredientName(name) {
-    let known = INGREDIENTS.find(function (i) { return i.de === name || i.en === name; });
+    let known = INGREDIENTS.find(function (i) { return i.name === name || i.de === name || i.en === name; });
     return known ? known[baseLang] : name;
 }
 
-function applyLanguage(id) {
+// first: a new guest answers the very first question. Nobody knows yet what they read besides a language for
+// fun, and the last real language is the one of the guest before them: German, as after a pause.
+function applyLanguage(id, first) {
     if (guestQuestion === "downloads" && id !== "pirate") guestShow(null);   // only pirates are asked that
     lang = id;
     let fun = LANGUAGES.find(function (l) { return l.id === id; }).fun;
-    if (fun && id !== "tlh" && baseLang === "hi") baseLang = "en";   // Leetspeak and code need Latin letters
+    if (fun && first) baseLang = LANGUAGES[0].id;
+    // The texts for fun exist in German and English, what they leave out must not be in a third language.
+    // Klingon is one of its own, Leetspeak is made from any language with Latin letters.
+    if (fun && !germanBase() && (id === "leet" ? baseLang === "hi" : id !== "tlh")) baseLang = "en";
     if (!fun) {
         baseLang = id;
         saveSetting(LANG_KEY, id);

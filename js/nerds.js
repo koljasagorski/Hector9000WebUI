@@ -19,6 +19,7 @@ TEXT.python = {
     wizSweet: 'input("{}")', wizFizzy: 'input("{}")', wizStrong: 'input("{}")', wizAwake: 'input("{}")', wizSpirit: 'input("{}")',
     wizSweetYes: '"{}"', wizSweetNo: '"{}"', wizFizzyYes: '"{}"', wizFizzyNo: '"{}"',
     wizStrongYes: '"{}"', wizStrongNo: '"{}"', wizAwakeYes: '"{}"', wizAwakeNo: '"{}"',
+    askIce: 'input("{}")', askWantIce: 'input("{}")', putIce: 'print("{}")', iceDone: "return True", askDrunk: 'input("{}")',
     thanks: 'print("{}")'
 };
 TEXT.sql = {
@@ -33,6 +34,7 @@ TEXT.sql = {
     wizSweet: "SELECT '{}';", wizFizzy: "SELECT '{}';", wizStrong: "SELECT '{}';", wizAwake: "SELECT '{}';", wizSpirit: "SELECT '{}';",
     wizSweetYes: "= '{}'", wizSweetNo: "= '{}'", wizFizzyYes: "= '{}'", wizFizzyNo: "= '{}'",
     wizStrongYes: "= '{}'", wizStrongNo: "= '{}'", wizAwakeYes: "= '{}'", wizAwakeNo: "= '{}'",
+    askIce: "SELECT '{}';", askWantIce: "SELECT '{}';", putIce: ["INSERT INTO becher VALUES ('Eis');", "INSERT INTO cup VALUES ('ice');"], iceDone: "COMMIT;", askDrunk: "SELECT '{}';",
     thanks: "COMMIT; -- {}"
 };
 TEXT.terminal = {
@@ -43,6 +45,7 @@ TEXT.terminal = {
     wizard: "man drinks | less", wizardOf: "[{n}/{all}]", wizardAny: "/dev/random", wizardBack: "cd ..",
     wizardMenu: "ls -la", wizardAgain: "!!", wizardResult: ["drinks | grep du", "drinks | grep you"], wizardBest: "head -n 1",
     wizSweet: 'read -p "{}"', wizFizzy: 'read -p "{}"', wizStrong: 'read -p "{}"', wizAwake: 'read -p "{}"', wizSpirit: 'read -p "{}"',
+    askIce: 'read -p "{}"', askWantIce: 'read -p "{}"', putIce: 'echo "{}"', iceDone: "[ OK ] {}", askDrunk: 'read -p "{}"',
     thanks: 'echo "{}"'
 };
 TEXT.pirate = {
@@ -62,6 +65,15 @@ TEXT.pirate = {
     wizSweet: ["Magste's süß, Matrose?", "D'ye like it sweet, matey?"], wizFizzy: ["Soll's schäumen wie die See?", "Foamin' like the sea?"],
     wizStrong: ["Wie viel Wumms?", "How much cannon?"], wizStrongYes: ["Volle Breitseite", "Full broadside"], wizStrongNo: ["Sanfte Brise", "Gentle breeze"],
     wizAwake: ["Musste noch Wache schieben?", "Standin' watch tonight?"], wizSpirit: ["Aus welchem Fass?", "From which barrel?"],
+    wizSweetYes: ["Aye, süß!", "Aye, sweet!"], wizSweetNo: ["Nee, lieber herb", "Nay, not sweet"],
+    wizFizzyYes: ["Aye, mit Schaumkronen", "Aye, with foam"], wizFizzyNo: ["Nee, stille See", "Nay, still waters"],
+    wizAwakeYes: ["Aye, mit Koffein", "Aye, caffeine"], wizAwakeNo: ["Nee, ab inne Koje", "Nay, off to me bunk"],
+    askIce: ["Schon Eisberge im Becher?", "Icebergs in yer mug already?"], askWantIce: ["Willste Eis, Matrose?", "D'ye want ice, matey?"],
+    putIce: ["Eis an Bord! Rin in den Becher damit!", "Ice aboard! Put it in yer mug now!"], iceDone: ["Aye, is' drin!", "Aye, 'tis in!"],
+    askDrunk: ["Haste einen sitzen?", "Be ye drunk?"], jokeDare: ["Traust dich, Landratte?", "D'ye dare, landlubber?"],
+    goneNote: ["Fass is' leer", "Barrel be empty"], allEmpty: ["Alle Fässer leer, arrr!", "All barrels be empty, arrr!"],
+    tasteTitle: ["So schmeckt die Beute", "How the loot tastes"], sorry: ["Arrr, tut mir leid!", "Arrr, sorry matey!"],
+    blueMessage: ["Dein Grog is' fertig. Hector muss kurz Luft holen.", "Yer grog be ready. Hector needs to catch his breath."],
     thanks: ["Arrr! Danke für die Dublonen!", "Arrr! Thanks fer the doubloons!"]
 };
 
@@ -80,6 +92,15 @@ TEXT.bork = {
     wizardAgain: ["Nøchmal, bork!", "Again, bork!"], wizardResult: ["Smørrebrød! Für dich!", "Smørrebrød! Før yøu!"], wizardBest: ["Bestes Bork", "Best bork"],
     wizSweet: ["Süßi süßi, bork?", "Sveety sveety, bork?"], wizFizzy: ["Blubbi blubbi, bork?", "Bubbly bubbly, bork?"],
     wizStrong: ["Vie stark, bork?", "Høw strøng, bork?"], wizAwake: ["Wachi wachi, bork?", "Vakey vakey, bork?"], wizSpirit: ["Was in den Tøpf?", "Vhat in zee pøt?"],
+    wizSweetYes: ["Ja, süßi!", "Ja, sveety!"], wizSweetNo: ["Nø, nicht süßi", "Nø, nøt sveety"],
+    wizFizzyYes: ["Ja, blubbi!", "Ja, bubbly!"], wizFizzyNo: ["Nø blubbi", "Nø bubbly"], wizStrongYes: ["Børk! Stark!", "Børk! Strøng!"], wizStrongNo: ["Bissi bork", "Leettle bork"],
+    wizAwakeYes: ["Ja, mit Køffein", "Ja, cåffeine"], wizAwakeNo: ["Nø Køffein", "Nø cåffeine"],
+    askIce: ["Schøn Eis im Becher, bork?", "Ice in zee cup ålready, bork?"], askWantIce: ["Eisi eisi, bork?", "Vant zee ice, bork?"],
+    putIce: ["Jetzt Eis in den Becher, bork!", "Nøw put zee ice in zee cup, bork!"], iceDone: ["Færtig, bork!", "Døne, bork!"],
+    askDrunk: ["Betrunki, bork?", "Drunky, bork?"], jokeDare: ["Traust du di, bork?", "Dare yøu, bork?"],
+    goneNote: ["Zutåt fehlt, bork", "Nø ingredient, bork"], allEmpty: ["Ålles leer, bork!", "Åll empty, bork!"],
+    tasteTitle: ["Sø schmeckt's, bork", "Høw it tastes, bork"], sorry: ["Tut mir leid, bork!", "Sø sørry, bork!"],
+    blueMessage: ["Dein Drink ist færtig. Hector braucht ein Päuschen, bork.", "Yøur drink is ready. Hector needs a leettle rest, bork."],
     thanks: ["Danke für die Spende, bork bork!", "Thanks før zee dønatiøn, bork bork!"]
 };
 
@@ -87,9 +108,9 @@ const NERD_CODE = ["python", "sql", "terminal"];   // upper and lower case matte
 const NERD_PAGE = {de: "Nerd-Modus", en: "Nerd mode"};
 
 // [German, English] and "{}", see above
-function funText(id, key) {
+function funText(id, key, german) {
     let text = TEXT[id][key];
-    if (Array.isArray(text)) text = text[germanBase() ? 0 : 1];
+    if (Array.isArray(text)) text = text[(german === undefined ? germanBase() : german) ? 0 : 1];
     return text.replace("{}", function () { return TEXT[baseLang][key]; });
 }
 

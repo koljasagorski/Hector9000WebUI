@@ -119,7 +119,7 @@ function guestButton() {
 
 function guestLanguage(id) {
     if (guestQuestion !== "language" || clock() - guestSince < GUEST.tapMs) return;
-    changeLanguage(id);
+    changeLanguage(id, true);
     guestShow("alcohol");
 }
 
