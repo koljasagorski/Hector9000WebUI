@@ -39,6 +39,14 @@ same way and are neither stored nor counted; after a yes the LED strip is blue a
 The menu is in a new random order for every guest as well and keeps it until the next one comes. The wizard stays first, the
 joke "AfD" on the first page and Doom last.
 
+#### The film of "Don Hector"
+
+"Don Hector" stands in the menu but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
+the bell in the film (`js/film.js`). Nothing is mixed. When it is over, or after a tap, the page is back at its first question. The
+film is `media/don-hector.mp4`. Another one can be uploaded as MP4 on `/admin`, "Einstellungen", and takes its place; the statistics
+service gives it only to the display of the same machine. `FILM.strokes` holds the seconds of the strokes, they fit one
+film only. If the bell is early or late, move it on `/admin`. For a Raspberry Pi 3: H.264, at most 854x480.
+
 #### Screen saver
 
 Three minutes after Hector went idle (30 s without a touch) the clips in `media/saver/` run for
