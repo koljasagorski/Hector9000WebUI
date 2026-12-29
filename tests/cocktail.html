@@ -1035,7 +1035,7 @@ async function run() {
         check(menu().slice(0, 6).join().endsWith("film-hector,joke-afd") && menu()[0] === "wizard", "Both on the first page: " + menu());
         const label = e => w.getComputedStyle(e, "::after").content;
         check(joke && hector && [joke, hector].every(e => e.classList.contains("loud") && !e.classList.contains("alc")), "Green for adult = " + adult);
-        check(label(hector) === '"NEW"' && label(joke) === "none", "Flag: " + label(hector) + label(joke));
+        check(label(hector) === '"NEW"' && w.getComputedStyle(joke, "::after").backgroundImage.includes("media/vomit.svg"), "Flag: " + label(hector) + label(joke));
         for (const n of [0, 1, 2, 30]) {
             w.eval(`guestRedraw(JSON.stringify({drinks: Array.from({length: ${n}}, (_, i) => Object.assign({}, testDrinks.find(d => !d.alcohol), {id: 100 + i}))}))`);
             check(["film-hector", "joke-afd"].every(id => menu().indexOf(id) >= 0 && menu().indexOf(id) < 6), n + " drinks: " + menu());
