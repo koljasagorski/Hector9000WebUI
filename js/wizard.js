@@ -205,12 +205,12 @@ function renderWizard() {
     if (!wizard) return;
     let set = function (id, html) { document.getElementById(id).innerHTML = html; };
     let button = function (key, action) {
-        return '<div onclick="' + action + '">' + escapeHtml(t(key)) + "</div>";
+        return '<div onclick="' + action + '">' + textHtml(key) + "</div>";
     };
     let choices = document.getElementById("wizard-choices");
     if (wizard.best) {
         set("wizard-step", "");
-        set("wizard-text", escapeHtml(t("wizardResult")));
+        set("wizard-text", textHtml("wizardResult"));
         choices.className = "result";
         choices.innerHTML = wizard.best.map(wizardCard).join("");
         set("wizard-buttons", button("wizardBack", "wizardBack()") + button("wizardAgain", "wizardRestart()") + button("wizardMenu", "wizardLeave()"));
@@ -218,10 +218,10 @@ function renderWizard() {
     }
     let n = wizard.answers.length, q = wizard.questions[n];
     set("wizard-step", escapeHtml(t("wizardOf").replace("{n}", n + 1).replace("{all}", wizard.questions.length)));
-    set("wizard-text", escapeHtml(t(q.text)));
+    set("wizard-text", textHtml(q.text));
     choices.className = q.options.length === 4 ? "many four" : q.options.length > 4 ? "many" : "";
     choices.innerHTML = q.options.map(function (o, i) {
-        return '<div onclick="wizardAnswer(' + i + ')">' + escapeHtml(o.text ? t(o.text) : ingredientName(o.name)) + "</div>";
+        return '<div onclick="wizardAnswer(' + i + ')">' + (o.text ? textHtml(o.text) : escapeHtml(ingredientName(o.name))) + "</div>";
     }).join("");
     set("wizard-buttons", button("wizardBack", "wizardBack()") + button("wizardAny", "wizardAnswer(null)"));
 }

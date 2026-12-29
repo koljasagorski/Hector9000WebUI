@@ -52,7 +52,7 @@ function showThanks() {
     if (live) live.thanked = true;
     thanksOverlay = document.createElement("div");
     thanksOverlay.id = "thanks-overlay";
-    thanksOverlay.innerText = t("thanks");
+    thanksOverlay.innerHTML = textHtml("thanks");
     thanksOverlay.onclick = function () {
         if (clock() - thanksSince >= LIVE_MS.settle) stopThanks();   // not with the second tap of a double tap on "close"
     };
