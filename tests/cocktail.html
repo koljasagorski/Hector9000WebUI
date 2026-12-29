@@ -877,7 +877,7 @@ async function run() {
         const [joke, hector] = ["joke-afd", "film-hector"].map(id => doc.querySelector(`.button[d_id="${id}"]`));
         const label = e => w.getComputedStyle(e, "::after").content;
         check(joke && hector && [joke, hector].every(e => e.classList.contains("loud") && !e.classList.contains("alc")), "Green for adult = " + adult);
-        check(label(hector) === '"New"' && label(joke) === "none", "Flag: " + label(hector) + label(joke));
+        check(label(hector) === '"NEW"' && label(joke) === "none", "Flag: " + label(hector) + label(joke));
     }
     // the film: no drink, the bell follows the time of the video, then the first question again
     w.eval('live = null; machineBusy = false; MM_status = MM_State.CLOSED; filmInfo = {size: 1, version: 1, offset_ms: 100}');
