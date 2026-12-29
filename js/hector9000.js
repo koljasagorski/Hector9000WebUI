@@ -78,7 +78,10 @@ var testDrinks = [
     ["Gin and Sin", "#FF2050", {gin: 32, lemon: 27, gren: 14, oj: 108}], ["Horny Bull", "#FFD800", {tequila: 46, oj: 127}],
     ["Monkey Gland", "#FF5A46", {gin: 27, oj: 122, gren: 29}], ["Margarita", "#B0FF30", {tequila: 18, lemon: 35, oj: 125}],
     ["Shirley Temple", "#FF1080", {gga: 142, gren: 33}], ["Raspberry Zero", "#FF0060", {oj: 139, lemon: 20, gren: 17}],
-    ["Raspberry Pi", "#E0004D", {oj: 126, lemon: 20, gren: 17, vodka: 15}]
+    ["Raspberry Pi", "#E0004D", {oj: 126, lemon: 20, gren: 17, vodka: 15}],
+    ["Vodka Mate", "#FFB400", {vodka: 30, mate: 145}], ["Gin Buck", "#00FFB0", {gin: 41, lemon: 14, gga: 121}],
+    ["TNT", "#0060FF", {tequila: 41, lemon: 8, tonic: 147}], ["Virgin Mule", "#A0FF80", {lemon: 20, gga: 155}],
+    ["Virgin Tschunk", "#FFE040", {lemon: 15, mate: 160}], ["Sunny Tonic", "#FFA030", {oj: 80, tonic: 100}]
 ].map(function (d, i) {
     let names = {gren: "Grenadine", rum: "Rum", vodka: "Vodka", gin: "Gin", tequila: "Tequila", lemon: "Lemon Juice",
         tonic: "Tonic Water", mate: "Mate", gga: "Ginger Ale", oj: "Orange Juice"};
@@ -765,8 +768,8 @@ function ingredientList(ingredients) {
 const FLAG_DRINK = "Kyjiw Mule";
 
 // the pictures in media/drinks; a drink made on the display, or a new one, gets "other"
-const SYMBOLS = ["caipirinha", "gin-and-sin", "gin-tonic", "horny-bull", "kyjiw-mule", "margarita", "monkey-gland", "raspberry-pi", "raspberry-zero",
-    "screwdriver", "shirley-temple", "tequila-sunrise", "tschunk", "virgin-sunrise"];
+const SYMBOLS = ["caipirinha", "gin-and-sin", "gin-buck", "gin-tonic", "horny-bull", "kyjiw-mule", "margarita", "monkey-gland", "raspberry-pi", "raspberry-zero",
+    "screwdriver", "shirley-temple", "sunny-tonic", "tequila-sunrise", "tnt", "tschunk", "virgin-mule", "virgin-sunrise", "virgin-tschunk", "vodka-mate"];
 
 function symbolFile(name) {
     let file = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-");
