@@ -1,5 +1,4 @@
-// "Nerd-Modus": the languages for fun have their own page behind a button in both language lists, so that
-// the real ones stay easy to find. Klingon and Leetspeak are in js/languages.js, Hebrew and Greek in js/mass.js, the others here.
+// The languages for fun. They stand between the real ones in both language lists, with a dashed frame. Klingon and Leetspeak are in js/languages.js, Hebrew and Greek in js/mass.js, the others here.
 // Here also the names of the drinks change (drinkTitle()), but the words in them stay: everybody has to
 // find their drink again, also one with a name of its own. Ingredients keep their real names (allergies!).
 //
@@ -107,7 +106,6 @@ TEXT.bork = {
 };
 
 const NERD_CODE = ["python", "sql", "terminal"];   // upper and lower case matter, see css/congress.css
-const NERD_PAGE = {de: "Nerd-Modus", en: "Nerd mode"};
 
 // [German, English] and "{}", see above
 function funText(id, key, german) {
@@ -182,21 +180,4 @@ const BOOT_MARKS = {wait: "[    ]", run: "[ .. ]", done: "[ OK ]", failed: "[FAI
 
 function bootMark(state) {
     return lang === "terminal" ? '<span class="boot">' + BOOT_MARKS[state] + "</span>" : "";
-}
-
-//--------- Their page in the two language lists ---------------
-
-const LANGUAGE_LISTS = {guestLanguage: "guest-langs", pickLanguage: "lang-list"};   // what a tap calls: the list
-
-function fillLanguages(action, nerds) {
-    let first = action === "guestLanguage";
-    document.getElementById(LANGUAGE_LISTS[action]).innerHTML = languageButtons(action, first ? undefined : lang, nerds);
-    if (first) document.body.classList.toggle("nerds", nerds);
-}
-
-function nerdPage(action, open) {
-    let first = action === "guestLanguage";
-    if (clock() - (first ? guestSince : langMenuSince) < GUEST.tapMs) return;
-    if (first) guestSince = clock(); else langMenuSince = clock();   // a double tap must not choose a language
-    fillLanguages(action, open);
 }

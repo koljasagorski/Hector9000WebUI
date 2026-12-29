@@ -37,15 +37,15 @@ const GUEST_FIRST = "language";  // its text is in Main.html, the same in every 
 var guestQuestion = GUEST_FIRST; // null = answered
 var guestAdult = false;          // true only after "with alcohol" and "yes"
 var guestMinor = false;          // said "no" to the age: the menu does not tell how to answer again
-var guestLanguages = [];         // the real languages in the order of the first question
+var guestLanguages = [];         // all languages in the order of the first question
 var guestRanks = {};             // drink id -> its random place in the menu of this guest
 var guestSince = 0;              // clock() of the last change of the question; Date.now() can jump back, then no tap would count
 var guestAll = null;             // the complete drink list as it came from the backend
 
 // Another order for every guest, so that no language is always the first. Only a new question shuffles:
-// the buttons must not move under a finger, also not on the way back from the languages for fun.
+// the buttons must not move under a finger.
 function shuffleLanguages() {
-    guestLanguages = LANGUAGES.filter(function (l) { return !l.fun; });
+    guestLanguages = LANGUAGES.slice();
     for (let i = guestLanguages.length - 1; i > 0; i--) {
         let j = Math.floor(Math.random() * (i + 1));
         [guestLanguages[i], guestLanguages[j]] = [guestLanguages[j], guestLanguages[i]];
@@ -98,7 +98,7 @@ function guestShow(question) {
     if (question === "language") {
         shuffleLanguages();
         guestRanks = {};         // the menu is drawn again after the last answer
-        fillLanguages("guestLanguage", false);
+        fillLanguages("guestLanguage");
         return;
     }
     let q = GUEST_QUESTIONS[question];
@@ -161,8 +161,8 @@ function guestTick() {
     if (secondsIdle() < GUEST.awayS || live || doomOverlay) return;
     if (MM_status === MM_State.RUNNING && DM_status !== DM_State.CLOSED) {
         closeDrinkModal();
-    } else if (MM_status === MM_State.CLOSED && (guestQuestion !== GUEST_FIRST || document.body.classList.contains("nerds"))) {
-        askGuest();             // also from the page of the languages for fun (js/nerds.js)
+    } else if (MM_status === MM_State.CLOSED && guestQuestion !== GUEST_FIRST) {
+        askGuest();
     }
 }
 

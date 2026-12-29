@@ -38,21 +38,28 @@ async function run() {
     const nerds = w.eval("LANGUAGES").filter(l => l.fun).map(l => l.id), every = real.concat(nerds);
     for (const id of nerds) for (const key of w.eval("LEET_NOT")) check(!(key in texts[id]) || (id === "python" && key === "noGlass"), "Must stay readable: " + id + "." + key);
     const names = ids => ids.map(id => (["hbo", "grc"].includes(id) ? texts[id].langName[2] : "") + w.funText(id, "langName")).join();
-    const shown = id => [...element(id).children].filter(c => !c.classList.contains("other")).map(c => c.textContent).join();
-    const other = id => element(id).querySelector(".other");
-    w.toggleLanguageMenu(true);
-    for (const ids of [real, nerds]) {
-        const list = element("lang-list").getBoundingClientRect();
-        check(shown("lang-list") === names(ids), "Language menu: " + shown("lang-list"));
-        check([...element("lang-list").children].every(c => c.clientHeight >= 60 && c.scrollWidth <= c.clientWidth) && list.top >= 0 && list.left >= 0 && list.bottom <= 480 && list.right <= 800, "Language menu does not fit");
+    const shown = id => [...element(id).children].map(c => c.textContent).join();
+    // all languages on one page: big enough for a finger, nothing cut off, no hole in the last row, nothing under the secret exit
+    const allFit = id => {
+        const boxes = [...element(id).children].map(c => c.getBoundingClientRect()), right = Math.max(...boxes.map(b => b.right));
+        const free = ["config-but", "secret-exit"].map(e => element(e).getBoundingClientRect().bottom);
+        return [...element(id).children].every(c => c.clientHeight >= 60 && c.scrollHeight <= c.clientHeight && c.scrollWidth <= c.clientWidth)
+            && boxes.every(b => b.left >= 0 && b.right <= 800 && b.bottom <= 480 && b.top >= Math.max(...free)) && Math.abs(boxes[boxes.length - 1].right - right) < 1;
+    };
+    for (const id of every) {
+        w.applyLanguage(id);
+        w.toggleLanguageMenu(true);
+        check(shown("lang-list") === names(every), "Language menu: " + shown("lang-list"));
+        check(allFit("lang-list"), "Language menu does not fit: " + id);
+        check(element("lang-list").querySelectorAll(".loud").length === 1, "Current language in the menu: " + id);
+        element("lang-close").click();
+        check(visible("lang-menu"), "Double tap must not close the language menu");
         w.langMenuSince = -1000;
-        other("lang-list").click();
-        const now = shown("lang-list");
-        other("lang-list").click();
-        check(shown("lang-list") === now, "Double tap in the language menu");
+        element("lang-close").click();
+        check(!visible("lang-menu"), "Close the language menu");
+        w.langMenuSince = -1000;
     }
-    w.langMenuSince = -1000;
-    w.toggleLanguageMenu(false);
+    w.applyLanguage("de");
     // the menu says what is in the drinks, in every language and also with the longest own drink
     const long = ["Orange Juice", "Pineapple Juice", "Lemon Juice", "Lime Juice", "Tonic Water", "Vodka"].map(name => ({code: name, name, ml: 40, alcohol: name === "Vodka"}));
     w.guestAdult = true;
@@ -143,7 +150,7 @@ async function run() {
         w.guestShow("ice");
         check(element("guest-loud").querySelector(".now").textContent === texts[id].ice_yes[base === "de" ? 0 : 1], "Yes to the ice" + where);
         w.applyLanguage(base);
-        check(element("guest-rite").textContent === "" && element("guest-loud").textContent === texts[base].yes && !doc.querySelector("#content .old"), "Something of the service is left" + where);
+        check(element("guest-rite").textContent === "" && element("guest-loud").textContent === texts[base].yes && [...doc.querySelectorAll("#content .old")].every(e => e.closest("#guest-langs, #lang-list")), "Something of the service is left" + where);
         w.guestShow(null);
     }
     w.applyLanguage("de");
@@ -252,39 +259,30 @@ async function run() {
     check(jokes() && drinksOnly().split(",").sort().join() === [...free].sort().join(), "All drinks for the next guest");
     // the very first question is the language, in the header menu's names; its answer leads to the alcohol
     check(w.guestQuestion === "language" && visible("guest-langs") && !visible("guest-loud") && !w.guestAdult, "First question is the language");
-    const fits = () => [...element("guest-langs").children].every(c => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().bottom <= 480 && c.clientHeight >= 60);
     const sorted = text => text.split(",").sort().join();
-    check(sorted(shown("guest-langs")) === sorted(names(real)) && element("guest-langs").lastElementChild === other("guest-langs") && other("guest-langs").textContent === "Nerd-Modus", "Languages of the first question");
+    check(sorted(shown("guest-langs")) === sorted(names(every)), "Languages of the first question");
     // every new question has another order; fixed "random" numbers, so that the test cannot fail by chance
     const random = w.Math.random, shuffled = [0, 0.999].map(n => {
         w.Math.random = () => n;
         w.guestShow("language");
+        check(allFit("guest-langs"), "First question does not fit");
         return shown("guest-langs");
     });
     w.Math.random = random;
-    check(shuffled[0] === names([...real.slice(1), real[0]]) && shuffled[1] === names(real), "Order of the languages: " + shuffled.join(" / "));
+    check(shuffled[0] === names([...every.slice(1), every[0]]) && shuffled[1] === names(every), "Order of the languages: " + shuffled.join(" / "));
     w.guestShow("language");
+    check(allFit("guest-langs") && visible("config-but") && element("guest-lang-text").getBoundingClientRect().bottom <= element("guest-langs").getBoundingClientRect().top, "First question does not fit");
+    check([...element("guest-langs").children].filter(c => c.classList.contains("nerd")).length === nerds.length, "Languages for fun have their own frame");
     const langOrder = shown("guest-langs");
-    check(fits(), "First question does not fit");
-    // the page behind "Nerd-Modus" is still the first question: back by hand, or when nobody is there any more
-    w.guestSince = -1000;
-    other("guest-langs").click();
-    check(shown("guest-langs") === names(nerds) && w.guestQuestion === "language" && visible("guest-nerd-text") && !visible("guest-lang-text") && fits(), "Nerd mode");
-    element("guest-langs").children[0].click();
-    check(w.eval("lang") === "de", "Double tap on the nerd mode must not choose a language");
-    w.guestSince = -1000;
-    other("guest-langs").click();
-    check(shown("guest-langs") === langOrder && visible("guest-lang-text"), "Back to the real languages, in the same order");
-    w.guestSince = -1000;
-    other("guest-langs").click();
     w.lastTouch = w.clock() - 61000;
     w.guestTick();
-    check(sorted(shown("guest-langs")) === sorted(names(real)), "The next guest sees the real languages");
+    check(shown("guest-langs") === langOrder, "The buttons do not move while nobody answers");
+    w.applyOutOfService(true);
+    check(element("guest").getBoundingClientRect().top >= element("header").getBoundingClientRect().bottom - 1, "Locked: the header is not covered");
+    w.applyOutOfService(false);
     w.lastTouch = w.clock();
     w.guestSince = -1000;
-    other("guest-langs").click();
-    w.guestSince = -1000;
-    element("guest-langs").children[1].click();
+    [...element("guest-langs").children].find(c => c.textContent === "SQL").click();
     check(w.eval("lang") === "sql" && w.guestQuestion === "alcohol" && element("guest-loud").textContent === "WHERE alkohol = 1", "SQL");
     w.lastTouch = w.clock() - 61000;
     w.languageTick();
@@ -302,7 +300,7 @@ async function run() {
         ...[...doc.querySelectorAll("[data-text], [data-title], [data-drink], [data-ingredients]")].map(e => e.textContent + e.title)]);
     const choose = id => {
         w.askGuest();
-        check(other("guest-langs").textContent === "Nerd-Modus", "The first question depends on the guest before");
+        check(sorted(shown("guest-langs")) === sorted(langOrder), "The first question depends on the guest before");
         w.guestSince = -1000;
         w.guestLanguage(id);
         return pageTexts();
