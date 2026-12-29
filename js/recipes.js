@@ -25,6 +25,7 @@ var noAlcohol = readSetting(NO_ALCOHOL_KEY) === "1";
 
 function applyNoAlcohol(on) {
     noAlcohol = on;
+    document.body.classList.toggle("no-alcohol", on);   // then the menu does not send guests back to the question
     document.getElementById("alcohol-but").classList.toggle("armed", on);
     document.getElementById("alcohol-label").innerText = t(on ? "unlockAlcohol" : "lockAlcohol");
 }

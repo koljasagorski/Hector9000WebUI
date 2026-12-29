@@ -760,11 +760,11 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 /* ---------- which page of the drinks ---------- */
 #pages {
     position: fixed;
-    left: 12%;
+    left: 2%;
     bottom: 0;
-    width: 76%;
+    width: 96%;
     height: 8vh;
-    z-index: 10;
+    z-index: 90;   /* over the strips at the sides, below the questions */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -775,12 +775,17 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     pointer-events: none;
 }
 
+#page-number {
+    white-space: nowrap;
+}
+
 #page-dots {
     display: flex;
     gap: 1.2vw;
 }
 
 #page-dots > i {
+    flex: none;
     width: 3vh;
     height: 3vh;
     box-sizing: border-box;
@@ -792,7 +797,24 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* nothing to turn; the strips stay, a tap next to a window closes it */
-.one-page :is(#pages, .side-but) {
+.one-page :is(#page-dots, #page-number, .side-but) {
+    display: none;
+}
+
+/* only drinks without alcohol: why there are so few, and the way back to the question, which is not for
+   those who said that they are under 18 and leads nowhere while alcohol is locked */
+#free-hint {
+    font: 3.4vh/1.1 var(--font-body);
+    letter-spacing: 0;
+}
+
+#free-change {
+    pointer-events: auto;
+    white-space: nowrap;
+    color: var(--accent);
+}
+
+body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
     display: none;
 }
 

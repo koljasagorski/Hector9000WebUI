@@ -173,8 +173,59 @@ async function run() {
     const bar = element("page-number").getBoundingClientRect(), arrow = element("right-but").getBoundingClientRect();
     check([...doc.querySelectorAll(".button")].every(b => b.getBoundingClientRect().bottom <= bar.top) && bar.bottom <= 480, "Page number covers drinks");
     check(arrow.width >= 70 && arrow.height >= 200, "Arrows are too small");
+    // swiping: one page per swipe, and its click opens no drink; a wobbly tap still does
+    const drag = (target, x, y) => {
+        const send = (type, dx, dy) => target.dispatchEvent(new w.PointerEvent(type, {bubbles: true, isPrimary: true, pointerId: 1, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: 400 + dx, clientY: 200 + dy}));
+        send("pointerdown", 0, 0);
+        for (const part of [0.25, 0.5, 1]) send("pointermove", x * part, y * part);
+        send("pointerup", x, y);
+        target.click();
+    };
+    const drink = doc.querySelector("#id2 .button"), closed = () => w.eval("MM_status === MM_State.CLOSED");
+    for (const [x, y, page] of [[-250, 10, 3], [250, -10, 2], [70, 0, 1], [-70, 0, 2], [10, 90, 2], [-70, 90, 2]]) {
+        drag(drink, x, y);
+        check(number() === page + " / " + pages && closed(), "Swipe " + x + "," + y + ": " + number());
+    }
+    doc.documentElement.classList.add("rot180");
+    drag(drink, 250, 0);
+    doc.documentElement.classList.remove("rot180");
+    check(number() === "3 / " + pages && closed(), "Swipe on a display mounted upside down: " + number());
+    drag(element("left-side"), 5, 5);
+    check(number() === "2 / " + pages, "The arrow after a swipe");
+    let opened = 0;
+    const open = w.openDrinkModal;
+    w.openDrinkModal = () => opened++;
+    drag(drink, 200, 0);
+    drag(drink, 30, 20);
+    w.openDrinkModal = open;
+    check(opened === 1, "A wobbly tap opens the drink, a swipe does not: " + opened);
+    // without alcohol: why there are so few, in every language; the way back not for guests under 18
+    check(!visible("free-hint"), "Hint with alcohol");
+    w.guestAdult = false;
+    w.guestShow(null);
+    for (const [base, id] of real.map(id => [id, id]).concat(nerds.flatMap(id => [["de", id], ["en", id]]))) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        const box = element("free-hint").getBoundingClientRect(), bar = element("pages");
+        check(visible("free-change") && box.top >= bar.getBoundingClientRect().top - 1 && box.bottom <= 481 && bar.scrollWidth <= bar.clientWidth, "Hint without alcohol " + id);
+    }
+    w.applyLanguage("de");
+    w.applyNoAlcohol(true);
+    check(visible("free-hint") && !visible("free-change"), "Hint while alcohol is locked");
+    w.applyNoAlcohol(false);
+    w.guestShow("age");
+    w.guestSince = -1000;
+    w.guestAnswer(false);
+    w.guestShow(null);
+    check(visible("free-hint") && !visible("free-change"), "Hint for guests under 18");
+    w.guestSince = -1000;
+    w.guestButton();
+    check(!w.guestMinor && w.eval("guestQuestion") === "alcohol", "The glass still asks again");
+    w.guestAdult = true;
+    w.guestShow(null);
+    w.guestSince = -1000;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks.slice(0, 2)}));
-    check(!visible("pages") && !visible("right-but"), "One page needs no arrows");
+    check(!visible("page-dots") && !visible("page-number") && !visible("right-but"), "One page needs no arrows");
     w.guestShow("language");
     w.guestAdult = false;
     w.guestRedraw(JSON.stringify({drinks: w.testDrinks}));
