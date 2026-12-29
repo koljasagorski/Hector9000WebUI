@@ -421,12 +421,17 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--accent);
 }
 
-/* a little flag */
+/* a flag that sticks out of the right upper corner; red on purpose, no theme has it */
 .new::after {
-    content: "New";
-    padding: 0.6vh 1.4vh 0.6vh 3vh;
-    font-size: 3vh;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.6vh 50%);
+    content: "NEW";
+    top: -1.6vh;
+    right: -1.6vh;
+    padding: 0.8vh 2vh 0.8vh 4.4vh;
+    font-size: 4.4vh;
+    line-height: 1.1;
+    background-color: #E2001A;
+    color: #FFFFFF;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2.4vh 50%);
 }
 
 /* an ingredient is empty: crossed out, a tap tells which one */
