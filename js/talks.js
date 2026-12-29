@@ -8,6 +8,11 @@ const TALKS = {
     rows: 5,
     oldS: 2 * 3600          // not confirmed by the server for so long: tell how old the schedule is
 };
+// browsers know no weekdays in these languages, see LANGUAGES
+const TALK_DAYS = {
+    la: {Mon: "Lun", Tue: "Mar", Wed: "Mer", Thu: "Iov", Fri: "Ven", Sat: "Sat", Sun: "Sol"},
+    eo: {Mon: "lun", Tue: "mar", Wed: "mer", Thu: "ĵaŭ", Fri: "ven", Sat: "sab", Sun: "dim"}
+};
 var talks = {};             // last Hector9000/event/talks: {event, at, talks: [{start, room, title}]}
 
 function talksArrived(payload) {
@@ -25,9 +30,10 @@ function upcomingTalks() {
 function talkTime(seconds) {
     let locale = LANGUAGES.find(function (l) { return l.id === baseLang; }).locale;
     let part = function (date, options) { return date.toLocaleString(locale, Object.assign({timeZone: "Europe/Berlin"}, options)); };
+    let own = TALK_DAYS[baseLang], weekday = new Date(seconds * 1000).toLocaleString("en-GB", {timeZone: "Europe/Berlin", weekday: "short"});
     let day = {year: "numeric", month: "numeric", day: "numeric"}, date = new Date(seconds * 1000);
     return {
-        day: part(date, day) === part(new Date(), day) ? "" : part(date, {weekday: "short"}),
+        day: part(date, day) === part(new Date(), day) ? "" : own ? own[weekday] : part(date, {weekday: "short"}),
         time: part(date, {hour: "2-digit", minute: "2-digit"})
     };
 }

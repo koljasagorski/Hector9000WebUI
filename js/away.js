@@ -15,7 +15,7 @@ function awayTick() {
     }
     if (Math.min(secondsIdle(), secondsSince(awayBusy)) < AWAY.resetS) return;
     // Every message ends the LED party for a moment, so only what is different is sent.
-    if (lang !== LANGUAGES[0].id) applyLanguage(LANGUAGES[0].id);
+    if (lang !== LANGUAGES[0].id && MM_status === MM_State.CLOSED) applyLanguage(LANGUAGES[0].id);   // not half of an open window
     if (outOfService) return;   // closed: whoever locked it may want the strip dark as well
     if (["idle", "off"].includes(LED_MODES[ledIndex])) applyLedMode(0);
     if (calm) applyCalm(false);

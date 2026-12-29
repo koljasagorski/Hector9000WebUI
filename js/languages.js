@@ -25,7 +25,7 @@ TEXT.es = {
     noAnswer: "La máquina no responde", startsLate: "La bebida aún puede empezar más tarde.",
     silent: "La máquina ya no da señales",
     cost: "Donación sugerida", donate: "Dona: efectivo o digital",
-    bottles: "Botellas y servicio", pump: "Bomba", pumpHint: "¡Primero pon un recipiente bajo la salida!", whichBottle: "¿Qué va en la posición {n}?",
+    bottles: "Botellas y servicio", pump: "Bombear", pumpHint: "¡Primero pon un recipiente bajo la salida!", whichBottle: "¿Qué va en la posición {n}?",
     pumpBusy: "La máquina está ocupada", pumpFailed: "Esta salida no se puede bombear", bell: "Campana", toSettings: "Volver", empty: "vacío",
     bottleEmpty: "Botella vacía", changeBottle: "Avisa al equipo: cambiar la botella y seguir.",
     goOn: "Cambiada, seguir", goWithout: "Seguir sin ella", goingOn: "Seguimos …",
@@ -405,7 +405,7 @@ TEXT.hi = {
     closedTitle: "अभी बंद है", closedText: "कृपया बाद में आएँ!",
     lockDevice: "मशीन लॉक करें", unlockDevice: "मशीन अनलॉक करें",
     deviceLocked: "मशीन लॉक है", deviceUnlocked: "मशीन अनलॉक है",
-    faultText: "हेक्टर अभी बंद है। तकनीशियन को सूचना दे दी गई है।",
+    faultText: "Hector अभी बंद है। तकनीशियन को सूचना दे दी गई है।",
     faultReport: "खराबी की सूचना दें", faultOver: "फिर से चालू करें",
     guestTitle: "अल्कोहल के साथ या बिना", askAlcohol: "आप क्या लेंगे?", withAlcohol: "अल्कोहल के साथ",
     withoutAlcohol: "बिना अल्कोहल", askAge: "क्या आपकी उम्र 18 साल या उससे ज़्यादा है?", yes: "हाँ", no: "नहीं",
@@ -451,7 +451,7 @@ TEXT.hi = {
     liftGlass: "पहले से रखा है? थोड़ी देर उठाएँ।", mixAnyway: "फिर भी मिक्स करें", glassOn: "गिलास जाँच: चालू", glassOff: "गिलास जाँच: बंद",
     askCup: "क्या नीचे गिलास रखा है?",
     cupRight: "क्या गिलास सही जगह पर है?", cupMoved: "मशीन रुक गई है। कृपया गिलास को नली के नीचे रखें।",
-    scale: "तराज़ू", scaleNew: "तराज़ू (जाँच बाकी)", scaleTare: "शून्य करें (टेयर)", scaleCal: "तराज़ू जाँचें", scaleShown: "मापा गया: {shown} g.", scaleInfo: "कच्चा {raw} · {s} s पहले", scaleSilent: "{s} s से कोई मान नहीं", scaleNext: "आगे", scaleDo: "जाँचें", scaleAgain: "फिर से",
+    scale: "तराज़ू", scaleNew: "तराज़ू (कैलिब्रेट नहीं)", scaleTare: "शून्य करें (टेयर)", scaleCal: "तराज़ू कैलिब्रेट करें", scaleShown: "मापा गया: {shown} g.", scaleInfo: "कच्चा {raw} · {s} s पहले", scaleSilent: "{s} s से कोई मान नहीं", scaleNext: "आगे", scaleDo: "कैलिब्रेट करें", scaleAgain: "फिर से",
     scaleEmpty: "तराज़ू से सब कुछ हटाएँ। गिलास भी।",
     scalePut: "कुछ रखें जिसका वज़न पता हो। कितना भारी है?",
     scaleBusy: "कृपया न छुएँ …",
@@ -657,7 +657,9 @@ TEXT.tlh = {
     wizSweet: "wIb DaneH'a'?", wizSweetYes: "wIbbe'", wizSweetNo: "wIb",
     wizStrong: "HoS'a'?", wizStrongYes: "HoS", wizStrongNo: "puj",
     wizAwake: "bIvem DaneH'a'?", wizAwakeYes: "jIvem", wizAwakeNo: "jIQong",
-    wizSpirit: "HIq yIwIv"
+    wizSpirit: "HIq yIwIv",
+    askIce: "chuch ghaj'a' HIvje'lIj?", askWantIce: "chuch DaneH'a'?", putIce: "HIvje'lIjDaq chuch yIlan!", iceDone: "rIn",
+    askDrunk: "bIchech'a'?"
 };
 
 // Leetspeak is made from the last real language. These stay readable: nobody should have to decode them.
@@ -676,17 +678,18 @@ function leet(key, text) {
 // every language in its own name; also for the first question to a guest (js/guest.js)
 // nerds: the languages for fun and the way back, otherwise the real ones and the way there (js/nerds.js)
 function languageButtons(action, current, nerds) {
-    let here = action === "guestLanguage" && !nerds ? guestLanguages :     // shuffled for every guest
+    let first = action === "guestLanguage", german = first || germanBase();     // the language of the guest before does not count
+    let here = first && !nerds ? guestLanguages :     // shuffled for every guest
         LANGUAGES.filter(function (l) { return !!l.fun === nerds; });
     return here.map(function (l) {
-        return '<div lang="' + (l.fun && l.id !== "tlh" ? baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(funText(l.id, "langName")) + "</div>";
+        return '<div lang="' + (l.fun && l.id !== "tlh" ? first ? LANGUAGES[0].id : baseLang : l.id) + '" class="' + (l.id === current ? "loud" : "") + '" onclick="' + action + "('" + l.id + '\')">' + escapeHtml(funText(l.id, "langName", german)) + "</div>";
     }).join("") + '<div class="other' + (current && !here.some(function (l) { return l.id === current; }) ? " loud" : "") + '" onclick="nerdPage(\'' + action + "', " + !nerds + ')">' +
-        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[germanBase() ? "de" : "en"]) + "</div>";
+        (nerds ? '<i class="fas fa-caret-left"></i>Deutsch, English …' : NERD_PAGE[german ? "de" : "en"]) + "</div>";
 }
 
-function changeLanguage(id) {
-    if (id === lang) return;
-    applyLanguage(id);
+function changeLanguage(id, first) {      // first: see applyLanguage()
+    if (id === lang && !first) return;
+    applyLanguage(id, first);
     uiEvent("lang", id);
 }
 
@@ -714,7 +717,7 @@ function pickLanguage(id) {
 function languageTick() {
     if (secondsIdle() < GUEST.awayS || live || doomOverlay) return;
     toggleLanguageMenu(false);
-    if (lang !== baseLang) applyLanguage(baseLang);
+    if (lang !== baseLang && MM_status === MM_State.CLOSED) applyLanguage(baseLang);   // an open window would keep half of its old texts
 }
 
 setInterval(languageTick, 1000);

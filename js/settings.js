@@ -39,7 +39,7 @@ const SETTINGS_TEXT = {
         d_led: "Cambia cómo se iluminan los LED", d_reload: "Vuelve a cargar la interfaz",
         d_reboot: "Reinicia la Raspberry Pi", d_service: "Bloquea la pantalla para invitados hasta que la desbloquees aquí",
         d_fault: "Bloquea a Hector y avisa al equipo en el chat",
-        d_alcohol: "Apaga o enciende las bebidas con alcohol", d_glass: "La báscula comprueba si hay un vaso vacío antes de mezclar",
+        d_alcohol: "Apaga o enciende las bebidas con alcohol", d_glass: "La balanza comprueba si hay un vaso vacío antes de mezclar",
         d_cupStop: "Para la bomba si el peso salta de golpe", d_scale: "Ver el peso en vivo, poner a cero, calibrar",
         d_amounts: "Cambia cuánto alcohol lleva cada cóctel", d_own: "Crear, cambiar y borrar cócteles propios",
         d_stats: "Muestra cuántos cócteles ha hecho Hector", d_update: "Descarga enseguida la versión más nueva"
@@ -90,11 +90,11 @@ const SETTINGS_TEXT = {
         d_openValves: "सभी वाल्व खोलता है, जैसे खाली करने के लिए", d_color: "स्क्रीन के रंग बदलता है",
         d_led: "एलईडी के जलने का तरीका बदलता है", d_reload: "इंटरफ़ेस दोबारा लोड करता है",
         d_reboot: "रास्पबेरी पाई को फिर से चालू करता है", d_service: "मेहमानों के लिए स्क्रीन लॉक करता है, जब तक आप यहाँ न खोलें",
-        d_fault: "हेक्टर को लॉक करता है और टीम को चैट में बताता है",
+        d_fault: "Hector को लॉक करता है और टीम को चैट में बताता है",
         d_alcohol: "शराब वाले ड्रिंक बंद या चालू करता है", d_glass: "मिलाने से पहले तराज़ू देखता है कि खाली गिलास रखा है या नहीं",
-        d_cupStop: "वज़न अचानक उछले तो पंप रोकता है", d_scale: "वज़न लाइव देखें, शून्य करें, जाँचें",
+        d_cupStop: "वज़न अचानक उछले तो पंप रोकता है", d_scale: "वज़न लाइव देखें, शून्य करें, कैलिब्रेट करें",
         d_amounts: "हर कॉकटेल में शराब की मात्रा बदलता है", d_own: "अपने कॉकटेल बनाएँ, बदलें और हटाएँ",
-        d_stats: "दिखाता है कि हेक्टर ने कितने कॉकटेल बनाए", d_update: "सबसे नया संस्करण तुरंत लाता है"
+        d_stats: "दिखाता है कि Hector ने कितने कॉकटेल बनाए", d_update: "सबसे नया संस्करण तुरंत लाता है"
     },
     la: {
         d_bottles: "Loca lagoenarum vide, muta, singulas hauri", d_bell: "Campanam semel pulsat",

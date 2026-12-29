@@ -83,7 +83,7 @@ async function run() {
             check(parts.every(p => p.getBoundingClientRect().bottom <= 480 && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= 800 && p.scrollWidth <= p.clientWidth + 1 || p.tagName === "SPAN") &&
                 parts.slice(1).every(p => p.offsetWidth <= p.parentNode.clientWidth && p.offsetHeight <= p.parentNode.clientHeight), "Question " + where + question);
             check(visible("guest-quiet") === (question !== "putIce") && parts[1].innerText, "Buttons " + where + question);
-            check(question !== "age" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[base][k]).join(), "Age is not readable " + where);
+            check(question !== "age" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[["tlh", "leet"].includes(id) || base === "de" ? base : "en"][k]).join(), "Age is not readable " + where);
         }
         w.guestShow(null);
         w.startWizard();
@@ -221,6 +221,54 @@ async function run() {
     check(w.eval("lang") === "en" && w.guestQuestion === "alcohol" && visible("guest-loud") && !visible("guest-langs"), "Alcohol after the language");
     element("guest-loud").click();
     check(w.guestQuestion === "alcohol", "Double tap on the language must not answer the next question");
+    // The guest before leaves nothing behind: whoever chooses a language sees the same after any other one. And no
+    // page mixes three languages: what a language for fun leaves out is German or English.
+    const pageTexts = () => JSON.stringify([...Object.keys(texts.de).map(k => w.t(k)), w.ingredientName("Lemon Juice"), doc.documentElement.lang,
+        ...[...doc.querySelectorAll("[data-text], [data-title], [data-drink], [data-ingredients]")].map(e => e.textContent + e.title)]);
+    const choose = id => {
+        w.askGuest();
+        check(other("guest-langs").textContent === "Nerd-Modus", "The first question depends on the guest before");
+        w.guestSince = -1000;
+        w.guestLanguage(id);
+        return pageTexts();
+    };
+    for (const id of every) {
+        choose("de");
+        const clean = choose(id);
+        for (const before of ["la", "hi", "en", "tlh", id]) {
+            choose(before);
+            check(choose(id) === clean, id + " after " + before + " is not the same as after German");
+        }
+    }
+    for (const base of real) for (const id of nerds.filter(id => !["tlh", "leet"].includes(id))) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        const wrong = Object.keys(texts.de).find(k => !(k in texts[id]) && ![texts.de[k], texts["de-simple"][k], texts.en[k]].includes(w.t(k)));
+        check(!wrong, "Third language in " + id + " after " + base + ": " + wrong);
+    }
+    // a sentence that is the same in two languages was forgotten or put in the wrong place
+    const strangers = real.filter(id => id !== "de-simple");
+    for (const key in texts.de) if (key !== "talksState") strangers.forEach((a, i) => strangers.slice(i + 1).forEach(b =>
+        check(texts[a][key] !== texts[b][key] || !/\S{3,} \S{3,}/.test(texts[a][key]), "The same text in " + a + " and " + b + ": " + key)));
+    // weekdays the browser does not know
+    const friday = Date.UTC(2099, 0, 2, 12) / 1000;
+    check(["de", "la", "eo"].map(id => { w.applyLanguage(id); return w.talkTime(friday).day; }).join() === "Fr,Ven,ven", "Weekdays");
+    // German again after a pause: also the line of the screen saver, but not half of an open window
+    w.applyLanguage("la");
+    w.guestShow(null);
+    w.startSaver();
+    const donateLine = element("saver-donate");
+    w.lastTouch = w.clock() - 301000;
+    w.eval("awayBusy = 0");
+    w.eval("MM_status = MM_State.RUNNING");
+    w.awayTick();
+    check(w.lang === "la" && donateLine.textContent === texts.la.donate, "Language changes behind an open window");
+    w.eval("MM_status = MM_State.CLOSED");
+    w.awayTick();
+    check(w.lang === "de" && donateLine.textContent === texts.de.donate, "Screen saver stays in the old language: " + donateLine.textContent);
+    w.stopSaver();
+    w.lastTouch = w.clock();
+    w.askGuest();
     // only pirates get a joke question after their age: it changes nothing, a yes makes the LEDs blue and white
     const realPublish = w.publish, pirateSent = [];
     w.publish = (...message) => { pirateSent.push(message); return realPublish(...message); };
@@ -629,7 +677,7 @@ async function run() {
         const title = element("closed-title").getBoundingClientRect(), text = element("closed-text").getBoundingClientRect(), second = element("closed-second").getBoundingClientRect();
         check(title.top >= element("header").getBoundingClientRect().bottom - 1 && text.top >= title.bottom && text.left >= 0 && text.right <= 800 &&
             second.top >= text.bottom && second.bottom <= element("closed-fact").getBoundingClientRect().top, "Locked text does not fit " + id);
-        check(element("closed-second").innerText === texts[id === "en" ? "de" : "en"].closedText, "Second language while locked " + id);
+        check(element("closed-second").innerText === texts[w.baseLang === "en" ? "de" : "en"].closedText, "Second language while locked " + id);
     }
     w.applyLanguage("de");
     w.saverTalksNext = true;
@@ -896,7 +944,7 @@ async function run() {
     w.stockSaved(JSON.stringify({ok: false, reason: "packs", ref}));
     check(w.eval("!!stockEntry"), "Refused: the entry stays");
     w.stockSaved(JSON.stringify({ok: true, name: "Vodka", stock_ml: 5100, ref}));
-    check(w.eval("!stockEntry") && element("toast").textContent === "Vodka: jetzt 5,10 l", "Saved: " + element("toast").textContent);
+    check(w.eval("!stockEntry") && element("toast").textContent === "Wodka: jetzt 5,10 l", "Saved: " + element("toast").textContent);
     w.stockBack();
     check(!visible("mod-stock"), "Stock window closed");
     check(w.stockMoney(null).length === 0 && w.stockMoney({income_cents: 400, income_today_cents: 0, priced: 0, unpriced: []}).join() === "Erwartete Spenden: 4,00\u00a0€, heute 0,00\u00a0€", "Money without prices");
