@@ -290,6 +290,7 @@ the count starts again. Each kiosk counts in localStorage. `Main.html?testing=wa
 Stands on the first page of the menu, for every guest (`js/joke.js`), with "Do you dare?" in place of the ingredients. A tap shows "No drinks for Nazis" across the whole screen for 4 seconds while the LED
 strip blinks red (`Hector9000/LEDStrip/alarm`), then the page is back at its first question. Nothing is mixed or counted.
 With blinking switched off (lightning button) the strip is steadily red.
+Its box has a vomiting face in the corner (`media/vomit.svg`, from [Twemoji](https://github.com/jdecked/twemoji), (c) Twitter, Inc. and other contributors, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 #### Fullscreen on boot
 

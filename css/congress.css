@@ -647,6 +647,19 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2.4vh 50%);
 }
 
+/* "AfD": a vomiting face instead of a label; a picture, the Raspberry Pi may have no font with emoji */
+.sick::after {
+    content: "";
+    position: absolute;
+    top: -1.6vh;
+    right: -1.6vh;
+    width: 10vh;
+    height: 10vh;
+    background: url("../media/vomit.svg") center / contain no-repeat;
+    /* dark edge: the vomit is as green as the box */
+    filter: drop-shadow(0.35vh 0 0 var(--on-accent)) drop-shadow(-0.35vh 0 0 var(--on-accent)) drop-shadow(0 0.35vh 0 var(--on-accent)) drop-shadow(0 -0.35vh 0 var(--on-accent));
+}
+
 /* an ingredient is empty: crossed out, a tap tells which one */
 .button.gone {
     opacity: 0.5;
