@@ -400,13 +400,15 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--fg);
 }
 
-/* alcoholic: loud (filled) box plus label */
-.alc {
+/* alcoholic: loud (filled) box plus label; "AfD" and "Don Hector" are as loud, but have nothing in them */
+.alc,
+.loud {
     background-color: var(--accent) !important;
     color: var(--on-accent) !important;
 }
 
-.alc::after {
+.alc::after,
+.new::after {
     content: "ALC";
     position: absolute;
     top: 0;
@@ -417,6 +419,14 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 2.6vh;
     background-color: var(--on-accent);
     color: var(--accent);
+}
+
+/* a little flag */
+.new::after {
+    content: "New";
+    padding: 0.6vh 1.4vh 0.6vh 3vh;
+    font-size: 3vh;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.6vh 50%);
 }
 
 /* an ingredient is empty: crossed out, a tap tells which one */
@@ -511,8 +521,9 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.15;
 }
 
-/* the name stays below the label "ALC" */
-.button.listed.alc {
+/* the name stays below the label "ALC" or "New" */
+.button.listed.alc,
+.button.listed.new {
     padding-top: 3.4vh;
 }
 
