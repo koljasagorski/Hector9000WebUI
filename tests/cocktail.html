@@ -850,6 +850,7 @@ async function run() {
     const cover = element("film").getBoundingClientRect();
     check(cover.width === 800 && cover.height === 480 && !w.updatePause(), "The film fills the screen, no update meanwhile");
     check(video.src.includes(":8080/film.mp4"), "An uploaded film comes first: " + video.src);
+    check(video.muted, "Sound makes the LED strip flicker");
     w.filmTick();
     check(!strokes.length, "No bell before the film runs");
     for (let ms = 20; ms <= 22000; ms += 20) { video.currentTime = ms / 1000; w.filmTick(); }
