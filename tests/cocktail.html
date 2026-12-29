@@ -159,7 +159,7 @@ async function run() {
     // the menu has another order for every guest, but not for the same one: counted down, every drink comes before the last one
     const menu = () => [...doc.querySelectorAll(".button")].map(b => b.getAttribute("d_id"));
     const free = w.testDrinks.filter(d => !d.alcohol).map(d => String(d.id)), chance = w.Math.random;
-    const drinksOnly = () => menu().filter(id => !["wizard", "doom", "joke-afd"].includes(id)).join();
+    const drinksOnly = () => menu().filter(id => !["wizard", "doom", "joke-afd", "film-hector"].includes(id)).join();
     let count = 1;
     w.guestShow("language");
     w.Math.random = () => count /= 2;
@@ -588,7 +588,6 @@ async function run() {
     w.closeLive();
     check(thanks() && ask() === "busy", "Thanks first");
     await sleep(1100);
-    w.wanderCount = 0;          // the button must stand still here
     w.lastTouch = w.clock();
     w.guestShow(null);
     w.guestSince = -1000;
@@ -823,44 +822,49 @@ async function run() {
     check(!w.bottleLocks().length && !doc.querySelector(".bottle.gone"), "Bottle unlocked");
     w.emptyArrived('{"empty": [], "drinks": {}}');
     check(!firstDrink.classList.contains("gone"), "Refilled: not crossed out");
-    // the film of one drink: the bell follows the time of the video, the order comes after it, once
-    w.eval('live = null; machineBusy = false');
-    const publishBefore = w.publish, strokes = [];
-    let ordered = 0;
-    w.publish = (topic, payload) => { if (topic.endsWith("bell_stroke")) strokes.push(JSON.parse(payload)); return true; };
+    // the film: no drink, the bell follows the time of the video, then the first question again
+    w.eval('live = null; machineBusy = false; MM_status = MM_State.CLOSED; filmInfo = {size: 1, version: 1, offset_ms: 100}');
+    const publishBefore = w.publish, createBefore = doc.createElement, strokes = [];
+    let orders_ = 0, video = null;
+    w.publish = (topic, payload) => { if (topic.endsWith("bell_stroke")) strokes.push(JSON.parse(payload)); if (topic.endsWith("doseDrink")) orders_++; return true; };
     const fakeFilm = () => {
-        const video = doc.createElement("video");
-        Object.defineProperties(video, {readyState: {value: 4}, paused: {value: false}, currentTime: {value: 0, writable: true}});
-        video.play = () => Promise.resolve();
-        w.testFilm = {video, offset: 0.1};
-        w.eval("film = testFilm");
-        w.afterFilm(() => ordered++);
+        doc.createElement = function (tag) {
+            const e = createBefore.call(doc, tag);
+            if (tag === "video") {
+                Object.defineProperties(e, {paused: {value: false}, currentTime: {value: 0, writable: true}, src: {value: "", writable: true}});
+                e.play = () => Promise.resolve();
+                video = e;
+            }
+            return e;
+        };
+        w.guestShow(null);
+        w.guestSince = -10000;
+        doc.querySelector('.button[d_id="film-hector"]').click();
+        doc.createElement = createBefore;
         w.eval("clearInterval(film.timer)");
-        return video;
     };
     const all = w.eval("FILM.strokes");
     check(all.every((s, i) => !i || s - all[i - 1] >= 0.2), "The finger cannot follow");
-    let video = fakeFilm();
+    fakeFilm();
     const cover = element("film").getBoundingClientRect();
     check(cover.width === 800 && cover.height === 480 && !w.updatePause(), "The film fills the screen, no update meanwhile");
     w.filmTick();
     check(!strokes.length, "No bell before the film runs");
     for (let ms = 20; ms <= 22000; ms += 20) { video.currentTime = ms / 1000; w.filmTick(); }
     check(strokes.length === all.length && strokes[1].in > 370 && strokes[1].in <= 400 && strokes[1].next === 5570 && strokes.at(-1).next === 0, "Strokes: " + JSON.stringify(strokes));
-    check(!ordered, "Nothing is ordered during the film");
     element("film").click();
-    check(!ordered, "A double tap on yes does not skip the film");
+    check(element("film"), "A double tap does not skip the film");
     video.onended();
-    check(ordered === 1 && !element("film"), "Order after the film");
-    video = fakeFilm();
+    check(!element("film") && w.guestQuestion === "language", "First question after the film");
+    fakeFilm();
     w.eval("film.since = -10000");
     element("film").click();
-    check(ordered === 2 && !element("film"), "A tap skips the film");
-    fakeFilm();
-    w.dropFilm();
-    check(ordered === 2 && !element("film"), "Somebody else's drink: the film goes, nothing is ordered");
-    w.afterFilm(() => ordered++);
-    check(ordered === 3, "Without a film the order comes at once");
+    check(!element("film") && w.guestQuestion === "language", "A tap skips the film");
+    w.eval("machineBusy = true");
+    w.startFilm();
+    check(!element("film"), "No film while the machine works");
+    w.eval("machineBusy = false");
+    check(orders_ === 0 && !w.live, "Nothing is mixed");
     w.publish = publishBefore;
     // stock and shopping: the table, a purchase, and a second answer that belongs to nobody
     w.eval('MM_status = MM_State.RUNNING');

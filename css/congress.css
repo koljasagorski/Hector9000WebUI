@@ -2754,7 +2754,7 @@ body:not(.nerds) #guest-nerd-text, .nerds #guest-lang-text,
     object-fit: cover;
 }
 
-/* film before a "Don Hector" (js/film.js) */
+/* the film of "Don Hector" (js/film.js) */
 #film {
     position: fixed;
     inset: 0;

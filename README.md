@@ -41,11 +41,11 @@ joke "AfD" on the first page and Doom last.
 
 #### The film of "Don Hector"
 
-After "the cup is there" a film fills the screen for this one drink, and the real bell strikes along with the bell in the film
-(`js/film.js`). The order is sent when it is over or somebody taps on it. The film is **not** in this public repository: upload it
-as MP4 on `/admin`, "Einstellungen"; the statistics service gives it only to the display of the same machine. Without a film the drink is
-made at once. `FILM.strokes` holds the seconds of the strokes, they fit one film only. If the bell is early or late, move it on
-`/admin`. For a Raspberry Pi 3: H.264, at most 854x480.
+"Don Hector" stands in the menu but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
+the bell in the film (`js/film.js`). Nothing is mixed. When it is over, or after a tap, the page is back at its first question. The
+film is **not** in this public repository: upload it as MP4 on `/admin`, "Einstellungen"; the statistics service gives it only to the
+display of the same machine. Without a film the button is not there. `FILM.strokes` holds the seconds of the strokes, they fit one
+film only. If the bell is early or late, move it on `/admin`. For a Raspberry Pi 3: H.264, at most 854x480.
 
 #### Screen saver
 

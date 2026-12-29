@@ -78,7 +78,7 @@ var testDrinks = [
     ["Gin and Sin", "#FF2050", {gin: 32, lemon: 27, gren: 14, oj: 108}], ["Horny Bull", "#FFD800", {tequila: 46, oj: 127}],
     ["Monkey Gland", "#FF5A46", {gin: 27, oj: 122, gren: 29}], ["Margarita", "#B0FF30", {tequila: 18, lemon: 35, oj: 125}],
     ["Shirley Temple", "#FF1080", {gga: 142, gren: 33}], ["Raspberry Zero", "#FF0060", {oj: 139, lemon: 20, gren: 17}],
-    ["Raspberry Pi", "#E0004D", {oj: 126, lemon: 20, gren: 17, vodka: 15}], ["Don Hector", "#FFA000", {tequila: 44, lemon: 18, gren: 18, gga: 93}]
+    ["Raspberry Pi", "#E0004D", {oj: 126, lemon: 20, gren: 17, vodka: 15}]
 ].map(function (d, i) {
     let names = {gren: "Grenadine", rum: "Rum", vodka: "Vodka", gin: "Gin", tequila: "Tequila", lemon: "Lemon Juice",
         tonic: "Tonic Water", mate: "Mate", gga: "Ginger Ale", oj: "Orange Juice"};
@@ -744,12 +744,13 @@ const FLAG_DRINK = "Kyjiw Mule";
 
 function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
-    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + '" d_id="' + escapeHtml(drink.id) +
+    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
         (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + escapeHtml(drink.name)
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === JOKE_ID ? '<div class="ingredients" data-text="jokeDare">' + escapeHtml(t("jokeDare")) + "</div>" : "") +
+        (drink.id === FILM_ID ? '<div class="ingredients">Ding! Ding! Ding!</div>' : "") +
         '<div class="gone-note" data-text="goneNote">' + escapeHtml(t("goneNote")) + "</div>" +   // shown when crossed out
         "</div>";
 }
@@ -760,6 +761,7 @@ started = true;
     addDoomDrink(json);
     guestDrinks(json);
     addJokeDrink(json);
+    addFilm(json);
     addWizard(json);
     jl = json.drinks.length;
     cont = document.getElementById("content");
@@ -921,7 +923,6 @@ function closeDrinkModal() {
         DM_status = DM_State.CLOSING;
         stopWander();
         uiEvent("back", drinkName, secondsSince(drinkOpened));
-        dropFilm();
         publish(TopicLED + "deselect", "1");
         closeModal();
         setTimeout(function () {
@@ -945,6 +946,10 @@ function openDrinkModal(drinkinfo) {
             startJoke();
             return;
         }
+        if (drinkinfo.getAttribute("d_id") === FILM_ID) {
+            startFilm();
+            return;
+        }
         if (drinkinfo.getAttribute("d_id") === WIZARD_ID) {
             startWizard();
             return;
@@ -959,7 +964,6 @@ function openDrinkModal(drinkinfo) {
         drinkName = drinkinfo.getAttribute("d_name");
         drinkOpened = Date.now();
         uiEvent("open", drinkName);
-        prepareFilm(drinkName);
         setTimeout(function () {
             if (!live) document.getElementById("mod-drink").className = "";
         }, 700);
@@ -1007,7 +1011,7 @@ function askCup(drinkinfo) {
     if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
     cupSince = clock();
     document.getElementById("cup-yes").onclick = function () {
-        if (clock() - cupSince >= GUEST.tapMs) afterFilm(function () { doseDrink(drinkinfo); });   // not the second tap of a double tap on "order"
+        if (clock() - cupSince >= GUEST.tapMs) doseDrink(drinkinfo);   // not the second tap of a double tap on "order"
     };
     document.getElementById("mod-drink").className = "inv";
     document.getElementById("mod-cup").className = "";
