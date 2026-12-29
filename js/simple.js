@@ -57,7 +57,7 @@ TEXT[SIMPLE] = Object.assign({}, TEXT.de, {
     silent: "Die Maschine antwortet nicht mehr", offline: "Die Maschine antwortet nicht",
     // donation
     cost: "Spende, zum Beispiel", donate: "Spende: bar oder Handy", thanks: "Danke für deine Spende!",
-    jokeDare: "Hast du Mut?", jokeNo: "Keine Getränke für Nazis",
+    jokeNo: "Keine Getränke für Nazis",
     // closed
     closedTitle: "Jetzt geschlossen", closedText: "Komm bitte später wieder.",
     faultText: "Hector ist gerade kaputt. Die Technik weiß Bescheid.",

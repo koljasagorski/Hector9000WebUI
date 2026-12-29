@@ -761,13 +761,12 @@ const FLAG_DRINK = "Kyjiw Mule";
 
 function generateButton(drink) {
     let list = ingredientList(drink.ingredients);
-    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === JOKE_ID || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") +
+    return '<div onclick="openDrinkModal(this)" class="button ' + (drink.alcohol ? "alc" : "") + (list || drink.id === FILM_ID ? " listed" : "") + (list && drink.ingredients.length > 4 ? " many" : "") + (drink.name === FLAG_DRINK ? " flag-ua" : "") +
         (drink.id === JOKE_ID || drink.id === FILM_ID ? " loud" : "") + (drink.id === FILM_ID ? " new" : "") + (drink.id === JOKE_ID ? " sick" : "") + '" d_id="' + escapeHtml(drink.id) +
         '" d_color="' + escapeHtml(drink.color) + '" d_name="' + escapeHtml(drink.name) + '"><div class="name"' +
         (drink.id === WIZARD_ID ? ' data-text="' + drink.id + '">' + textHtml(drink.id)
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
-        (drink.id === JOKE_ID ? '<div class="ingredients" data-text="jokeDare">' + escapeHtml(t("jokeDare")) + "</div>" : "") +
         (drink.id === FILM_ID ? '<div class="ingredients">Ding! Ding! Ding!</div>' : "") +
         '<div class="gone-note" data-text="goneNote">' + escapeHtml(t("goneNote")) + "</div>" +   // shown when crossed out
         "</div>";
