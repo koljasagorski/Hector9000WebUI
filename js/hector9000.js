@@ -125,7 +125,7 @@ const LANGUAGES = [
     {id: "nl", locale: "nl-NL"}, {id: "tr", locale: "tr-TR"},
     {id: "hi", locale: "hi-IN-u-hc-h23"}, {id: "la", locale: "it-IT"},   // browsers know no Latin: numbers and dates as in Italian
     {id: "eo", locale: "de-DE"},                                         // and maybe no Esperanto
-    {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true},   // js/nerds.js
+    {id: "python", fun: true}, {id: "sql", fun: true}, {id: "terminal", fun: true}, {id: "pirate", fun: true}, {id: "bork", fun: true}, {id: "qya", fun: true},   // js/nerds.js
     {id: "hbo", fun: true}, {id: "grc", fun: true},                      // js/mass.js
     {id: "tlh", fun: true}, {id: "leet", fun: true}
 ];
