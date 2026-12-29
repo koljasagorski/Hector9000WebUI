@@ -15,18 +15,6 @@ const MASS = {
     withoutAlcohol: ["Ohne Alkohol, selig die Nüchternen", "Without alcohol, blessed are the sober", "מַיִם חַיִּים", "Ὕδωρ ζῶν"],
     // confession: the question itself is the plain one
     rite_age: ["Bekenntnis: Sprecht die Wahrheit!", "Confession: Speak the truth!", "דַּבְּרוּ אֱמֶת", "Λαλεῖτε ἀλήθειαν"],
-    // kyrie, praise, offertory
-    rite_ice: ["Kyrie: Erbarme dich unser!", "Kyrie: Have mercy on us!", "חָנֵּנוּ", "Κύριε, ἐλέησον"],
-    askIce: ["Ist schon Eis im Becher?", "Is there ice in your cup already?", "הֲיֵשׁ קֶרַח בַּכּוֹס", "Ἔστι κρύσταλλος ἐν τῷ ποτηρίῳ;"],
-    ice_yes: ["Ja, Amen", "Yes, amen", "אָמֵן", "Ἀμήν"],
-    ice_no: ["Nein, noch nicht", "No, not yet", "אַיִן", "Οὔπω"],
-    rite_wantIce: ["Lobpreis: Frost und Hitze!", "Praise: Cold and heat!", "קֹר וָחֹם", "Ψῦχος καὶ καῦμα"],
-    askWantIce: ["Begehrst du Eis?", "Do you desire ice?", "הֲתַחְפֹּץ בְּקֶרַח", "Θέλεις κρύσταλλον;"],
-    wantIce_yes: ["Ja, so sei es", "Yes, so be it", "יְהִי־כֵן", "Γένοιτο"],
-    wantIce_no: ["Nein, ich faste", "No, I am fasting", "צַמְתִּי", "Νηστεύω"],
-    rite_putIce: ["Gabenbereitung: Bringt eure Gaben!", "Offertory: Bring your gifts!", "שְׂאוּ מִנְחָה", "Ἄρατε θυσίας"],
-    putIce: ["Gib jetzt bitte Eis in deinen Becher", "Please put ice into your cup now", "שִׂים קֶרַח בַּכּוֹס", "Βάλε κρύσταλλον εἰς τὸ ποτήριον"],
-    iceDone: ["Es ist getan", "It is done", "עָשִׂיתִי", "Πεποίηκα"],
     // the confessional: "What shall we drink?" is Exodus 15:24
     wizard: ["Was sollen wir trinken? Zur Beichte!", "What shall we drink? To confession!", "מַה־נִּשְׁתֶּה", "Τί πιόμεθα;"],
     wizardOf: ["Beichtfrage {n} von {all}", "Confession {n} of {all}"],
@@ -56,6 +44,18 @@ const MASS = {
     order: ["Amen! (Bestellen)", "Amen! (Order)", "אָמֵן", "Ἀμήν"],
     askDrunk: ["Bist du betrunken? Bekenne!", "Are you drunk? Confess!", "הֲשִׁכּוֹר אַתָּה", "Μεθύεις;"],
     sorry: ["Mea culpa!", "Mea culpa!", "סְלַח־נָא", "Συγγνώμην ἔχε"],
+    // after "order": intercessions, praise, offertory
+    rite_ice: ["Fürbitten: Erbarme dich unser!", "Intercessions: Have mercy on us!", "חָנֵּנוּ", "Κύριε, ἐλέησον"],
+    askIce: ["Ist schon Eis im Becher?", "Is there ice in your cup already?", "הֲיֵשׁ קֶרַח בַּכּוֹס", "Ἔστι κρύσταλλος ἐν τῷ ποτηρίῳ;"],
+    ice_yes: ["Ja, Amen", "Yes, amen", "אָמֵן", "Ἀμήν"],
+    ice_no: ["Nein, noch nicht", "No, not yet", "אַיִן", "Οὔπω"],
+    rite_wantIce: ["Lobpreis: Frost und Hitze!", "Praise: Cold and heat!", "קֹר וָחֹם", "Ψῦχος καὶ καῦμα"],
+    askWantIce: ["Begehrst du Eis?", "Do you desire ice?", "הֲתַחְפֹּץ בְּקֶרַח", "Θέλεις κρύσταλλον;"],
+    wantIce_yes: ["Ja, so sei es", "Yes, so be it", "יְהִי־כֵן", "Γένοιτο"],
+    wantIce_no: ["Nein, ich faste", "No, I am fasting", "צַמְתִּי", "Νηστεύω"],
+    rite_putIce: ["Gabenbereitung: Bringt eure Gaben!", "Offertory: Bring your gifts!", "שְׂאוּ מִנְחָה", "Ἄρατε θυσίας"],
+    putIce: ["Gib jetzt bitte Eis in deinen Becher", "Please put ice into your cup now", "שִׂים קֶרַח בַּכּוֹס", "Βάλε κρύσταλλον εἰς τὸ ποτήριον"],
+    iceDone: ["Es ist getan", "It is done", "עָשִׂיתִי", "Πεποίηκα"],
     // the change of the ingredients: "with an outstretched arm", "she has mixed her wine" (Proverbs 9:2)
     waiting: ["Stille …", "Silence …", "הַס", "Σιγησάτω"],
     armOut: ["Der Arm streckt sich aus", "The arm is stretched out", "זְרוֹעַ נְטוּיָה", "Βραχίων ὑψηλός"],
@@ -102,8 +102,10 @@ function fillText(e) {
 
 // which part of the service a question to the guest belongs to (js/guest.js)
 function renderRite() {
-    let key = "rite_" + guestQuestion;
-    document.getElementById("guest-rite").innerHTML = TEXT[lang][key] ? textHtml(key) : "";
+    [["guest-rite", guestQuestion], ["ice-rite", iceQuestion]].forEach(function (e) {
+        let key = "rite_" + e[1];
+        document.getElementById(e[0]).innerHTML = TEXT[lang][key] ? textHtml(key) : "";
+    });
 }
 
 // The line below the status of a drink: hint is what it says in the other languages, errors come first.

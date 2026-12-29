@@ -1,6 +1,7 @@
 // Who is standing at the bar? Asked before every drink: which language, then with or without alcohol,
-// for alcohol "are you 18", and at the end the ice: it has to be in the cup before the drink, not on top of it. Until all are answered, and for guests under 18, only drinks without
+// for alcohol "are you 18". Until all are answered, and for guests under 18, only drinks without
 // alcohol are on the page at all. This is a question, not an age check: nobody verifies the answer.
+// The ice is asked after "order", see askIce() at the end.
 
 Object.assign(TEXT.de, {
     guestTitle: "Mit oder ohne Alkohol", askAlcohol: "Was darf es sein?", withAlcohol: "Mit Alkohol",
@@ -25,8 +26,11 @@ const GUEST_QUESTIONS = {
     alcohol: {text: "askAlcohol", loud: "withAlcohol", quiet: "withoutAlcohol"},
     age: {text: "askAge", loud: "yes", quiet: "no"},
     // a joke for pirates after their age: both answers go on, nothing is kept or counted; texts in js/nerds.js
-    downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"},
-    // The machine has no ice. Who wants some puts it in now: later it would lift the drink over the rim.
+    downloads: {text: "askDownloads", loud: "downloadsYes", quiet: "downloadsNo"}
+};
+// In the window of the drink, between "order" and "is there a cup under it". The machine has no ice. Who
+// wants some puts it in before the drink: later it would lift the drink over the rim.
+const ICE_QUESTIONS = {
     ice: {text: "askIce", loud: "yes", quiet: "no"},
     wantIce: {text: "askWantIce", loud: "yes", quiet: "no"},
     putIce: {text: "putIce", loud: "iceDone"}       // one button
@@ -86,6 +90,13 @@ function guestBlocks() {
     return guestQuestion !== null || clock() - guestSince < GUEST.tapMs;
 }
 
+function guestText(id, question, key) {
+    let part = document.getElementById(id);
+    part.dataset.text = key;    // applyLanguage() keeps it up to date
+    part.dataset.own = question + "_" + key;
+    fillText(part);
+}
+
 function guestShow(question) {
     guestQuestion = question;
     guestSince = clock();
@@ -93,7 +104,6 @@ function guestShow(question) {
     document.body.classList.toggle("free", !guestAdult);
     document.body.classList.toggle("minor", guestMinor);
     document.body.classList.toggle("asking-lang", question === "language");
-    document.body.classList.toggle("asking-one", !!question && question !== "language" && !GUEST_QUESTIONS[question].quiet);
     if (!question) return;
     if (question === "language") {
         shuffleLanguages();
@@ -102,19 +112,14 @@ function guestShow(question) {
         return;
     }
     let q = GUEST_QUESTIONS[question];
-    [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet || q.loud]].forEach(function (e) {
-        let part = document.getElementById(e[0]);
-        part.dataset.text = e[1];   // applyLanguage() keeps it up to date
-        part.dataset.own = question + "_" + e[1];
-        fillText(part);
-    });
+    [["guest-text", q.text], ["guest-loud", q.loud], ["guest-quiet", q.quiet]].forEach(function (e) { guestText(e[0], question, e[1]); });
     renderRite();
 }
 
 // the next guest: forget the answers and ask from the beginning
 function askGuest(question) {
     let redraw = guestAdult;
-    guestAdult = guestMinor = false;
+    guestAdult = guestMinor = iceAnswered = false;
     closeWizard();
     guestShow(question || GUEST_FIRST);
     if (redraw) guestRedraw();
@@ -139,13 +144,7 @@ function guestAnswer(loud) {
     }
     if (guestQuestion === "downloads") {
         if (loud) publish(TopicLED + "police", "1");   // blue and white for a moment
-        guestShow("ice");
-        return;
-    }
-    if (guestQuestion === "ice" || guestQuestion === "wantIce" || guestQuestion === "putIce") {
-        let next = {ice: loud ? null : "wantIce", wantIce: loud ? "putIce" : null, putIce: null}[guestQuestion];
-        if (next === null) uiEvent("ice", guestQuestion === "wantIce" ? "none" : guestQuestion === "ice" ? "had" : "added");
-        guestShow(next);
+        guestShow(null);
         return;
     }
     let age = guestQuestion === "age";
@@ -153,7 +152,55 @@ function guestAnswer(loud) {
     guestMinor = age && !loud;
     uiEvent("guest", guestAdult ? "alcohol" : "free");
     guestRedraw();
-    guestShow(age && lang === "pirate" ? "downloads" : "ice");
+    guestShow(age && lang === "pirate" ? "downloads" : null);
+}
+
+//--------- The ice, after "order" ---------------
+
+var iceQuestion = null;     // null = not asked right now
+var iceSince = 0;           // clock() of the last question
+var iceAnswered = false;    // this guest told it already, looked at another drink and orders again
+var iceThen = null;         // what comes after the last answer
+
+// Nobody answers: guestTick() closes the window, as for the cup.
+function askIce(then) {
+    if (iceAnswered) {
+        then();
+        return;
+    }
+    iceThen = then;
+    iceShow("ice");
+    document.getElementById("mod-drink").className = "inv";
+    document.getElementById("mod-ice").className = "";
+}
+
+function iceShow(question) {
+    iceQuestion = question;
+    iceSince = clock();
+    let q = ICE_QUESTIONS[question];
+    guestText("ice-text", question, q.text);
+    guestText("ice-loud", question, q.loud);
+    if (q.quiet) guestText("ice-quiet", question, q.quiet);
+    document.getElementById("ice-no").className = q.quiet ? "CM_button" : "inv";
+    renderRite();
+}
+
+function iceAnswer(loud) {
+    if (!iceQuestion || DM_status !== DM_State.RUNNING || live || clock() - iceSince < GUEST.tapMs) return;
+    let next = {ice: loud ? null : "wantIce", wantIce: loud ? "putIce" : null, putIce: null}[iceQuestion];
+    if (next) {
+        iceShow(next);
+        return;
+    }
+    uiEvent("ice", iceQuestion === "wantIce" ? "none" : iceQuestion === "ice" ? "had" : "added");
+    iceQuestion = null;
+    iceAnswered = true;
+    document.getElementById("mod-ice").className = "inv";
+    iceThen();
+}
+
+function iceBack() {
+    if (clock() - iceSince >= GUEST.tapMs) closeDrinkModal();
 }
 
 // somebody left without ordering
