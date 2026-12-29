@@ -19,6 +19,11 @@ TEXT.python = {
     wizSweetYes: '"{}"', wizSweetNo: '"{}"', wizFizzyYes: '"{}"', wizFizzyNo: '"{}"',
     wizStrongYes: '"{}"', wizStrongNo: '"{}"', wizAwakeYes: '"{}"', wizAwakeNo: '"{}"',
     askIce: 'input("{}")', askWantIce: 'input("{}")', putIce: 'print("{}")', iceDone: "return True", askDrunk: 'input("{}")',
+    sillyAsk: 'input("{}")', sillyWater: 'input("{}")', sillyTabs: 'input("{}")', sillyRobot: 'input("{}")', sillyBackup: 'input("{}")', sillyTerms: 'input("{}")',
+    sillySleep: 'input("{}")', sillyDns: 'input("{}")', sillyPine: 'input("{}")', sillyLess: 'input("{}")', sillyReal: 'input("{}")', sillyMore: 'input("{}")',
+    sillyFriend: 'print("{}")', sillyPity: 'print("{}")', sillyPump: 'print("{}")', sillyNoted: 'print("{}")', sillyThanks: 'print("{}")',
+    sillyMate: '"{}"', sillyTab: '"{}"', sillySpace: '"{}"', sillyWhich: '"{}"', sillyLie: '"{}"', sillyToday: '"{}"', sillyLast: '"{}"', sillyAlways: '"{}"',
+    sillyWrong: "TabError: {}", sillySkip: "break  # {}",
     thanks: 'print("{}")'
 };
 TEXT.sql = {
@@ -34,6 +39,11 @@ TEXT.sql = {
     wizSweetYes: "= '{}'", wizSweetNo: "= '{}'", wizFizzyYes: "= '{}'", wizFizzyNo: "= '{}'",
     wizStrongYes: "= '{}'", wizStrongNo: "= '{}'", wizAwakeYes: "= '{}'", wizAwakeNo: "= '{}'",
     askIce: "SELECT '{}';", askWantIce: "SELECT '{}';", putIce: ["INSERT INTO becher VALUES ('Eis');", "INSERT INTO cup VALUES ('ice');"], iceDone: "COMMIT;", askDrunk: "SELECT '{}';",
+    sillyAsk: "SELECT '{}';", sillyWater: "SELECT '{}';", sillyTabs: "SELECT '{}';", sillyRobot: "SELECT '{}';", sillyBackup: "SELECT '{}';", sillyTerms: "SELECT '{}';",
+    sillySleep: "SELECT '{}';", sillyDns: "SELECT '{}';", sillyPine: "SELECT '{}';", sillyLess: "SELECT '{}';", sillyReal: "SELECT '{}';", sillyMore: "SELECT '{}';",
+    sillyFriend: "-- {}", sillyPity: "-- {}", sillyPump: "-- {}", sillyNoted: "-- {}", sillyThanks: "-- {}",
+    sillyMate: "= '{}'", sillyTab: "= '{}'", sillySpace: "= '{}'", sillyWhich: "= '{}'", sillyLie: "= '{}'", sillyToday: "= '{}'", sillyLast: "= '{}'", sillyAlways: "= '{}'",
+    sillyWrong: "ERROR 1064: {}", sillySkip: "LIMIT 0; -- {}",
     thanks: "COMMIT; -- {}"
 };
 TEXT.terminal = {
@@ -45,6 +55,10 @@ TEXT.terminal = {
     wizardMenu: "ls -la", wizardAgain: "!!", wizardResult: ["drinks | grep du", "drinks | grep you"], wizardBest: "head -n 1",
     wizSweet: 'read -p "{}"', wizFizzy: 'read -p "{}"', wizStrong: 'read -p "{}"', wizAwake: 'read -p "{}"', wizSpirit: 'read -p "{}"',
     askIce: 'read -p "{}"', askWantIce: 'read -p "{}"', putIce: 'echo "{}"', iceDone: "[ OK ] {}", askDrunk: 'read -p "{}"',
+    sillyAsk: 'read -p "{}"', sillyWater: 'read -p "{}"', sillyTabs: 'read -p "{}"', sillyRobot: 'read -p "{}"', sillyBackup: 'read -p "{}"', sillyTerms: 'read -p "{}"',
+    sillySleep: 'read -p "{}"', sillyDns: 'read -p "{}"', sillyPine: 'read -p "{}"', sillyLess: 'read -p "{}"', sillyReal: 'read -p "{}"', sillyMore: 'read -p "{}"',
+    sillyFriend: 'echo "{}"', sillyPity: 'echo "{}"', sillyPump: 'echo "{}"', sillyNoted: 'echo "{}"', sillyThanks: 'echo "{}"',
+    sillyWrong: "[FAIL] {}", sillySkip: "^C  # {}",
     thanks: 'echo "{}"'
 };
 TEXT.pirate = {
@@ -74,6 +88,18 @@ TEXT.pirate = {
     goneNote: ["Fass is' leer", "Barrel be empty"], allEmpty: ["Alle Fässer leer, arrr!", "All barrels be empty, arrr!"],
     tasteTitle: ["So schmeckt die Beute", "How the loot tastes"], sorry: ["Arrr, tut mir leid!", "Arrr, sorry matey!"],
     blueMessage: ["Dein Grog is' fertig. Hector muss kurz Luft holen.", "Yer grog be ready. Hector needs to catch his breath."],
+    sillyAsk: ["Noch mehr Seemannsgarn, Matrose?", "More useless yarns, matey?"], sillySkip: ["Alle Fragen über Bord!", "All questions overboard!"],
+    sillyWater: ["Heute schon Wasser gesoffen?", "Had any water today, matey?"], sillyMate: ["Mate zählt, arrr", "Mate counts, arrr"],
+    sillyTabs: ["Tabs oder Spaces, Landratte?", "Tabs or spaces, landlubber?"], sillyWrong: ["Falsch! Kielholen!", "Wrong! Walk the plank!"],
+    sillyRobot: ["Biste 'n Blechmatrose?", "Be ye a tin sailor?"], sillyFriend: ["Arrr, Kamerad!", "Arrr, shipmate!"], sillyPity: ["Schade, arrr.", "Pity, arrr."],
+    sillyBackup: ["Haste 'ne Kopie vonner Schatzkarte?", "Got a copy of yer treasure map?"], sillyWhich: ["Welche Karte?", "What map?"],
+    sillyTerms: ["Haste den Piratenkodex gelesen?", "Have ye read the pirate code?"], sillyLie: ["Ich flunker'", "I be lyin'"],
+    sillySleep: ["Wann warste zuletzt inner Koje?", "When were ye last in yer bunk?"], sillyToday: ["Heute, aye", "Today, aye"],
+    sillyDns: ["Is' es der Klabautermann im DNS?", "Be it the kraken in the DNS?"], sillyAlways: ["Is' immer DNS", "'Tis always DNS"],
+    sillyPine: ["Gehört Ananas in den Grog?", "Does pineapple belong in grog?"], sillyPump: ["Die Bilgenpumpe hört mit!", "The bilge pump be listenin'!"],
+    sillyLess: ["Soll ich nächstes Mal 's Maul halten?", "Shall I pipe down next time?"], sillyNoted: ["Ins Logbuch, dann ins Meer.", "In the log, then in the sea."],
+    sillyReal: ["Is' das hier Seemannsgarn?", "Be this a useless yarn?"], sillyMore: ["Noch viel mehr Seemannsgarn?", "Even more useless yarns?"],
+    sillyThanks: ["Danke! Der Kurs bleibt gleich.", "Thanks! The course be unchanged."],
     thanks: ["Arrr! Danke für die Dublonen!", "Arrr! Thanks fer the doubloons!"]
 };
 
@@ -102,6 +128,18 @@ TEXT.bork = {
     goneNote: ["Zutåt fehlt, bork", "Nø ingredient, bork"], allEmpty: ["Ålles leer, bork!", "Åll empty, bork!"],
     tasteTitle: ["Sø schmeckt's, bork", "Høw it tastes, bork"], sorry: ["Tut mir leid, bork!", "Sø sørry, bork!"],
     blueMessage: ["Dein Drink ist færtig. Hector braucht ein Päuschen, bork.", "Yøur drink is ready. Hector needs a leettle rest, bork."],
+    sillyAsk: ["Nøch mehr Quatschi-Fragen, bork?", "Møre silly questiøns, bork?"], sillySkip: ["Ålle Fragen überspringen, bork", "Skip åll questiøns, bork"],
+    sillyWater: ["Heute schøn Wasser getrunki?", "Drinky vater tøday, bork?"], sillyMate: ["Mate zählt, bork", "Mate cøunts, bork"],
+    sillyTabs: ["Tabs øder Spaces, bork?", "Tabs ør spaces, bork?"], sillyWrong: ["Falschi, bork!", "Vrøng, bork!"],
+    sillyRobot: ["Bist du ein Røbøter, bork?", "Are yøu a røbøt, bork?"], sillyFriend: ["Kølløge! Bork!", "Cølleague! Bork!"], sillyPity: ["Schåde, bork.", "Pity, bork."],
+    sillyBackup: ["Ist dein Bäckup frisch, bork?", "Is yøur bäckup fresh, bork?"], sillyWhich: ["Welches Bäckup?", "Vhat bäckup?"],
+    sillyTerms: ["Hast du die AGB gelesi, bork?", "Did yøu read zee terms, bork?"], sillyLie: ["Ich schwindli", "I am fibbing"],
+    sillySleep: ["Wann hast du zuletzt geschlafi?", "Vhen did yøu last sleepy?"], sillyToday: ["Heute, bork", "Tøday, bork"],
+    sillyDns: ["Ist es DNS, bork?", "Is it DNS, bork?"], sillyAlways: ["Immer DNS, bork", "Ålways DNS, bork"],
+    sillyPine: ["Ånanas in den Cøcktail, bork?", "Pineåpple in zee cøcktail, bork?"], sillyPump: ["Die Pumpi hört mit, bork!", "Zee pump is listening, bork!"],
+    sillyLess: ["Nächstes Mal weniger fragi?", "Ask less next time, bork?"], sillyNoted: ["Nøtiert und gelöscht, bork.", "Nøted and deleted, bork."],
+    sillyReal: ["Ist das eine Quatschi-Frage?", "Is zis a silly questiøn?"], sillyMore: ["Nøch viel mehr Quatschi, bork?", "Even møre silly, bork?"],
+    sillyThanks: ["Danke, nix ist anders, bork!", "Thanks, nøthing chånged, bork!"],
     thanks: ["Danke für die Spende, bork bork!", "Thanks før zee dønatiøn, bork bork!"]
 };
 

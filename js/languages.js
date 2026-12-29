@@ -666,7 +666,13 @@ TEXT.tlh = {
     wizAwake: "bIvem DaneH'a'?", wizAwakeYes: "jIvem", wizAwakeNo: "jIQong",
     wizSpirit: "HIq yIwIv",
     askIce: "chuch ghaj'a' HIvje'lIj?", askWantIce: "chuch DaneH'a'?", putIce: "HIvje'lIjDaq chuch yIlan!", iceDone: "rIn",
-    askDrunk: "bIchech'a'?"
+    askDrunk: "bIchech'a'?",
+    sillyAsk: "Dap vIghel DaneH'a'?", sillySkip: "Hoch yIbuSHa'", sillyWater: "DaHjaj bIQ Datlhutlhpu''a'?", sillyMate: "yap mate",
+    sillyTabs: "nuq DawIv?", sillyWrong: "bImuj!", sillyRobot: "qoq SoH'a'?", sillyFriend: "jup!", sillyPity: "Do'Ha'.",
+    sillyBackup: "De' Dachoqpu''a'?", sillyWhich: "nuq De'?", sillyTerms: "chutmey DalaDpu''a'?", sillyLie: "jInep",
+    sillySleep: "ghorgh bIQongpu'?", sillyToday: "DaHjaj", sillyDns: "DNS 'oH'a'?", sillyAlways: "reH DNS 'oH",
+    sillyPine: "HIqDaq ananas DaneH'a'?", sillyPump: "'Ij jan.", sillyLess: "jIghel 'e' vImev'a'?", sillyNoted: "vIqonpu' 'ej vIQaw'pu'.",
+    sillyReal: "Dap 'oH'a'?", sillyMore: "latlh Dap DaneH'a'?", sillyThanks: "qatlho'. pagh choHlu'pu'."
 };
 
 // Leetspeak is made from the last real language. These stay readable: nobody should have to decode them.

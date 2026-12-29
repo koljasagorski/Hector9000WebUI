@@ -35,6 +35,7 @@
     <script src="js/film.js"></script>
     <script src="js/thanks.js"></script>
     <script src="js/wander.js"></script>
+    <script src="js/silly.js"></script>
     <script src="js/flags.js"></script>
     <script src="js/chatmenu.js"></script>
     <script src="js/notice.js"></script>
@@ -402,6 +403,16 @@
                 <div class="CM_button" id="ice-no" onclick="iceAnswer(false)"><div id="ice-quiet"></div></div>
             </div>
             <div class="CM_button" id="ice-back" onclick="iceBack()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
+        <!-- Then pointless questions, for whoever wants them (js/silly.js) -->
+        <div class="inv" id="mod-silly" onclick="sillyTap()">
+            <div id="silly-rite"></div>
+            <div id="silly-text"></div>
+            <div id="silly-buttons">
+                <div class="CM_button loud" onclick="sillyAnswer(true)" id="silly-yes"><div id="silly-loud"></div></div>
+                <div class="CM_button" onclick="sillyAnswer(false)" id="silly-no"><div id="silly-quiet"></div></div>
+            </div>
+            <div class="CM_button" id="silly-skip" onclick="sillySkip()"><div data-text="sillySkip">Alle Fragen überspringen</div></div>
         </div>
         <!-- Then it asks for a cup before the machine starts (askCup()) -->
         <div class="inv" id="mod-cup">

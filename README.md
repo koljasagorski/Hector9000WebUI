@@ -141,7 +141,10 @@ locked the LED strip is left alone.
 
 After a tap on "Bestellen" / "Order" the page asks for ice (`askIce()` in `js/guest.js`): "Ist schon Eis im Becher?" / "Is there
 ice in your cup already?", if not "Möchtest du Eis?" / "Would you like ice?", and then to put it in now. The answer counts until the
-next guest, and only the answer goes to the statistics. Then it asks "Steht ein Becher drunter?" / "Is there a cup under it?"; only "Ja" / "Yes"
+next guest, and only the answer goes to the statistics. Then
+"Möchtest du weitere sinnlose Fragen?" / "Would you like more pointless questions?" (`js/silly.js`), once per guest: "Ja" / "Yes" brings
+two random ones and always the same last one, nothing is stored or sent. "Nein" / "No", the small "Alle Fragen überspringen" / "Skip all
+questions" and 15 s without an answer go on to the cup. Then it asks "Steht ein Becher drunter?" / "Is there a cup under it?"; only "Ja" / "Yes"
 starts the drink (without an answer the window closes after 60 s). From then on the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
 ingredients as a checklist, the overall progress and a big red button until the drink has ended.
 
