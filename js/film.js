@@ -6,6 +6,9 @@
 // The film is media/don-hector.mp4. One that was uploaded on /admin takes its place: it comes from the statistics
 // service of this machine (Hector9000, utils/Film.py), and so does the offset of the bell.
 //
+// Always without sound: the analogue sound of the Raspberry Pi and the LED strip (GPIO 18) share the PWM. After
+// the first sound the strip flickers until its service starts again.
+//
 // The strokes hang on the time of the playing video, not on a timer: if it stutters, the bell waits. Each is
 // announced a moment ahead, so that the machine can swing the finger out in time (HectorServer, bell_stroke).
 
@@ -49,19 +52,11 @@ function startFilm() {
         if (clock() - mine.since >= LIVE_MS.settle) endFilm();      // not the second tap of a double tap
     };
     document.body.appendChild(box);
-    video.playsInline = true;
+    video.muted = video.playsInline = true;
     video.onended = video.onerror = endFilm;
     video.src = filmInfo.size > 0 ? FILM.url + "/film.mp4?v=" + encodeURIComponent(filmInfo.version) : FILM.own;
     mine.timer = setInterval(filmTick, 20);
-    video.play().catch(function (e) {
-        if (film !== mine) return;
-        if (e.name !== "NotAllowedError") {
-            endFilm();
-            return;
-        }
-        video.muted = true;         // no sound without permission: the bell is still there
-        video.play().catch(function () { if (film === mine) endFilm(); });
-    });
+    video.play().catch(function () { if (film === mine) endFilm(); });
 }
 
 function filmTick() {
