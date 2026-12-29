@@ -1051,13 +1051,15 @@ function closeConfigModal() {
     }
 }
 
-function openConfigModal() {
+// unlocked: a moderator asked for it in the chat, see js/chatmenu.js. Counts for this one time.
+function openConfigModal(unlocked) {
     if (MM_status === MM_State.CLOSED) {
         openModal();
-        let first = settingsLock === null ? "mod-config" : "mod-lock";
-        if (settingsLock === null) document.getElementById("mainModal").classList.add("wide");   // large at once, see js/settings.js
+        let free = settingsLock === null || unlocked === true;
+        let first = free ? "mod-config" : "mod-lock";
+        if (free) document.getElementById("mainModal").classList.add("wide");   // large at once, see js/settings.js
         resetLock();
-        if (settingsLock === null) uiEvent("settings");
+        if (free) uiEvent("settings");
         setTimeout(function () {
             if (!live) document.getElementById(first).className = "";
         }, 700);
@@ -2150,6 +2152,7 @@ function SystemReturnSubscriber(topic, payload) {
 // Paho drops the connection when this throws, so one broken message must not get out of here.
 function messageArrived(msg) {
     try {
+        if (msg.retained && msg.destinationName === TopicOpenSettings) return;     // not again with every start
         handleMessage(msg.destinationName, msg.payloadString);
     } catch (e) {
         console.log("message not handled: " + e);
@@ -2224,6 +2227,8 @@ function handleMessage(topic, payload) {
         controllerArrived(payload);
     } else if (topic === TopicChatText) {
         chatTextArrived(payload);
+    } else if (topic === TopicOpenSettings) {
+        settingsAsked();
     } else if (topic === TopicNoAlcohol) {
         noAlcoholAsked(payload);
     } else if (topic === TopicLED + "ambient" || topic === TopicLED + "theme") {
@@ -2272,6 +2277,7 @@ function onConnect() {
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicChatText);
     mqtt.subscribe(TopicNoAlcohol, {qos: 1});
+    mqtt.subscribe(TopicOpenSettings);
     mqtt.subscribe(TopicLED + "ambient");
     mqtt.subscribe(TopicLED + "theme");
     mqtt.subscribe(TopicStats + "/return");

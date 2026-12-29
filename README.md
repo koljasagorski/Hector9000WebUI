@@ -46,7 +46,8 @@ Three minutes after Hector went idle (30 s without a touch) the clips in `media/
 and so on (`js/saver.js`). A touch ends them and
 does nothing else. A line a moderator wrote in the Matrix chat (`!text`, `Hector9000/event/chat_text`) stands there
 instead of the facts, as text and never as HTML, until the backend takes it away. The chat also locks alcohol
-(`Hector9000/set_no_alcohol`, answered on `/return`, `js/recipes.js`). The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
+(`Hector9000/set_no_alcohol`, answered on `/return`, `js/recipes.js`) and opens the settings once without the password
+(`!menü`, `Hector9000/open_settings`, `js/chatmenu.js`); they close themselves when nobody touches them. The clips are AI generated (Higgsfield), silent, H.264 854x480 so that a
 Raspberry Pi 3 can play them: ingredients in slow motion (1, 2), grenadine in juice (3), inside the machine (4, 5), a hacker
 bar at night (6) and a miniature world (7, 8). Other clips: same names, or change `SAVER_CLIPS`; keep the lower quarter calm
 and dark for the line below.

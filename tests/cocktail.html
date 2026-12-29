@@ -863,6 +863,44 @@ async function run() {
     w.stockBack();
     check(!visible("mod-stock"), "Stock window closed");
     check(w.stockMoney(null).length === 0 && w.stockMoney({income_cents: 400, income_today_cents: 0, priced: 0, unpriced: []}).join() === "Erwartete Spenden: 4,00\u00a0€, heute 0,00\u00a0€", "Money without prices");
+    // "!menü" in the chat: the settings without the password, once, and closed again when nobody is there
+    {
+    const second = document.createElement("iframe");
+    second.width = 800; second.height = 480;
+    second.src = "../Main.html?testing&lock=" + "0".repeat(64);
+    const loaded = new Promise(resolve => { second.onload = resolve; });
+    document.body.appendChild(second);
+    await loaded;
+    const m = second.contentWindow, shown = id => m.document.getElementById(id).getClientRects().length > 0;
+    const answers = [];
+    m.publish = (topic, payload) => { if (topic === "Hector9000/open_settings/return") answers.push(payload); return true; };
+    const askMenu = async () => { answers.length = 0; m.handleMessage("Hector9000/open_settings", "1"); await sleep(2600); return answers.join(); };
+    m.messageArrived({retained: true, destinationName: "Hector9000/open_settings", payloadString: "1"});
+    m.openConfigModal();
+    await sleep(1300);
+    check(shown("mod-lock") && !shown("mod-config") && !answers.length, "The button asks for the password");
+    check(await askMenu() === "open" && !shown("mod-lock") && shown("mod-config"), "Chat instead of the password");
+    check(await askMenu() === "open" && shown("mod-config"), "Already open");
+    m.closeConfigModal();
+    await sleep(1200);
+    m.serviceArrived('{"state":"off"}');
+    check(!!m.document.getElementById("power-off"), "Dark");
+    check(await askMenu() === "open" && shown("mod-config") && !m.document.getElementById("power-off"), "Menu while switched off");
+    m.eval("CHAT_MENU").untouchedS = 0;
+    await sleep(2300);
+    check(m.MM_status === 0 && !shown("mod-config"), "Nobody there: closed again");
+    m.serviceArrived('{"state":"open"}');
+    m.openConfigModal();
+    await sleep(1300);
+    check(shown("mod-lock") && !shown("mod-config"), "The password again");
+    m.closeConfigModal();
+    await sleep(1200);
+    m.eval("live = {id: '1'}");
+    m.settingsAsked();
+    check(answers.pop() === "busy" && m.MM_status === 0, "Not over a drink");
+    m.eval("live = null");
+    second.remove();
+    }
     output.textContent = "PASS";
 }
 window.onload = () => run().catch(error => { output.textContent = "FAIL " + error.stack; });
