@@ -334,7 +334,8 @@ function loadThemeIndex() {
     return Math.max(0, THEMES.findIndex(function (theme) { return theme.id === saved; }));
 }
 
-function applyTheme(idx) {
+// told: the web interface chose it and the LED strip knows it already
+function applyTheme(idx, told) {
     themeIndex = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
     let theme = THEMES[themeIndex];
     if (theme.id === "dark") {
@@ -347,7 +348,7 @@ function applyTheme(idx) {
         label.innerText = theme.name;
     }
     saveSetting(THEME_KEY, theme.id);
-    publish(TopicLED + "theme", theme.id, true);
+    if (!told) publish(TopicLED + "theme", theme.id, true);
 }
 
 function nextTheme() {
@@ -415,11 +416,19 @@ function loadLedIndex() {
     return Math.max(0, LED_MODES.indexOf(readSetting(LED_KEY)));
 }
 
-function applyLedMode(idx) {
+function applyLedMode(idx, told) {
     ledIndex = ((idx % LED_MODES.length) + LED_MODES.length) % LED_MODES.length;
     document.getElementById("led-name").innerText = t("led_" + LED_MODES[ledIndex]);
     saveSetting(LED_KEY, LED_MODES[ledIndex]);
-    publish(TopicLED + "ambient", LED_MODES[ledIndex], true);
+    if (!told) publish(TopicLED + "ambient", LED_MODES[ledIndex], true);
+}
+
+// Colours and LED mode are stored here, but the web interface can change them as well. What this page sent
+// itself comes back too, in the same order: the last one counts for everybody.
+function ledTold(topic, payload) {
+    let mode = LED_MODES.indexOf(payload), theme = THEMES.findIndex(function (x) { return x.id === payload; });
+    if (topic === TopicLED + "ambient" && mode >= 0 && mode !== ledIndex) applyLedMode(mode, true);
+    if (topic === TopicLED + "theme" && theme >= 0 && theme !== themeIndex) applyTheme(theme, true);
 }
 
 function nextLedMode() {
@@ -2217,6 +2226,8 @@ function handleMessage(topic, payload) {
         chatTextArrived(payload);
     } else if (topic === TopicNoAlcohol) {
         noAlcoholAsked(payload);
+    } else if (topic === TopicLED + "ambient" || topic === TopicLED + "theme") {
+        ledTold(topic, payload);
     } else if (topic === TopicFacts) {
         factsArrived(payload);
     } else if (topic === TopicPositions + "/return") {
@@ -2261,6 +2272,8 @@ function onConnect() {
     mqtt.subscribe(TopicTalks);
     mqtt.subscribe(TopicChatText);
     mqtt.subscribe(TopicNoAlcohol, {qos: 1});
+    mqtt.subscribe(TopicLED + "ambient");
+    mqtt.subscribe(TopicLED + "theme");
     mqtt.subscribe(TopicStats + "/return");
     mqtt.subscribe(TopicStock + "/return");
     mqtt.subscribe(TopicStockSave + "/return");

@@ -33,6 +33,7 @@ function toggleNoAlcohol() {
     applyNoAlcohol(!noAlcohol);
     saveSetting(NO_ALCOHOL_KEY, noAlcohol ? "1" : "0");
     showToast(t(noAlcohol ? "alcoholLocked" : "alcoholUnlocked"), 3000);
+    publish(TopicNoAlcohol + "/return", noAlcohol ? "1" : "0", false, 1);      // the web interface shows it
 }
 
 // The Matrix chat of the backend locks and unlocks alcohol as well: "1" or "0", "?" only asks. The answer is
