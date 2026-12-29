@@ -773,7 +773,7 @@ const SYMBOLS = ["caipirinha", "gin-and-sin", "gin-buck", "gin-tonic", "horny-bu
 
 function symbolFile(name) {
     let file = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    return "media/drinks/" + (SYMBOLS.includes(file) ? file : "other") + ".svg";
+    return "media/drinks/" + (SYMBOLS.includes(file) ? file : "other") + ".png";
 }
 
 function generateButton(drink) {
@@ -785,7 +785,7 @@ function generateButton(drink) {
             : ' data-drink="' + escapeHtml(drink.name) + '">' + escapeHtml(drinkLabel(drink.name))) + "</div>" +
         (list ? '<div class="ingredients" data-ingredients="' + escapeHtml(JSON.stringify(drink.ingredients)) + '">' + escapeHtml(list) + "</div>" : "") +
         (drink.id === FILM_ID ? '<div class="ingredients">Ding! Ding! Ding!</div>' : "") +
-        (list || drink.id === FILM_ID ? '<img class="symbol" src="' + (drink.id === FILM_ID ? "media/bell.svg" : symbolFile(drink.name)) + '" alt="">' : "") +
+        (list || drink.id === FILM_ID ? '<img class="symbol" src="' + (drink.id === FILM_ID ? "media/bell.png" : symbolFile(drink.name)) + '" alt="">' : "") +
         '<div class="gone-note"><div data-text="emptyBanner">' + textHtml("emptyBanner") + "</div></div>" +   // shown when an ingredient is missing
         "</div>";
 }
@@ -2106,7 +2106,7 @@ function keydown(e) {
 function showPage(number) {
     displaystate = number;
     displays.forEach(function (id, i) {
-        document.getElementById(id).style.right = ((number - i) * 100 + 12) + "%";   // 12: .buttons in congress.css
+        document.getElementById(id).style.transform = "translateX(" + (i - number) * 100 + "vw)";
     });
     document.body.classList.toggle("one-page", displays.length < 2);
     document.getElementById("page-dots").innerHTML = displays.map(function (id, i) {

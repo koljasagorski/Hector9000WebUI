@@ -578,10 +578,11 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     overflow-y: hidden;
     position: fixed;
     top: 15%;
-    right: 12%;   /* also in showPage() */
+    right: 12%;
     display: flex;
     flex-direction: column;
-    transition-property: right;
+    transition-property: transform;   /* showPage(): the finished page is moved, "right" would lay it out and draw it again each time */
+    will-change: transform;
     transition-delay: 0ms;
     transition-duration: 1s;
     z-index: 10;
@@ -635,7 +636,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 }
 
 /* a picture in the corner: the glass of the drink (media/drinks), at "Don Hector" his bell, at "AfD" a vomiting face; no emoji in the text,
-   the Raspberry Pi may have no font for them. The dark edge: some of them are as green as the box */
+   the Raspberry Pi may have no font for them. The dark edge (some of them are as green as the box) is part of the PNG files
+   (tools/symbol_png.js): as a filter here it was drawn again with every picture of the moving page, too slow for the Pi */
 .symbol,
 .sick::after {
     position: absolute;
@@ -643,7 +645,6 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     right: -1.8vh;
     width: 12vh;
     height: 12vh;
-    filter: drop-shadow(0.35vh 0 0 var(--on-accent)) drop-shadow(-0.35vh 0 0 var(--on-accent)) drop-shadow(0 0.35vh 0 var(--on-accent)) drop-shadow(0 -0.35vh 0 var(--on-accent));
 }
 
 .symbol {
@@ -652,7 +653,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
 
 .sick::after {
     content: "";
-    background: url("../media/vomit.svg") center / contain no-repeat;
+    background: url("../media/vomit.png") center / contain no-repeat;
 }
 
 /* the label makes room for the picture */
