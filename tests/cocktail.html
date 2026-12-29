@@ -108,12 +108,12 @@ async function run() {
                 name.getBoundingClientRect().top >= button.getBoundingClientRect().top && name.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, "Menu " + where + name.textContent);
         }
         check(new Set(titles).size === titles.length, "Two drinks with one name: " + where);
-        for (const question of ["alcohol", "age", "ice", "wantIce", "putIce"].concat(id === "pirate" ? "downloads" : [])) {
+        for (const question of ["alcohol", "age"].concat(id === "pirate" ? "downloads" : [])) {
             w.guestShow(question);
             const parts = ["guest-text", "guest-loud", "guest-quiet"].map(element);
             check(parts.every(p => p.getBoundingClientRect().bottom <= 480 && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= 800 && p.scrollWidth <= p.clientWidth + 1 || p.tagName === "SPAN") &&
                 parts.slice(1).every(p => p.offsetWidth <= p.parentNode.clientWidth && p.offsetHeight <= p.parentNode.clientHeight), "Question " + where + question);
-            check(visible("guest-quiet") === (question !== "putIce") && parts[1].innerText, "Buttons " + where + question);
+            check(visible("guest-quiet") && parts[1].innerText, "Buttons " + where + question);
             check(question !== "age" || parts.map(p => p.innerText).join() === ["askAge", "yes", "no"].map(k => texts[["tlh", "leet"].includes(id) || base === "de" ? base : "en"][k]).join(), "Age is not readable " + where);
         }
         w.guestShow(null);
@@ -166,13 +166,11 @@ async function run() {
         w.applyLanguage(base);
         w.applyLanguage(id);
         const where = " " + id + " after " + base;
-        for (const question of ["alcohol", "age", "ice", "wantIce", "putIce"]) {
+        for (const question of ["alcohol", "age"]) {
             w.guestShow(question);
             const rite = element("guest-rite"), box = rite.getBoundingClientRect();
             check(rite.querySelector(".old").lang === id && rite.querySelector(".now").textContent && rite.scrollWidth <= rite.clientWidth && box.height < 60 && box.top >= element("header").getBoundingClientRect().bottom - 1, "Part of the service " + question + where);
         }
-        w.guestShow("ice");
-        check(element("guest-loud").querySelector(".now").textContent === texts[id].ice_yes[base === "de" ? 0 : 1], "Yes to the ice" + where);
         w.applyLanguage(base);
         check(element("guest-rite").textContent === "" && element("guest-loud").textContent === texts[base].yes && [...doc.querySelectorAll("#content .old")].every(e => e.closest("#guest-langs, #lang-list")), "Something of the service is left" + where);
         w.guestShow(null);
@@ -375,9 +373,7 @@ async function run() {
         pirateSent.length = 0;
         w.applyLanguage(id);
         w.askGuest("alcohol");
-        // the ice comes last: is there some, do you want some, put it in now
-        const ice = yes ? [["ice", true]] : adult ? [["ice", false], ["wantIce", true], ["putIce", true]] : [["ice", false], ["wantIce", false]];
-        for (const [question, answer] of [["alcohol", true], ["age", adult]].concat(id === "pirate" ? [["downloads", yes]] : [], ice)) {
+        for (const [question, answer] of [["alcohol", true], ["age", adult]].concat(id === "pirate" ? [["downloads", yes]] : [])) {
             check(w.guestQuestion === question && w.guestBlocks(), "Expected " + question + where);
             element(answer ? "guest-loud" : "guest-quiet").click();
             check(w.guestQuestion === question, "Double tap answers " + question + where);
@@ -386,7 +382,7 @@ async function run() {
         }
         check(w.guestQuestion === null && w.guestAdult === adult, "The joke must not change the age" + where);
         check((drinksOnly().split(",").length === w.testDrinks.length) === adult, "Drinks after the joke" + where);
-        check(heard("LEDStrip/police") === (yes ? 1 : 0) && heard('"guest"') === 1 && heard('"ice"') === 1 && heard("downloads") === 0, "Messages of the joke" + where + JSON.stringify(pirateSent));
+        check(heard("LEDStrip/police") === (yes ? 1 : 0) && heard('"guest"') === 1 && heard('"ice"') === 0 && heard("downloads") === 0, "Messages of the joke" + where + JSON.stringify(pirateSent));
     }
     w.applyLanguage("pirate");
     w.guestShow("downloads");
@@ -400,7 +396,7 @@ async function run() {
     check(w.guestQuestion === "alcohol", "The glass button does not ask for the language again");
     w.guestSince = -1000;
     element("guest-quiet").click();
-    check(w.guestQuestion === "ice", "The ice is asked after the alcohol");
+    check(w.guestQuestion === null && !visible("guest") && !visible("mod-ice"), "The drinks come right after the alcohol");
     w.guestShow(null);
     w.guestSince = -1000;
     doc.querySelector('.button[d_id="5"]').click();
@@ -416,8 +412,65 @@ async function run() {
     const orders = [];
     const dose = w.doseDrink;
     w.doseDrink = drink => orders.push(drink.id);
+    // "order" asks for the ice first: is there some, do you want some, put it in now
+    const iceSent = [], beforeIce = w.publish;
+    w.publish = (...message) => { if (message.join().includes('"ice"')) iceSent.push(JSON.parse(message[1]).detail); return beforeIce(...message); };
+    for (const [answers, told] of [[[["ice", false], ["wantIce", false]], "none"], [[["ice", false], ["wantIce", true], ["putIce", true]], "added"], [[["ice", true]], "had"]]) {
+        w.iceAnswered = false;
+        element("mod-cup").className = "inv";
+        element("mod-drink").className = "";
+        element("DM_zubereiten").click();
+        for (const [question, answer] of answers) {
+            check(visible("mod-ice") && !visible("mod-drink") && !visible("mod-cup") && w.iceQuestion === question, "Expected " + question);
+            check(visible("ice-no") === (question !== "putIce"), "Buttons of " + question);
+            element(answer ? "ice-yes" : "ice-no").click();
+            element("ice-back").click();
+            check(w.iceQuestion === question && w.DM_status === 3, "Double tap answers " + question);
+            w.iceSince = -1000;
+            element(answer ? "ice-yes" : "ice-no").click();
+        }
+        check(iceSent.splice(0).join() === told, "Statistics of the ice: " + told);
+        check(visible("cup-yes") && !visible("mod-ice") && !visible("mod-drink") && !orders.length, "Question for the cup");
+    }
+    w.publish = beforeIce;
+    // it fits and can be read in every language
+    element("mod-cup").className = "inv";
+    element("mod-ice").className = "";
+    const iceWindow = element("mainModal").getBoundingClientRect();
+    for (const [base, id] of real.map(id => ["de", id]).concat(nerds.flatMap(id => [["de", id], ["en", id], ["it", id]]))) {
+        w.applyLanguage(base);
+        w.applyLanguage(id);
+        for (const question of ["ice", "wantIce", "putIce"]) {
+            w.iceShow(question);
+            const where = " " + question + " " + id + " after " + base;
+            for (const part of ["ice-rite", "ice-text", "ice-yes", "ice-no", "ice-back"].filter(visible).map(element)) {
+                const box = part.getBoundingClientRect();
+                check(box.top >= iceWindow.top && box.bottom <= iceWindow.bottom && part.scrollWidth <= part.clientWidth + 1 && part.scrollHeight <= part.clientHeight + 12, "Ice does not fit: " + part.id + where);
+            }
+            for (const part of ["ice-loud", "ice-quiet"].filter(visible).map(element)) check(part.innerText && part.offsetHeight <= part.parentNode.clientHeight && part.scrollWidth <= part.parentNode.clientWidth, "Ice button" + where);
+            const rite = element("ice-rite");
+            check(["hbo", "grc"].includes(id) ? rite.querySelector(".old").lang === id && rite.querySelector(".now").textContent : !visible("ice-rite") && !rite.textContent, "Part of the service" + where);
+        }
+        if (["hbo", "grc"].includes(id)) {
+            w.iceShow("ice");
+            check(element("ice-loud").querySelector(".now").textContent === texts[id].ice_yes[base === "de" ? 0 : 1], "Yes to the ice " + id + base);
+        }
+    }
+    w.applyLanguage("de");
+    // alcohol is locked in the middle of it: only the apology is left
+    const listedDrinks = w.guestAll;
+    w.guestAll = JSON.stringify({drinks: [{id: 5, alcohol: true}]});
+    w.eval("noAlcohol = true");
+    w.iceSince = -1000;
+    w.iceAnswer(true);
+    check(visible("mod-sorry") && !visible("mod-ice") && !visible("mod-cup"), "Alcohol locked during the ice");
+    w.eval("noAlcohol = false");
+    w.guestAll = listedDrinks;
+    element("mod-sorry").className = "inv";
+    // the same guest is not asked twice, the next one is
+    element("mod-drink").className = "";
     element("DM_zubereiten").click();
-    check(visible("cup-yes") && !visible("mod-drink") && !orders.length, "Question for the cup");
+    check(visible("cup-yes") && !visible("mod-ice") && !orders.length, "Ice asked twice");
     element("cup-yes").click();
     check(!orders.length, "Double tap on order must not answer the question");
     const window_ = element("mainModal").getBoundingClientRect();
@@ -492,8 +545,11 @@ async function run() {
     }
     const again = order.getBoundingClientRect();
     check(w.wanderTimer === null && Math.abs(again.left - homeBox.left) < 2 && Math.abs(again.top - homeBox.top) < 2, "Button is back");
+    w.iceAnswered = false;
     order.click();
-    check(visible("mod-cup"), "Button works again");
+    check(visible("mod-ice"), "Button works again");
+    element("mod-ice").className = "inv";
+    w.iceAnswered = true;
     cupClosed();
     w.startWander();
     w.hidePanels();
@@ -741,6 +797,9 @@ async function run() {
     check(ask() === "busy", "The window still opens");
     await sleep(1300);
     element("DM_zubereiten").click();
+    check(visible("mod-ice") && w.iceQuestion === "ice", "The next guest is asked for the ice");
+    w.iceSince = -1000;
+    element("ice-yes").click();
     check(visible("cup-yes") && ask() === "free", "Nothing was ordered yet");
     check(visible("mod-update") && !visible("update-close") && !visible("mod-cup") && w.DM_status === 0, "Locked at once");
     w.cupSince = -1000;
@@ -925,7 +984,7 @@ async function run() {
         check(w.lang === "es" && w.guestQuestion === "alcohol", "Back again after the clock jumped " + jump);
         await sleep(450);
         w.guestAnswer(false);
-        check(w.guestQuestion === "ice", "Answer after the clock jumped " + jump);
+        check(w.guestQuestion === null, "Answer after the clock jumped " + jump);
         w.guestShow(null);
         w.Date.now = realNow;
         w.applyLanguage("de");

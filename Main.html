@@ -393,7 +393,17 @@
                 <div class="CM_button loud" id="drunk-no" onclick="drunkAnswer()"><div data-text="no">Nein</div></div>
             </div>
         </div>
-        <!-- "Order" asks for a cup before the machine starts (askCup()) -->
+        <!-- "Order" asks for the ice first (askIce() in js/guest.js) -->
+        <div class="inv" id="mod-ice">
+            <div id="ice-rite"></div>
+            <div id="ice-text"></div>
+            <div id="ice-buttons">
+                <div class="CM_button loud" id="ice-yes" onclick="iceAnswer(true)"><div id="ice-loud"></div></div>
+                <div class="CM_button" id="ice-no" onclick="iceAnswer(false)"><div id="ice-quiet"></div></div>
+            </div>
+            <div class="CM_button" id="ice-back" onclick="iceBack()"><div data-text="back">Zurück zur Auswahl</div></div>
+        </div>
+        <!-- Then it asks for a cup before the machine starts (askCup()) -->
         <div class="inv" id="mod-cup">
             <div id="cup-text" data-text="askCup">Steht ein Becher drunter?</div>
             <div class="CM_button loud" id="cup-yes"><div data-text="yes">Ja</div></div>

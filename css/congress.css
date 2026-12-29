@@ -191,7 +191,7 @@
 }
 
 /* light green on pink is hard to read from a distance: dark text in the live window and the settings */
-:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
+:root[data-theme="pink"] :is(#mod-drink, #mod-live, #mod-bottles, #mod-config, #mod-lock, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale) {
     --fg: var(--c-B);
     --on-accent: var(--c-B);
     color: var(--fg);
@@ -222,7 +222,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-live, #mod-bottles, #mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     font-family: var(--font-head);
     font-weight: 400;
     letter-spacing: 0.025em;
@@ -496,11 +496,11 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 5vh;
 }
 
-#guest-rite {
+#guest-rite, #ice-rite {
     display: none;
 }
 
-.mass .asking:not(.asking-lang) #guest-rite {
+.mass .asking:not(.asking-lang) #guest-rite, .mass #ice-rite {
     display: flex;
     justify-content: center;
     align-items: baseline;
@@ -509,7 +509,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     font-size: 6vh;
 }
 
-.mass #guest-rite > .now {
+.mass :is(#guest-rite, #ice-rite) > .now {
     font-size: 0.85em;
 }
 
@@ -532,7 +532,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.1;
 }
 
-.mass :is(#wizard-buttons, #DM_buttons, #cup-back, #live-close) .now {
+.mass :is(#wizard-buttons, #DM_buttons, #ice-back, #cup-back, #live-close) .now {
     font-size: 0.75em;
 }
 
@@ -1881,7 +1881,7 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
 }
 
 /* how much alcohol is in a drink (js/recipes.js) */
-#mod-recipes, #mod-own, #mod-sorry, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
+#mod-recipes, #mod-own, #mod-sorry, #mod-ice, #mod-cup, #mod-drunk, #mod-stats, #mod-stock, #mod-update, #mod-scale {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -2348,7 +2348,37 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
     font-size: 6vh;
 }
 
-/* "order" asks for a cup first: one big answer */
+/* "order" asks for the ice first (js/guest.js) */
+#ice-text {
+    margin: 3vh 0 1vh;
+    text-align: center;
+    font-size: 9vh;
+}
+
+#ice-buttons {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 3vh;
+}
+
+#ice-buttons > div {
+    flex: 1;
+    width: auto;
+    height: auto;
+    font-size: 14vh;
+}
+
+.fun #ice-buttons > div {
+    font-size: 8.5vh;
+}
+
+.mass #ice-text {
+    margin: 0;
+    font-size: 8vh;
+}
+
+/* then for a cup: one big answer */
 #mod-cup {
     text-align: center;
 }
@@ -2383,7 +2413,7 @@ body:not(.free) #free-hint, .minor #free-change, .no-alcohol #free-change {
     font-size: 20vh;
 }
 
-#cup-back {
+#ice-back, #cup-back {
     flex: none;
     height: 11vh;
     font-size: 5vh;
@@ -2680,11 +2710,6 @@ html.rot180 #secret-exit {
 #guest-buttons > div:active {
     background-color: var(--muted);
     color: var(--on-muted);
-}
-
-/* "put ice into your cup now": only "done" */
-.asking-one #guest-buttons > div:last-child {
-    display: none;
 }
 
 /* the first question: all languages at once on the whole page, only the buttons of the header stay.

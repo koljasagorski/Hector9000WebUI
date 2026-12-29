@@ -139,7 +139,9 @@ locked the LED strip is left alone.
 
 #### Live status and abort button
 
-After a tap on "Bestellen" / "Order" the page asks "Steht ein Becher drunter?" / "Is there a cup under it?"; only "Ja" / "Yes"
+After a tap on "Bestellen" / "Order" the page asks for ice (`askIce()` in `js/guest.js`): "Ist schon Eis im Becher?" / "Is there
+ice in your cup already?", if not "Möchtest du Eis?" / "Would you like ice?", and then to put it in now. The answer counts until the
+next guest, and only the answer goes to the statistics. Then it asks "Steht ein Becher drunter?" / "Is there a cup under it?"; only "Ja" / "Yes"
 starts the drink (without an answer the window closes after 60 s). From then on the window shows what the machine does right now ("Gin: 23 von 40 ml"), the
 ingredients as a checklist, the overall progress and a big red button until the drink has ended.
 

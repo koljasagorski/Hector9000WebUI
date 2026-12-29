@@ -888,7 +888,7 @@ function openModal() {
 function hidePanels() {
     stopWander();
     if (pump) stopPump();   // nothing may flow without its stop button
-    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-cup", "mod-drunk", "mod-stats", "mod-stock", "mod-update", "mod-scale"].forEach(function (id) {
+    ["mod-drink", "mod-live", "mod-lock", "mod-config", "mod-bottles", "mod-recipes", "mod-own", "mod-sorry", "mod-ice", "mod-cup", "mod-drunk", "mod-stats", "mod-stock", "mod-update", "mod-scale"].forEach(function (id) {
         document.getElementById(id).className = "inv";
     });
 }
@@ -1012,7 +1012,7 @@ function showIngredientsAndButton(json) {
     }
     document.getElementById("DM_ing_loader").className = "inv";
     document.getElementById("DM_zubereiten").onclick = function () {
-        if (wanderTimer === null) askCup(drinkinfo);
+        if (wanderTimer === null) orderDrink(drinkinfo);
     };
     showTaste(drinkinfo);
     for (let i = 0; i < drinkinfo.ingredients.length; i++) {
@@ -1022,7 +1022,13 @@ function showIngredientsAndButton(json) {
     startWander();
 }
 
-// "Order" asks for the cup first, only "yes" starts the drink. Nobody answers: guestTick() closes the window.
+// "Order" asks for the ice (js/guest.js), then for the cup: the ice goes in before the cup stands on the scale.
+function orderDrink(drinkinfo) {
+    if (DM_status !== DM_State.RUNNING || live || refuseAlcohol(drinkinfo.id)) return;
+    askIce(function () { askCup(drinkinfo); });
+}
+
+// Only "yes" starts the drink. Nobody answers: guestTick() closes the window.
 var cupSince = 0;
 
 function askCup(drinkinfo) {

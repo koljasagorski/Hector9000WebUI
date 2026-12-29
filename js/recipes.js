@@ -56,7 +56,7 @@ function drinkAlcohol(id) {
 // Called by "order". True: this drink is not made now, the window says why.
 function refuseAlcohol(id) {
     if (!noAlcohol || drinkAlcohol(id) === false) return false;
-    document.getElementById("mod-drink").className = "inv";
+    ["mod-drink", "mod-ice", "mod-cup"].forEach(function (id) { document.getElementById(id).className = "inv"; });   // locked in between
     document.getElementById("mod-sorry").className = "";
     return true;
 }
