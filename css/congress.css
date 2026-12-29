@@ -620,8 +620,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--on-accent) !important;
 }
 
-.alc::after,
-.new::after {
+.alc::after {
     content: "ALC";
     position: absolute;
     top: 0;
@@ -634,20 +633,7 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     color: var(--accent);
 }
 
-/* a flag that sticks out of the right upper corner; red on purpose, no theme has it */
-.new::after {
-    content: "NEW";
-    top: -1.6vh;
-    right: -1.6vh;
-    padding: 0.8vh 2vh 0.8vh 4.4vh;
-    font-size: 4.4vh;
-    line-height: 1.1;
-    background-color: #E2001A;
-    color: #FFFFFF;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2.4vh 50%);
-}
-
-/* a picture in the corner: the glass of the drink (media/drinks), at "AfD" a vomiting face; no emoji in the text,
+/* a picture in the corner: the glass of the drink (media/drinks), at "Don Hector" his bell, at "AfD" a vomiting face; no emoji in the text,
    the Raspberry Pi may have no font for them. The dark edge: some of them are as green as the box */
 .symbol,
 .sick::after {
@@ -767,9 +753,8 @@ h1, #h9, .name, .DM_button, .CM_button, #DM_name, #loading-text, #toast, #mod-li
     line-height: 1.15;
 }
 
-/* the name stays below the label "ALC" or "New" */
-.button.listed.alc,
-.button.listed.new {
+/* the name stays below the label "ALC" */
+.button.listed.alc {
     padding-top: 3.4vh;
 }
 

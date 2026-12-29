@@ -43,7 +43,7 @@ joke "AfD" and "Don Hector" on the first page and Doom last.
 
 #### The film of "Don Hector"
 
-"Don Hector" stands in the menu but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
+"Don Hector" stands in the menu, with his bell in the corner (`media/bell.svg`), but is no drink: a tap plays a film over the whole screen, and the real bell strikes along with
 the bell in the film (`js/film.js`). Nothing is mixed. When it is over, or after a tap, the page is back at its first question. The
 film is `media/don-hector.mp4`. It is always muted: sound on the Raspberry Pi disturbs the LED strip (both use the PWM). Another one can be uploaded as MP4 on `/admin`, "Einstellungen", and takes its place; the statistics
 service gives it only to the display of the same machine. `FILM.strokes` holds the seconds of the strokes, they fit one
