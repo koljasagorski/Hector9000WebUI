@@ -18,7 +18,7 @@ bundled in `fonts/congress/` together with their licenses. All styling is in
   cycles through the styleguide themes: Dark, Light, Zero Day Pink, Rabbit Green,
   Teal, Autumn, Danger Yellow, Cute Lilac. The choice is stored in the browser
   (`localStorage`) and survives reloads and reboots, but only until the next drink is over: when its window (and the
-  thanks) closes, the page and the LED strip are back to Dark for the next guest. Every colour comes from the theme
+  thanks) closes, the page and the LED strip are back to Dark for the next guest; also when nobody is there, see below. Every colour comes from the theme
   tokens at the top of the stylesheet; only the red of the abort button and of warnings
   (`--danger`) is the same in all of them.
 - **Drinks:** alcoholic drinks are filled boxes with an `ALC` label,
@@ -135,10 +135,10 @@ have colours of their own. It stays after a restart and an update. `Hector9000/s
 
 #### Back to normal when nobody is there
 
-Five minutes after the last touch and the last drink (`js/away.js`) the page is German again, the LED modes "Idle" and "Off" go
+Five minutes after the last touch and the last drink (`js/away.js`) the page is German and Dark again, the LED modes "Idle" and "Off" go
 back to "Theme", and blinking (with the bell) is on again. Not while a drink is made or waits for a bottle, while an outlet is
-pumped or in Doom. The lock of the device, the lock of alcohol, the amounts and the colour theme stay; while the device is
-locked the LED strip is left alone.
+pumped or in Doom. The lock of the device, the lock of alcohol and the amounts stay; while the device is
+locked the LED strip and the colours are left alone.
 
 #### Live status and abort button
 

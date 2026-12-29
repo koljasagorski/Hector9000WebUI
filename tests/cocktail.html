@@ -373,7 +373,13 @@ async function run() {
     w.awayTick();
     check(w.lang === "la" && donateLine.textContent === texts.la.donate, "Language changes behind an open window");
     w.eval("MM_status = MM_State.CLOSED");
+    w.applyTheme(2);
+    w.eval("outOfService = true");
     w.awayTick();
+    check(doc.documentElement.dataset.theme === "pink", "Colours stay while the device is locked");
+    w.eval("outOfService = false");
+    w.awayTick();
+    check(!doc.documentElement.dataset.theme, "Standard colours when nobody is there");
     check(w.lang === "de" && donateLine.textContent === texts.de.donate, "Screen saver stays in the old language: " + donateLine.textContent);
     w.stopSaver();
     w.lastTouch = w.clock();
